@@ -48,7 +48,7 @@ me game activate mijn-spel 1.0.0
 Een game bewaart hoogstens 10 versies. Verwijderen kan niet bij:
 
 - de **actieve** versie (`release_active`), activeer eerst een andere;
-- een versie die een **lopende kamer** nog speelt (`release_in_use`). Kamers verlopen 12 uur na hun laatste activiteit.
+- een versie die een **lopende kamer** nog speelt (`release_in_use`). Kamers verlopen 12 uur na hun laatste activiteit; sinds 0.10 telt ook de deadline van een [timer](../concepten/timers.md) als activiteit, tot hoogstens 72 uur na de laatste activiteit.
 
 ```sh
 me game prune mijn-spel --keep 3     # houdt de actieve, de nieuwste 3 en versies in gebruik

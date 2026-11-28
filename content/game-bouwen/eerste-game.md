@@ -44,6 +44,7 @@ Meer over `me dev`, en hoe je daarna op een echte server test, staat bij [testen
 | `buzzer` | Wie drukt het snelst nadat de knop groen wordt? | Snelheid en reacties met [realtime](../concepten/realtime.md) |
 | `beurten` | Om de beurt dobbelen; een 1 kost je de punten van die beurt. | Bord-, kaart- en dobbelspellen |
 | `leeg` | Een kaal begin: lobby, start, één voorbeeldzet en een einde. | Een eigen idee dat op niets lijkt |
+| `quiz-regels` | De quiz, met de spelregels als één definitie; de SDK doet de scheidsrechter (vanaf Mini Engine 0.10). | Wie de regels los wil testen; zie [spelregels als functie](spelregels.md) |
 
 Elk sjabloon biedt *Iedereen doet mee* en *TV*. Bij TV is de pagina van de host het gedeelde scherm: in de lobby met de QR-code en de kamercode, tijdens het spel met het spel groot.
 

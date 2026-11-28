@@ -46,7 +46,7 @@ Deze versies horen bij elkaar:
 | 0.9.0 | 0.7.2 | 0.9.0 |
 | 0.10.0 | 0.8.0 | 0.10.0 |
 
-De client in de SDK bleef van 0.5.0 tot en met 0.6.0 gelijk; die versies brachten types, startsjablonen en skills. SDK 0.7.0 geeft `ApiClient` drie methoden voor afbeeldingen erbij, en SDK 0.7.1 een om ruimte voor afbeeldingen aan te vragen. In SDK 0.7.2 sturen `getGames()` en `getGame(id)` de accountsessie mee, zodat ook [privéspellen](publiceren/overzicht.md#privespellen) meekomen. Mini Engine 0.6 en 0.7 serveren de client van SDK 0.5.2, die verder gelijk is; Mini Engine 0.8 serveert SDK 0.7.0, Mini Engine 0.9 SDK 0.7.2 en Mini Engine 0.10 SDK 0.8.0, ook op `/sdk/mini-engine.d.ts`. SDK 0.8.0 verwerkt de kleine frames van Mini Engine 0.10 zelf in `client.room`. Een spelpagina heeft die nieuwe methoden niet nodig: afbeeldingen uploadt een speler in de set-editor, en privéspellen toont de site zelf. Haal de types voor je eigen kopie uit SDK 0.8.0, zoals hieronder.
+De client in de SDK bleef van 0.5.0 tot en met 0.6.0 gelijk; die versies brachten types, startsjablonen en skills. SDK 0.7.0 geeft `ApiClient` drie methoden voor afbeeldingen erbij, en SDK 0.7.1 een om ruimte voor afbeeldingen aan te vragen. In SDK 0.7.2 sturen `getGames()` en `getGame(id)` de accountsessie mee, zodat ook [privéspellen](publiceren/overzicht.md#privespellen) meekomen. Mini Engine 0.6 en 0.7 serveren de client van SDK 0.5.2, die verder gelijk is; Mini Engine 0.8 serveert SDK 0.7.0, Mini Engine 0.9 SDK 0.7.2 en Mini Engine 0.10 SDK 0.8.0, ook op `/sdk/mini-engine.d.ts`. SDK 0.8.0 verwerkt de kleine frames van Mini Engine 0.10 zelf in `client.room` en geeft de websocketclient [timers](concepten/timers.md) en de klok van de server: `client.timers` en `client.clock`. Een spelpagina heeft de methoden van SDK 0.7 niet nodig: afbeeldingen uploadt een speler in de set-editor, en privéspellen toont de site zelf. `client.timers` en `client.clock` gebruikt een spelpagina wel; die krijgt ze van een server met 0.10. Haal de types voor je eigen kopie uit SDK 0.8.0, zoals hieronder.
 
 Een nieuwere CLI en SDK werken met Mini Engine 0.5 en nieuwer. Wat een nieuwere versie van de server vraagt, staat er in deze documentatie steeds bij, zoals *sinds 0.5.1*. Zie ook [versies](sdk/overzicht.md#versies) bij de SDK.
 
@@ -353,11 +353,11 @@ Wil je een nieuwe versie van een openbaar spel eerst proberen, upload dan een ko
 
 ## Van 0.9 naar 0.10
 
-Mini Engine 0.10.0 stuurt een kamer minder snapshots. Gaat een telefoon op slot of zet iemand zich klaar, dan krijgt de rest een klein frame in plaats van een volledige snapshot. Een snapshot die gelijk is aan wat een apparaat al heeft, gaat er niet meer heen, en ziet een apparaat van een wijziging alleen de nieuwe versie, dan krijgt het alleen die. SDK 0.8.0 en CLI 0.10.0 horen erbij.
+Mini Engine 0.10.0 stuurt een kamer minder snapshots. Gaat een telefoon op slot of zet iemand zich klaar, dan krijgt de rest een klein frame in plaats van een volledige snapshot. Een snapshot die gelijk is aan wat een apparaat al heeft, gaat er niet meer heen, en ziet een apparaat van een wijziging alleen de nieuwe versie, dan krijgt het alleen die. Daarnaast bewaakt de server [timers](concepten/timers.md): de host van een eigen spel zet een timer, elke telefoon en de tv tellen af op de klok van de server, en de host hoort het als de tijd op is, ook als zijn tabblad even hapert. SDK 0.8.0 en CLI 0.10.0 horen erbij.
 
 ### Wat je moet doen
 
-Meestal niets. Je spelpagina's laden de SDK van de server; die verwerkt de kleine frames zelf in `client.room` en stuurt gewoon het event `snapshot`. `client.room` blijft de volledige stand voor jouw rol, met de actuele `version`.
+Voor de kleine frames meestal niets. Je spelpagina's laden de SDK van de server; die verwerkt de kleine frames zelf in `client.room` en stuurt gewoon het event `snapshot`. `client.room` blijft de volledige stand voor jouw rol, met de actuele `version`.
 
 **Wacht je ergens op "de volgende snapshot", wacht dan op een stand.** Een snapshot die niets verandert, komt niet meer, ook niet vóór de bevestiging van je eigen opdracht. Een speleractie in een eigen spel krijgt dus alleen de bevestiging, en `ready(true)` terwijl je al klaar was ook. Gebruik `waitForSnapshot(predicate)` met de stand die je verwacht, niet `once('snapshot')` na een opdracht.
 
@@ -365,9 +365,62 @@ Meestal niets. Je spelpagina's laden de SDK van de server; die verwerkt de klein
 
 **Schreef je zelf een websocketclient?** Dan verandert er niets, tenzij je het zelf vraagt: zonder `features` in `auth` krijg je zoals vroeger bij elke wijziging een volledige snapshot. Wil je de kleine frames, zie [alleen wat jou raakt](api/websocket.md#alleen-wat-jou-raakt).
 
+**Werk de CLI bij naar 0.10.0 en installeer de skills opnieuw**, zoals [hierboven](#je-gereedschap-bijwerken):
+
+```sh
+npm install -g github:Casb02/mini-engine-cli
+me skill install --force
+```
+
+Een oudere `me dev` kent `timer.set`, `timer.clear` en `timer.ack` niet, en zijn bevestiging van een ping heeft geen servertijd. De nieuwe skills laten je AI-agent de tijd op de server bijhouden in plaats van met `setTimeout` in het hosttabblad.
+
+**Haal de types uit SDK 0.8.0**, als je ze gebruikt:
+
+```sh
+curl -o types/mini-engine.d.ts https://raw.githubusercontent.com/Casb02/mini-engine-sdk/v0.8.0/types/mini-engine.d.ts
+```
+
+Daarin staan `client.timers` en `client.clock`, het event `timer`, de nieuwe types `RoomTimer`, `TimerFired`, `Timers` en `Clock`, `timers` in `Snapshot` en `ts` in `Ack`. Gebruik je het npm-pakket, installeer dan 0.8.0.
+
+**Ga je timers gebruiken, filter snapshots dan niet op `version`.** Een timer zetten, wissen of laten aflopen geeft een nieuwe snapshot met dezelfde versie. Een spel dat zulke snapshots overslaat, ziet de timer niet en mist dat de tijd op is. Zie [state en versies](concepten/state-en-versies.md#niet-elke-snapshot-heeft-een-nieuwe-versie).
+
+**Schreef je zelf een websocketclient, laat hem dan ook onbekende velden en berichten overslaan.** Een `ack` op een `ping` heeft sinds 0.10 een veld `ts`. Zet het spel timers, dan heeft de snapshot een veld `timers` en kan de host het bericht `timer.fired` krijgen. Dat stuurt de server opnieuw tot de host het bevestigt met `timer.ack`; een eigen client moet dat dus zelf doen, en een herhaling verdragen. De SDK doet het al. Zie [het websocketprotocol](api/websocket.md#timers).
+
+### Nieuw, als je wilt
+
+| Sinds | Wat | Lees verder |
+| --- | --- | --- |
+| 0.10.0 | Timers die de server bewaakt: de host zet en wist ze, iedere rol ziet de deadline in de snapshot, en de host krijgt een melding als de tijd op is, ook na herladen of een herstart van de server | [Timers](concepten/timers.md) |
+| 0.10.0 | De servertijd `ts` in de bevestiging van een `ping`, zodat elk apparaat op de klok van de server aftelt | [De klok van de server](api/websocket.md#de-klok-van-de-server) |
+| 0.10.0 | `PUT` en `DELETE /api/v1/rooms/{code}/timers/{id}`, het snapshotveld `timers`, en `timer.set`, `timer.clear`, `timer.fired` en `timer.ack` over de websocket, met de nieuwe foutcode `409 timer_limit` | [Timers](api/kamers.md#timers) |
+| 0.10.0 | Een lopende timer houdt de kamer levend, tot hoogstens 72 uur na de laatste activiteit, dus een beurt kan een dag duren | [Rondes, herladen en herstart](concepten/timers.md#rondes-herladen-en-herstart) |
+| SDK 0.8.0 | `client.timers`, `client.clock` en het event `timer` | [Timers en klok](sdk/realtime-client.md#timers-en-klok) |
+| CLI 0.10.0 | `me dev` kent timers en de servertijd, en meldt in de terminal als een timer afloopt | [me dev](publiceren/cli.md#me-dev) |
+
+Houdt je spel nu zelf de tijd bij, met een `setTimeout` in het hosttabblad en `Date.now()` op elk scherm, dan stap je zo over:
+
+1. Zet op de hostpagina een timer met `client.timers.set(id, ms, data)`, in de wachtrij en vóór de spelstand die de vraag of beurt opent. Geef in `data` mee bij welke vraag of beurt hij hoort. Een timer loopt minstens 1 seconde. Haal de `setTimeout` weg, en een eigen deadline in `public_state` ook.
+2. Laat de host verdergaan op het event `timer` én op `fired: true` in de snapshot, met één stap die niets doet als de fase al verder is. Het event kan na een herlading nog eens komen. Staat er een open vraag zonder haar timer, dan zet die stap hem opnieuw.
+3. Tel op elk scherm af met `client.clock.remaining(timer.deadline)` in plaats van `Date.now()`, en kijk eerst of `data` bij de open vraag hoort.
+4. Is een vraag eerder klaar, wis de timer dan met `client.timers.clear(id)`.
+
+Een voorbeeld van elke stap staat bij [timers en de klok van de server](concepten/timers.md#als-de-tijd-op-is).
+
 ### Geen actie nodig
 
 - Een kamer van een openbaar spel laadt je bestanden nu van `/releases/{id}/{versie}/{hash}/assets/…`, met de hash van de versie, en een browser bewaart ze een jaar. Een wijziging komt zoals altijd aan met een nieuwe versie; relatieve imports tussen je modules blijven werken. Zie [kamers en versies](api/ontwikkelaars.md#kamers-en-versies).
 - Spellen met een oudere SDK, of een tabblad dat nog openstond tijdens de update, krijgen volledige snapshots zoals vroeger.
 - `version` slaat de server nooit over. De host krijgt elke versie voor `expected_version`, en een speler of scherm dat de wijziging verder niet ziet, krijgt een `version`-frame.
 - `me dev` doet hetzelfde als de engine, zodat je het lokaal ziet.
+- Een kamer zonder timers heeft precies dezelfde snapshot als vóór 0.10, en oudere clients negeren het veld `timers`.
+- Het manifest, de regels voor uploads, kamers, realtime, achievements, eigen sets en privéspellen zijn gelijk gebleven.
+- Je spelpagina's laden de SDK van de server en krijgen `client.timers` en `client.clock` vanzelf. Zet je spel geen timers en leest het de klok niet, dan stuurt de client ook geen extra pings.
+
+### Checklist
+
+1. De CLI is 0.10.0, de skills zijn opnieuw geïnstalleerd met `--force`, en `types/mini-engine.d.ts` komt uit SDK 0.8.0.
+2. `me doctor` meldt Mini Engine 0.10 op de server voordat je een spel met timers uploadt. Een oudere server serveert een client zonder `client.timers` en `client.clock`.
+3. Je spel filtert snapshots niet op `version`.
+4. Elke timer heeft in `data` de vraag of beurt waar hij bij hoort, en host en schermen controleren dat.
+5. De host gaat ook verder op `fired: true` in de snapshot. Test dat door de hostpagina te herladen vlak voordat een timer afloopt.
+6. Heb je iets aangepast, dan heeft je spel een nieuwe `version` en is het geüpload met `--activate`.

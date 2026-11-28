@@ -1,7 +1,7 @@
 ---
 title: Websocketprotocol
 nav_title: Websocket
-description: Verbinden, authenticeren, alle client- en serverberichten, realtime-events en -waarden, bevestigingen, heartbeats, sluitredenen en grenzen van de websocket per kamer.
+description: Verbinden, authenticeren, alle client- en serverberichten, realtime-events en -waarden, timers, de klok van de server, bevestigingen, heartbeats, sluitredenen en grenzen van de websocket per kamer.
 section: API
 order: 6
 toc_depth: 3
@@ -51,7 +51,10 @@ Elk bericht is JSON-tekst met een `type`. Een optionele `request_id` (string, ma
 | `settings` | `expected_version`, volledig `settings` | Host |
 | `lifecycle` | `status` | Host |
 | `award` | `player_id`, `achievement_id` | Host, hostruntime, tijdens of na het spel (sinds 0.5) |
-| `ping` | geen | Iedereen |
+| `timer.set` | `id`, `ms`, optioneel `data` | Host, hostruntime (sinds 0.10) |
+| `timer.clear` | `id` | Host, hostruntime (sinds 0.10) |
+| `timer.ack` | `id`, `deadline` | Host, hostruntime: bevestigt een `timer.fired` (sinds 0.10) |
+| `ping` | geen. Sinds 0.10 heeft de `ack` de servertijd `ts` | Iedereen |
 
 Voorbeeld:
 
@@ -63,6 +66,23 @@ Voorbeeld:
 `award` kent een [achievement](../concepten/achievements.md) toe en volgt dezelfde regels als [`POST /api/v1/rooms/{code}/achievements`](kamers.md#post-api-v1-rooms-code-achievements).
 
 Binaire berichten worden geweigerd. Een tweede `auth` ook.
+
+### Timers
+
+Sinds 0.10. De host van een hostspel zet en wist [timers](../concepten/timers.md) die de server bewaakt:
+
+```json
+{ "type": "timer.set", "request_id": "14", "id": "answer", "ms": 20000, "data": { "question": 3 } }
+{ "type": "timer.clear", "request_id": "15", "id": "answer" }
+{ "type": "timer.ack", "request_id": "16", "id": "answer", "deadline": 1792656439123 }
+```
+
+- `timer.set` zet de deadline op het moment waarop de server het bericht verwerkt, plus `ms`. `data` is `null` als je het weglaat. Bestaat de `id` al, dan vervangt de nieuwe timer de oude en loopt hij weer.
+- `timer.clear` verwijdert een timer, lopend of afgelopen. Een onbekende `id` verandert niets en krijgt toch een `ack`.
+- Zoals bij andere mutaties komt de snapshot vóór de `ack`. De timer staat in de snapshot onder [`timers`](kamers.md#timers-in-de-snapshot), voor iedere rol. Timers verhogen `version` nooit, ook niet als ze afgaan.
+- De regels en fouten zijn dezelfde als bij [`PUT /api/v1/rooms/{code}/timers/{id}`](kamers.md#put-api-v1-rooms-code-timers-id), met één verschil: een bericht van de verkeerde vorm, zoals een `ms` die geen heel getal is of ontbreekt, geeft `invalid_request` (*Ongeldig websocketbericht.*). Spelers, het scherm en een serverspel krijgen `forbidden`.
+- `timer.ack` bevestigt een [`timer.fired`](#een-timer-loopt-af) met dezelfde `id` en `deadline`. Het bestaat alleen over de websocket, verandert de snapshot niet en krijgt alleen een `ack`. Een bevestiging met een andere `id` of `deadline`, bijvoorbeeld voor een timer die intussen opnieuw gezet is, verandert niets en krijgt toch een `ack`.
+- `timer.set`, `timer.clear` en `timer.ack` tellen mee voor het budget van opdrachten.
 
 ### Realtime
 
@@ -96,9 +116,10 @@ Een ongeldig realtimebericht geeft een `error` met `invalid_request` en `request
 | `snapshot` | `room` | Na authenticatie en bij elke wijziging die jouw rol aangaat |
 | `presence` | `host_connected`, `players: [{ id, connected, ready }]` | Sinds 0.10, met de feature `presence`: alleen aanwezigheid of klaarstatus veranderde |
 | `version` | `version` | Sinds 0.10, met de feature `dedupe`: in jouw projectie veranderde alleen de versie |
-| `ack` | `request_id` | Je opdracht is gelukt |
+| `ack` | `request_id`; bij een `ping` sinds 0.10 ook `ts` | Je opdracht is gelukt |
 | `error` | `request_id`, `error: { code, message }` | Je opdracht is mislukt, of een verbindingsfout |
 | `action` | `player_id`, `name`, `data`, `request_id` | Alleen naar de host van een hostspel: een speleractie |
+| `timer.fired` | `id`, `deadline`, `data` | Alleen naar de host van een hostspel: een timer liep af (sinds 0.10) |
 | `achievement` | `player_id`, `achievement: { id, title, description }` | Naar de hele kamer: iemand verdiende een achievement voor het eerst (sinds 0.5) |
 | `rt.event` | `channel`, `data`, `from`, `ts` | Een realtime-event voor jou |
 | `rt.value` | `key`, `value`, `from`, `ts` | Een realtimewaarde veranderde; `value: null` betekent gewist |
@@ -119,6 +140,21 @@ Een ongeldig realtimebericht geeft een `error` met `invalid_request` en `request
 
 Een `rt.value` gaat naar iedereen behalve de afzender. Verlaat een speler de kamer of wordt hij verwijderd, dan stuurt de server voor elke sleutel van die speler een `rt.value` met `value: null`. Een `rt.reset` gaat naar iedereen, ook naar de host die hem stuurde.
 
+### Een timer loopt af
+
+Sinds 0.10. Loopt een timer af, dan zet de server `fired: true`, slaat dat op en stuurt iedereen de nieuwe snapshot. Direct daarna krijgt alleen de host:
+
+```json
+{ "type": "timer.fired", "id": "answer", "deadline": 1792656439123, "data": { "question": 3 } }
+```
+
+`deadline` is servertijd in milliseconden sinds de Unix-epoch, net als `ts`. Wat er dan gebeurt, beslist de host: de server verandert zelf geen spelstand.
+
+- **Minstens één keer.** De server stuurt `timer.fired` bij het afgaan, en daarna opnieuw na de eerste snapshot van elke nieuwe verbinding van de host, tot de host hem bevestigt met [`timer.ack`](#timers) met dezelfde `id` en `deadline`. Zo gaat hij niet verloren als het hosttabblad bevroren is of de verbinding half open hangt (dat merkt de server pas na de heartbeat-timeout van 45 seconden), als de host achterloopt (`host_lagged`), als zijn sessie vervangen wordt of als de server afsluit. Ook na een herstart van de server komt hij nog.
+- **Bevestig na ontvangst.** De SDK bevestigt zelf, direct nadat het event `timer` is afgevuurd, en geeft elke `timer.fired` per `id` en `deadline` hoogstens één keer per client door (één `MiniEngine`, meestal één pagina). Na een herlading kan hij dus nog eens komen: maak de stap die erop volgt idempotent.
+- **De snapshot is de bron.** Of de host een timer bevestigde, staat niet in de snapshot; `fired: true` wel. Een host die `fired: true` ziet in een fase die nog op die timer wacht, kan ook daarop verdergaan. Zie [als de tijd op is](../concepten/timers.md#als-de-tijd-op-is).
+- Tijdens het afsluiten van de server gaat geen timer af; zo'n timer gaat direct na de herstart af. Timers die in één ronde afgaan, slaat de server in één keer op: mislukt dat, dan gaat er geen af en probeert hij het een seconde later opnieuw.
+
 ## Volgorde en bevestiging
 
 Bij een geslaagde mutatie stuurt de server eerst de bijgewerkte snapshot voor jouw rol en daarna de `ack`. De `ack` bevat zelf geen state. Met de feature `dedupe` komt vóór de `ack` wat je nog mist: een snapshot, een klein frame, of niets als je projectie niet veranderde.
@@ -126,8 +162,10 @@ Bij een geslaagde mutatie stuurt de server eerst de bijgewerkte snapshot voor jo
 - **Serverspel:** de `ack` bevestigt dat de wijziging is opgeslagen.
 - **Hostspel, actie van een speler:** de `ack` bevestigt alleen dat de actie in de wachtrij van de host staat. De host ontvangt haar als `{ "type": "action", "player_id": "…", "name": "vote", "data": { "yes": true }, "request_id": "12" }` en moet zelf valideren en publiceren.
 - **`award`:** de `ack` bevestigt dat de achievement is opgeslagen, of dat de speler hem al had. Er komt geen snapshot bij, want de spelstand verandert niet.
+- **`timer.set` en `timer.clear`:** de `ack` bevestigt dat de wijziging is opgeslagen. De snapshot ervoor houdt dezelfde `version`.
+- **`timer.ack`:** alleen een `ack`, geen snapshot.
 
-Snapshots komen ook zonder eigen verzoek binnen: als iemand meedoet, zich klaarzet, verbindt of wegvalt. Die veranderen de versie niet altijd. Met de feature `presence` komen klaarzetten, verbinden en wegvallen als `presence`-frame.
+Snapshots komen ook zonder eigen verzoek binnen: als iemand meedoet, zich klaarzet, verbindt of wegvalt, en sinds 0.10 als een timer afloopt. Die veranderen de versie niet altijd. Met de feature `presence` komen klaarzetten, verbinden en wegvallen als `presence`-frame; een timer geeft altijd een snapshot, want `timers` staat in de projectie.
 
 Realtimeberichten staan buiten deze volgorde. Ze hebben geen `ack`, geen versie en geen vaste plek ten opzichte van snapshots: een event kan vóór of na de snapshot van een bijbehorende actie aankomen. Ook het bericht `achievement` hoort niet bij de spelstand.
 
@@ -172,6 +210,19 @@ De SDK vraagt sinds 0.8 om beide features en verwerkt de frames zelf: je krijgt 
 
 De server stuurt elke vijftien seconden een websocket-ping. Hoort hij 45 seconden niets van de client (geen pong, ping of bericht), dan sluit hij met `heartbeat_timeout`. Aangesloten apparaten houden zo ook de kamer levend.
 
+## De klok van de server
+
+Sinds 0.10 heeft de `ack` op het bericht `ping` de servertijd, in milliseconden sinds de Unix-epoch. Andere bevestigingen hebben geen `ts`. De server beantwoordt een ping meteen, zodat de rondetijd klopt.
+
+```json
+{ "type": "ping", "request_id": "16" }
+{ "type": "ack", "request_id": "16", "ts": 1792656419123 }
+```
+
+Daarmee schat een client het verschil tussen zijn eigen klok en die van de server: `offset = ts − (verstuurd + rtt / 2)`, waarbij `rtt` de tijd is tussen het versturen van de ping en de `ack`. De fout is hoogstens de helft van die `rtt`, dus de meting met de laagste `rtt` is de beste. Een `ping` telt mee voor het budget van opdrachten. De SDK doet dit zelf, met [`client.clock`](../concepten/timers.md#de-klok-van-de-server).
+
+`ts`, `deadline` en de `ts` van realtime komen van de systeemklok van de server. Wordt die klok verzet, dan schuiven lopende deadlines mee.
+
 ## Achterlopen
 
 Loopt een speler of scherm achter op de events, dan krijgt die een verse snapshot, of met de feature `dedupe` alleen wat hij mist. Loopt de host achter, dan sluit de server diens verbinding met `host_lagged`; de host verbindt opnieuw en krijgt dan de actuele stand.
@@ -188,7 +239,7 @@ Elke verbinding mag 60 realtimeberichten per seconde sturen, met pieken tot 120.
 | --- | --- | --- |
 | `session_revoked` | definitief | Sleutel ingetrokken |
 | `room_deleted` | definitief | Kamer verwijderd |
-| `room_expired` | definitief | Twaalf uur geen activiteit |
+| `room_expired` | definitief | Twaalf uur geen activiteit. Sinds 0.10 telt de deadline van een timer ook als activiteit, tot hoogstens 72 uur na de laatste activiteit. Ook als een volle server een kamer laat wijken die alleen nog door een timer leefde |
 | `session_replaced` | definitief | Zelfde sleutel elders verbonden; de sleutel blijft geldig voor bewust hervatten |
 | `host_lagged` | tijdelijk | Host liep achter |
 | `heartbeat_timeout` | tijdelijk | Geen teken van leven |
@@ -214,3 +265,7 @@ Bij een tijdelijke reden verbindt de SDK opnieuw met een oplopende wachttijd. Op
 | Realtimewaarden per kamer | 256 KiB samen |
 | Realtimewachtrij per kamer | 1024 berichten |
 | Achievements toekennen | 30 per kamer per minuut |
+| Timers per kamer | 16, afgelopen timers meegeteld (sinds 0.10) |
+| Duur van een timer | 1 seconde tot 7 dagen (1000 tot 604800000 ms) |
+| `data` van een timer | 256 bytes als JSON |
+| Timer-id | 1 tot 64 tekens: `A-Z a-z 0-9 _ . : -` |

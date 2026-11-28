@@ -3,7 +3,7 @@ title: Klaarzetten en rondes
 description: De levensloop van een kamer, klaarzetten in de lobby, nieuwe rondes met een nieuw round_id en later aansluiten.
 section: SDK
 group: Concepten
-order: 7
+order: 8
 ---
 
 # Klaarzetten en rondes

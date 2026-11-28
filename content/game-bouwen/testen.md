@@ -18,7 +18,7 @@ Een spel voor een hele tafel test je met een hele tafel: minimaal een spelleider
 me dev --players 3
 ```
 
-`me dev` controleert eerst je `manifest.json` zoals `me game upload` dat doet, en opent dan één overzicht met de spelleider, het gedeelde scherm en de spelers naast elkaar. Elke stoel draait op een eigen poort en heeft dus een eigen sessie, net als een eigen telefoon. Sla je een bestand op, dan laden de stoelen opnieuw en blijft de kamer bestaan. Kamers, klaar zijn, state met versies, acties, realtime, achievements en game-data werken zoals online. Met `--set` krijgt de game een [eigen set](../concepten/eigen-sets.md) in plaats van `data.json`, met de afbeeldingen voor die set uit een map `media/` ernaast; zie [afbeeldingen in een set testen](../publiceren/cli.md#afbeeldingen-in-een-set-testen).
+`me dev` controleert eerst je `manifest.json` zoals `me game upload` dat doet, en opent dan één overzicht met de spelleider, het gedeelde scherm en de spelers naast elkaar. Elke stoel draait op een eigen poort en heeft dus een eigen sessie, net als een eigen telefoon. Sla je een bestand op, dan laden de stoelen opnieuw en blijft de kamer bestaan. Kamers, klaar zijn, state met versies, acties, realtime, timers (sinds CLI 0.10.0), achievements en game-data werken zoals online. Met `--set` krijgt de game een [eigen set](../concepten/eigen-sets.md) in plaats van `data.json`, met de afbeeldingen voor die set uit een map `media/` ernaast; zie [afbeeldingen in een set testen](../publiceren/cli.md#afbeeldingen-in-een-set-testen).
 
 De kamer krijgt de `default_host_mode` uit je manifest. Wil je `tv` of `moderator` proberen, zet die dan even als standaard en kies **Nieuwe kamer**.
 
@@ -86,6 +86,29 @@ geheim data.json:vragen[].uitleg   # een opmerking mag ook achter een regel
 - `#` begint een opmerking, behalve tussen aanhalingstekens in een sleutel zoals `["a#b"]`.
 - Na een wijziging leest `me dev` het bestand opnieuw, zonder de stoelen te herladen. Een fout erin zie je net als een fout in het manifest.
 
+## Slechte wifi nabootsen
+
+Aan tafel valt de wifi weleens weg, gaat een telefoon op slot of tikt iemand twee keer. Zet in het overzicht van `me dev` de schakelaar **Chaos** aan. Elke stoel krijgt dan een paar kleine knoppen:
+
+- **Op slot**, bij elke stoel: de verbinding valt meteen weg. Twintig seconden lang komt die stoel niet terug; daarna verbindt hij vanzelf opnieuw. Het overzicht telt af, *Offline, nog 14 s.*, en de pagina is zolang niet te bedienen. Nog eens drukken haalt hem eerder van slot.
+- **Stil**, bij elke stoel: de verbinding blijft open, maar twintig seconden lang gaat er niets heen of terug. Je host ziet de speler dus nog als verbonden. Daarna komt wat bleef hangen alsnog aan.
+- **Vertraging**, bij elke stoel: alles van en naar die stoel komt 800 ms later aan, per richting, in dezelfde volgorde. Aan en uit.
+- **Dubbele actie**, bij spelers: de volgende actie komt twee keer aan, als een tweede tik, met een eigen `request_id` en `action_id`. De speler krijgt twee bevestigingen. Mini Engine [ontdubbelt acties voor een browserhost niet](browserhost.md#grenzen-van-de-hostruntime), dus je host moet een tweede `vote` of `answer` zelf herkennen, aan de stand van het spel. Gebruik daar geen `request_id` voor: dat is een teller per speler, die na een herlaad opnieuw begint en bij twee spelers gelijk kan zijn.
+- **Verversen**, bij de spelleider: het tabblad ververst en haalt de sessie uit de browser, zoals bij F5. Wat de host alleen in het geheugen had, is dan weg: wat telt, hoort in `host_state`.
+- **Vertrekken**, bij spelers: de speler verlaat de kamer, ook midden in het spel. In de lobby haal je hem terug met **Weer laten meedoen**; tijdens het spel kan dat alleen als later aansluiten aan staat, en anders na **Nieuwe kamer**. Een telefoon die met `--lan` meedeed, komt terug via de aanmeldpagina.
+
+**Op slot** en **Stil** zijn twee kanten van een telefoon die op slot gaat. Valt de verbinding weg, dan merkt Mini Engine dat meteen. Blijft ze half open, dan merkt de server een stille telefoon pas na 45 tot 60 seconden, als de heartbeat het opgeeft, en tot dan ziet je host de speler als verbonden. Test allebei.
+
+Na elke storing werkt de stoel weer gewoon, en **Chaos** uit zet alles terug, zonder `me dev` opnieuw te starten. De terminal zegt wat er gebeurt en hoe lang een stoel weg was, zoals *Dani is weer verbonden na 20 s.*
+
+Met Chaos aan zie je ook de budgetmeters van de kamer: de state tegen 64 KiB (`public_state`, `host_state` en `player_states` samen) en de realtime-berichten per seconde tegen 60, van de drukste verbinding. Dat zijn de [grenzen](../sdk/grenzen.md) van Mini Engine. Gaat je spel er overheen, dan waarschuwt de terminal één keer per soort, ook met Chaos uit:
+
+```text
+Kamer HWKRTZ: de spelleider stuurde een set_state van 70,1 KiB. De engine staat voor public_state, host_state en player_states samen 64 KiB toe en weigerde hem met state_too_large; de vorige state blijft staan.
+```
+
+Chaos werkt op de websocket van een stoel. Een telefoon die met `--lan` meedoet, krijgt dezelfde knoppen. Acties die je spel via de HTTP-API stuurt in plaats van met de SDK, gaan er niet doorheen.
+
 ## Daarna als testversie op de server
 
 Daarvoor heb je een dev-key nodig; zie [je game publiceren](../publiceren/overzicht.md). Log één keer in met `me auth`. Kijk met `me doctor` of alles klaarstaat, en upload vanuit de map van je spel. Sinds Mini Engine 0.9 en CLI 0.9.0 kan dat privé:
@@ -120,7 +143,7 @@ Zet daarvoor `?wake` achter de kamerlink, bijvoorbeeld `https://miniengine.nl/ro
 - Een tweede ronde werkt net zo goed als de eerste.
 - Speelt de maker mee, dan staat diens plek klaar zonder knop, telt de zet van de maker net zo goed als die van anderen, en ziet de hostpagina eruit als de telefoon van een speler.
 - Biedt je spel `tv` aan: maak ook een kamer als TV. Toont de hostpagina het scherm, heeft de tv geen plek, en start het spel vanaf de tv?
-- Bij beurten: zet een telefoon op slot tijdens de eigen beurt. Na 30 seconden hoort die beurt over te slaan.
+- Bij beurten: zet een telefoon op slot tijdens de eigen beurt. Na 30 seconden hoort die beurt over te slaan. **Op slot** in `me dev` duurt 20 seconden: dan hoort de speler zijn beurt nog te hebben als hij terug is.
 - Biedt je spel ook `moderator` aan: speel ook een ronde waarin de maker alleen leidt.
 
 **Later aansluiten**
@@ -131,9 +154,11 @@ Zet daarvoor `?wake` achter de kamerlink, bijvoorbeeld `https://miniengine.nl/ro
 **Wegvallen en terugkomen**
 
 - Ververs een spelerspagina midden in een ronde: de stand is er meteen weer.
-- Zet een telefoon even op slot en open hem weer.
-- Sluit het spelleiderstabblad en open het opnieuw. Spelers wachten zolang; acties geven `host_offline`.
-- Laat een speler midden in een ronde vertrekken. De volgende `setState` mag daar niet op mislukken.
+- Zet een telefoon even op slot en open hem weer. In `me dev`: **Op slot** en **Stil** onder [Chaos](#slechte-wifi-nabootsen).
+- Sluit het spelleiderstabblad en open het opnieuw, of kies **Verversen** bij de spelleider. Spelers wachten zolang; acties geven `host_offline`.
+- Laat een speler midden in een ronde vertrekken, met **Vertrekken** in `me dev`. De volgende `setState` mag daar niet op mislukken.
+- Laat een speler twee keer dezelfde actie sturen (**Dubbele actie**): die telt één keer, zonder dat je host op `request_id` let.
+- Speel een ronde met **Vertraging** bij een speler en bij de spelleider. Knoppen reageren later, maar niets raakt kwijt of dubbel.
 
 **Conflicten**
 
@@ -170,6 +195,8 @@ node --test tests/*.test.mjs             # spelregels, als pure functies in asse
 ```
 
 Zet je tests in `tests/`: `me game upload` laat die map thuis.
+
+Schrijf je de regels als [één definitie](spelregels.md), test ze dan met `testGame`: zetten, weigeringen, timers op een nepklok en wat elke speler te zien krijgt, zonder server.
 
 Een hele kamer bespeel je met `scripts/play.mjs` uit de skill `build-mini-engine-game` in de SDK (zie [bouwen met AI](../ai/bouwen-met-ai.md)). Het script maakt een kamer, laat spelleider, spelers en scherm elk in een eigen browsercontext meedoen via Playwright, en maakt schermafbeeldingen in telefoon- en tv-formaat. Kopieer het naar `tests/play.mjs`, vervang het stuk dat bij het stemspel hoort door de stappen van jouw spel, en:
 
