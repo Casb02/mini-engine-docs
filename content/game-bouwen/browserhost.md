@@ -1,6 +1,6 @@
 ---
 title: De browserhost schrijven
-description: Acties ontvangen, controleren en de nieuwe spelstand publiceren in een eigen spel met runtime host, met een wachtrij en versiecontrole.
+description: Acties ontvangen, controleren en de nieuwe spelstand publiceren in een eigen spel met runtime host, met een wachtrij, versiecontrole en timers.
 section: SDK
 group: Een game bouwen
 order: 3
@@ -114,7 +114,7 @@ Sinds 0.5.2 kan een spel `tv` in `host_modes` zetten. Het apparaat dat de kamer 
 
 Twee dingen helpen bij een spel met beurten, in beide modi:
 
-- **Wie offline is, wordt overgeslagen.** Een telefoon die op slot gaat, verliest de verbinding. Tel alleen de tijd binnen iemands beurt: start een klok op het laatste van twee momenten, het begin van de beurt of het moment dat die speler offline ging. Sla de beurt na 30 seconden over, en stop de klok als de speler terugkomt.
+- **Wie offline is, wordt overgeslagen.** Een telefoon die op slot gaat, verliest de verbinding. Tel alleen de tijd binnen iemands beurt: start een klok op het laatste van twee momenten, het begin van de beurt of het moment dat die speler offline ging. Sla de beurt na 30 seconden over, en stop de klok als de speler terugkomt. Sinds 0.10 is die klok een [timer](#timers): zet hem met de beurt in `data`, en wis hem als de speler terugkomt.
 - **Het scherm blijft aan.** Sinds 0.6.1 houdt de kamerinterface het scherm van elke telefoon en van de tv zelf aan; zie [hoe een pagina laadt](rolpaginas.md#hoe-een-pagina-laadt). Je spel hoeft daar niets voor te doen. Wil je het scherm ook onder `me dev` of op een server ouder dan 0.6.1 aanhouden, vraag het dan zelf aan met `navigator.wakeLock.request('screen')`, opnieuw als de pagina weer zichtbaar wordt, en negeer fouten. Dat helpt vooral de tv: daar tikt niemand op.
 
 ## Wat de ack wel en niet betekent
@@ -155,9 +155,25 @@ Alleen spelers met een account kunnen een achievement krijgen, en alleen als jij
 
 Voor wat snel moet en niet hoeft te tellen, zoals wie als eerste drukte of waar iemands cursor staat, gebruik je [realtime](../concepten/realtime.md). Iedere rol kan dat sturen, ook spelers; het gaat niet via de host en verandert de spelstand niet. Wat telt voor de uitslag, blijft een actie die de host controleert.
 
+## Timers
+
+Moet er iets gebeuren als de tijd op is, zoals een vraag sluiten of een beurt overslaan, gebruik dan sinds 0.10 een [timer](../concepten/timers.md) in plaats van een eigen `setTimeout` in het hosttabblad. De server bewaakt de deadline, ook als het hosttabblad hapert of herlaadt, en elke telefoon en de tv tellen af op dezelfde klok.
+
+```js
+const ask = (question) => enqueue(async () => {
+  await client.timers.set('answer', 20_000, { question });
+  await client.setState({ expected_version: client.room.version, public_state: { phase: 'answering', question } });
+});
+
+client.on('timer', () => enqueue(followTimer));
+client.on('snapshot', () => enqueue(followTimer));
+```
+
+Zet de timer in dezelfde wachtrij als je andere stappen, en zet hem vóór de spelstand die de vraag opent. Geef in `data` mee bij welke vraag of beurt hij hoort. Het event `timer` kan na een herlading nog eens komen, dus laat de host op het event én op `fired: true` in de snapshot verdergaan, met één stap die niets doet als de fase al verder is. Diezelfde stap zet de timer opnieuw als een open vraag er geen heeft. Hoe `followTimer` eruitziet, staat bij [als de tijd op is](../concepten/timers.md#als-de-tijd-op-is).
+
 ## Grenzen van de hostruntime
 
-- Het hosttabblad moet verbonden blijven tijdens het spelen.
+- Het hosttabblad moet verbonden blijven tijdens het spelen. [Timers](#timers) lopen wel door zonder host; hij hoort het als hij terug is.
 - De server ontdubbelt geen action-id's: een actie die twee keer binnenkomt, krijgt de host twee keer.
 - Scores uit hostspellen tellen niet mee in accountstatistieken. Achievements kun je wel toekennen; die staan apart.
 - Er is geen hostoverdracht: de hostsleutel leeft in het browsertabblad waarmee de kamer is gemaakt.

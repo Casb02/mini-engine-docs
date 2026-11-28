@@ -236,7 +236,7 @@ cd mijn-spel
 me dev
 ```
 
-`me dev` controleert eerst `manifest.json` zoals `me game upload` dat doet en start dan een kleine server die Mini Engine nabootst: kamers, spelers en klaar zijn, state met versies, acties naar de spelleider, realtime, achievements en game-data. In de browser zie je de spelleider, het gedeelde scherm en de spelers naast elkaar. Elke stoel draait op een eigen poort, dus elke speler heeft een eigen sessie, net als op een eigen telefoon. Met **Speler toevoegen** komt er iemand bij, met **Nieuwe kamer** begin je opnieuw.
+`me dev` controleert eerst `manifest.json` zoals `me game upload` dat doet en start dan een kleine server die Mini Engine nabootst: kamers, spelers en klaar zijn, state met versies, acties naar de spelleider, realtime, timers, achievements en game-data. In de browser zie je de spelleider, het gedeelde scherm en de spelers naast elkaar. Elke stoel draait op een eigen poort, dus elke speler heeft een eigen sessie, net als op een eigen telefoon. Met **Speler toevoegen** komt er iemand bij, met **Nieuwe kamer** begin je opnieuw.
 
 | Optie | Wat het doet |
 | --- | --- |
@@ -254,6 +254,7 @@ me dev --set sets/filmavond.json --no-open
 
 - Pas je iets aan in de map, dan laden de stoelen opnieuw en blijft de kamer bestaan. Een fout in het manifest zie je in het overzicht en in de terminal.
 - Iedere speler telt als speler met een account, zodat je achievements kunt testen. Gekregen achievements verschijnen in de terminal.
+- Sinds CLI 0.10.0 kent `me dev` [timers](../concepten/timers.md) en de servertijd in de bevestiging van een ping, met dezelfde regels en grenzen als Mini Engine 0.10: van 1 seconde tot 7 dagen, en `timer.fired` opnieuw tot de host het bevestigt met `timer.ack`. Loopt een timer af, dan staat in de terminal *Timer answer liep af.* Was de spelleider toen niet verbonden, dan staat erachter dat hij de melding krijgt als hij terug is.
 - `me dev` let op geheimen die uitlekken: staat een tekst uit een veld met een geheime naam, zoals `antwoord` of `oplossing`, in `host_state`, `player_states` of `data.json` al in `public_state` of bij een andere speler op het moment dat hij geheim wordt, dan meldt de terminal dat en kleurt de plek die het ziet rood. Met `.meleaks` in de map van je spel sta je een lek toe of maak je meer velden geheim. Zie [geheimen die uitlekken](../game-bouwen/testen.md#geheimen-die-uitlekken).
 - Met de schakelaar **Chaos** in het overzicht test je een slechte wifi-avond: per plek op slot (20 seconden offline, daarna vanzelf terug), stil (20 seconden geen verkeer over een open verbinding), 800 ms vertraging per richting, een dubbele actie, de spelleider die ververst en een speler die vertrekt, met budgetmeters voor de state (64 KiB) en realtime (60 berichten per seconde). Zie [slechte wifi nabootsen](../game-bouwen/testen.md#slechte-wifi-nabootsen).
 - Sinds CLI 0.5.1 controleert `me dev` ook het [icoon](../game-bouwen/package-en-manifest.md#icon) en volgt hij de regels voor een [meespelende maker](../concepten/spelleidermodi.md#meespelen-in-een-eigen-spel): diens plek staat klaar en de snapshot heeft `host_player_id`. Sinds CLI 0.5.2 kent `me dev` ook [TV](../concepten/spelleidermodi.md#tv): de host zonder plek die het spel toont.

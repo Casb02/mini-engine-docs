@@ -12,7 +12,7 @@ Een kamer is één spelsessie: één spel, een groep deelnemers en een gedeelde 
 
 ## Kamercodes
 
-Een kamercode bestaat uit zes letters uit `ABCDEFGHJKLMNPQRSTUVWXYZ`: geen I en geen O, zodat je hem makkelijk voorleest. Codes zijn niet hoofdlettergevoelig; de SDK zet ze zelf om naar hoofdletters. Een kamer verloopt na twaalf uur zonder activiteit. Aangesloten apparaten houden een actieve kamer levend.
+Een kamercode bestaat uit zes letters uit `ABCDEFGHJKLMNPQRSTUVWXYZ`: geen I en geen O, zodat je hem makkelijk voorleest. Codes zijn niet hoofdlettergevoelig; de SDK zet ze zelf om naar hoofdletters. Een kamer verloopt na twaalf uur zonder activiteit. Aangesloten apparaten houden een actieve kamer levend, en sinds 0.10 ook een lopende [timer](timers.md#rondes-herladen-en-herstart): de kamer verloopt dan pas twaalf uur na zijn deadline, maar nooit later dan 72 uur na de laatste activiteit.
 
 ## Drie rollen
 
@@ -78,6 +78,7 @@ Elke rol krijgt een eigen projectie van de kamer, de *snapshot*.
 | `private_state` (eigen deel) | als de host meespeelt | ja | nee |
 | Namen, aanwezigheid, klaarstatus, account-id's | ja | ja | ja |
 | `host_player_id` (sinds 0.5.1) | ja | ja | ja |
+| `timers` (sinds 0.10, als de kamer [timers](timers.md) heeft) | ja | ja | ja |
 | `settings` en `config` | ja | ja | ja |
 
 `api.roomInfo(code)` geeft zonder sleutel alleen code, spel, status, aantallen, capaciteit, runtime en config. Geen namen en geen spelstand.

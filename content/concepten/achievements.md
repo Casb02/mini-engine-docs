@@ -3,7 +3,7 @@ title: Achievements
 description: Mijlpalen die een spel declareert en die spelers met een account verdienen. Het manifest, wie ze mag toekennen, het verschil tussen server en spel, en waar je ze terugziet.
 section: SDK
 group: Concepten
-order: 9
+order: 10
 toc_depth: 3
 ---
 
