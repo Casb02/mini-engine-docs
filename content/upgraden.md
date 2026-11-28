@@ -367,6 +367,7 @@ Meestal niets. Je spelpagina's laden de SDK van de server; die verwerkt de klein
 
 ### Geen actie nodig
 
+- Een kamer van een openbaar spel laadt je bestanden nu van `/releases/{id}/{versie}/{hash}/assets/…`, met de hash van de versie, en een browser bewaart ze een jaar. Een wijziging komt zoals altijd aan met een nieuwe versie; relatieve imports tussen je modules blijven werken. Zie [kamers en versies](api/ontwikkelaars.md#kamers-en-versies).
 - Spellen met een oudere SDK, of een tabblad dat nog openstond tijdens de update, krijgen volledige snapshots zoals vroeger.
 - `version` slaat de server nooit over. De host krijgt elke versie voor `expected_version`, en een speler of scherm dat de wijziging verder niet ziet, krijgt een `version`-frame.
 - `me dev` doet hetzelfde als de engine, zodat je het lokaal ziet.
