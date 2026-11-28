@@ -32,6 +32,8 @@ De server antwoordt met de snapshot voor jouw rol, en meteen daarna met de huidi
 
 Te laat of geen geldig auth-bericht: een `error` met `auth_timeout` of `unauthorized`, en de verbinding sluit.
 
+Sinds 0.10 zeg je in `auth` ook welke kleine frames je zelf verwerkt, met `features`. Zie [alleen wat jou raakt](#alleen-wat-jou-raakt).
+
 Eén kamersleutel heeft één actieve verbinding. Een nieuwe verbinding met dezelfde sleutel vervangt de oude. Vanaf dat moment kan de oude verbinding ook geen realtimeberichten meer sturen of ontvangen.
 
 ## Berichten van de client
@@ -112,6 +114,8 @@ Een ongeldig realtimebericht geeft een `error` met `invalid_request` en `request
 | `type` | Inhoud | Wanneer |
 | --- | --- | --- |
 | `snapshot` | `room` | Na authenticatie en bij elke wijziging die jouw rol aangaat |
+| `presence` | `host_connected`, `players: [{ id, connected, ready }]` | Sinds 0.10, met de feature `presence`: alleen aanwezigheid of klaarstatus veranderde |
+| `version` | `version` | Sinds 0.10, met de feature `dedupe`: in jouw projectie veranderde alleen de versie |
 | `ack` | `request_id`; bij een `ping` sinds 0.10 ook `ts` | Je opdracht is gelukt |
 | `error` | `request_id`, `error: { code, message }` | Je opdracht is mislukt, of een verbindingsfout |
 | `action` | `player_id`, `name`, `data`, `request_id` | Alleen naar de host van een hostspel: een speleractie |
@@ -153,7 +157,7 @@ Sinds 0.10. Loopt een timer af, dan zet de server `fired: true`, slaat dat op en
 
 ## Volgorde en bevestiging
 
-Bij een geslaagde mutatie stuurt de server eerst de bijgewerkte snapshot voor jouw rol en daarna de `ack`. De `ack` bevat zelf geen state.
+Bij een geslaagde mutatie stuurt de server eerst de bijgewerkte snapshot voor jouw rol en daarna de `ack`. De `ack` bevat zelf geen state. Met de feature `dedupe` komt vóór de `ack` wat je nog mist: een snapshot, een klein frame, of niets als je projectie niet veranderde.
 
 - **Serverspel:** de `ack` bevestigt dat de wijziging is opgeslagen.
 - **Hostspel, actie van een speler:** de `ack` bevestigt alleen dat de actie in de wachtrij van de host staat. De host ontvangt haar als `{ "type": "action", "player_id": "…", "name": "vote", "data": { "yes": true }, "request_id": "12" }` en moet zelf valideren en publiceren.
@@ -161,9 +165,46 @@ Bij een geslaagde mutatie stuurt de server eerst de bijgewerkte snapshot voor jo
 - **`timer.set` en `timer.clear`:** de `ack` bevestigt dat de wijziging is opgeslagen. De snapshot ervoor houdt dezelfde `version`.
 - **`timer.ack`:** alleen een `ack`, geen snapshot.
 
-Snapshots komen ook zonder eigen verzoek binnen: als iemand meedoet, zich klaarzet, verbindt of wegvalt, en sinds 0.10 als een timer afloopt. Die veranderen de versie niet altijd.
+Snapshots komen ook zonder eigen verzoek binnen: als iemand meedoet, zich klaarzet, verbindt of wegvalt, en sinds 0.10 als een timer afloopt. Die veranderen de versie niet altijd. Met de feature `presence` komen klaarzetten, verbinden en wegvallen als `presence`-frame; een timer geeft altijd een snapshot, want `timers` staat in de projectie.
 
 Realtimeberichten staan buiten deze volgorde. Ze hebben geen `ack`, geen versie en geen vaste plek ten opzichte van snapshots: een event kan vóór of na de snapshot van een bijbehorende actie aankomen. Ook het bericht `achievement` hoort niet bij de spelstand.
+
+## Alleen wat jou raakt
+
+Sinds 0.10. Telefoons gaan tijdens het wachten vaak op slot en weer aan. Een volledige snapshot naar de hele kamer is daarvoor veel. Een client die zijn kopie van de kamer zelf bijwerkt, zegt dat in `auth`:
+
+```json
+{ "type": "auth", "token": "ROOM_SECRET", "features": ["presence", "dedupe"] }
+```
+
+| Feature | Wat de server dan stuurt |
+| --- | --- |
+| `presence` | Verbindt iemand, valt iemand weg of zet iemand zich klaar: een `presence`-frame in plaats van een snapshot |
+| `dedupe` | Geen snapshot als jouw projectie gelijk bleef. Veranderde alleen `version`: een `version`-frame |
+
+```json
+{ "type": "presence", "host_connected": true, "players": [{ "id": "5f0c…", "connected": false, "ready": true }] }
+{ "type": "version", "version": 7 }
+```
+
+Zo verwerk je ze:
+
+- **`presence`**: neem `host_connected` over, en per genoemde speler `connected` en `ready`. Een id dat je niet kent, sla je over.
+- **`version`**: zet alleen `version`.
+- De rest van de snapshot blijft wat je had.
+
+Daarna heb je precies wat een volledige snapshot zou geven, ook de versie. Die slaat de server nooit over: de host heeft haar nodig voor `expected_version`, en een spel mag haar ook op andere pagina's lezen. Verandert de host bijvoorbeeld alleen de privéstate van één speler, dan krijgen het scherm en de andere spelers een `version`-frame in plaats van een snapshot.
+
+Verder:
+
+- De eerste snapshot na `auth` komt altijd volledig.
+- Meedoen, vertrekken, verwijderen, instellingen, config, levensloop en spelstate blijven een snapshot als jouw projectie verandert. Een nieuwe speler staat dus in een snapshot voordat er een `presence`-frame over hem komt.
+- Vóór een `ack` komt wat je kopie nog mist. Een actie van een speler in een hostspel verandert zijn projectie niet; dan komt alleen de `ack`.
+- Het scherm staat niet in de snapshot. Verbindt het, dan krijgt niemand iets.
+- `features` is een lijst van teksten. Een feature die de server niet kent, negeert hij. Is `features` iets anders, zoals `null`, één tekst of een lijst met een getal, dan antwoordt de server met `unauthorized` en sluit hij de verbinding, net als bij een ongeldig auth-bericht.
+- Zonder `features` krijg je zoals vroeger bij elke wijziging een volledige snapshot, ook als er voor jou niets veranderde. Een server van vóór 0.10 negeert `features`.
+
+De SDK vraagt sinds 0.8 om beide features en verwerkt de frames zelf: je krijgt gewoon het event `snapshot`, met een bijgewerkte `client.room`. Zie [de websocketclient](../sdk/realtime-client.md#snapshots).
 
 ## Heartbeat
 
@@ -184,7 +225,7 @@ Daarmee schat een client het verschil tussen zijn eigen klok en die van de serve
 
 ## Achterlopen
 
-Loopt een speler of scherm achter op de events, dan krijgt die een verse snapshot. Loopt de host achter, dan sluit de server diens verbinding met `host_lagged`; de host verbindt opnieuw en krijgt dan de actuele stand.
+Loopt een speler of scherm achter op de events, dan krijgt die een verse snapshot, of met de feature `dedupe` alleen wat hij mist. Loopt de host achter, dan sluit de server diens verbinding met `host_lagged`; de host verbindt opnieuw en krijgt dan de actuele stand.
 
 Realtime heeft een eigen wachtrij per kamer van 1024 berichten. Wie daarop achterloopt, mist de oudste realtimeberichten. Dat sluit de verbinding niet en levert ook geen nieuwe snapshot op.
 
