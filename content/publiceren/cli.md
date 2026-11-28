@@ -51,11 +51,12 @@ Een nieuw spel in deze map. Enter kiest wat tussen [haken] staat.
 Titel [Quizavond]: Quiz bij Dani
 Id op de server [quiz-bij-dani]:
 Startsjabloon
-    1  stemmen  Iedereen stemt ja of nee op één vraag; elk scherm toont de stand.
-    2  quiz     Meerkeuzevragen op tijd, punten en een eindstand; spelers maken eigen vragenlijsten.
-    3  buzzer   Wie drukt het snelst na het signaal? Realtime knoppen; de host beslist eerlijk op de klok van de server.
-    4  beurten  Om de beurt dobbelen; de host gooit, houdt de beurten bij en slaat wie te lang weg is over.
-    5  leeg     Een kaal begin: lobby, start, één voorbeeldzet en een einde.
+    1  stemmen      Iedereen stemt ja of nee op één vraag; elk scherm toont de stand.
+    2  quiz         Meerkeuzevragen op tijd, punten en een eindstand; spelers maken eigen vragenlijsten.
+    3  buzzer       Wie drukt het snelst na het signaal? Realtime knoppen; de host beslist eerlijk op de klok van de server.
+    4  beurten      Om de beurt dobbelen; de host gooit, houdt de beurten bij en slaat wie te lang weg is over.
+    5  leeg         Een kaal begin: lobby, start, één voorbeeldzet en een einde.
+    6  quiz-regels  De quiz, met de spelregels als één definitie (defineGame); de SDK doet de scheidsrechter.
     Kies [1]: 2
 Spelers (min-max) [1-16]: 2-8
 …
@@ -77,7 +78,7 @@ Nu proberen met me dev? [J/n]
 
 | Optie | Wat het doet |
 | --- | --- |
-| `--template NAAM` | `stemmen`, `quiz`, `buzzer`, `beurten` of `leeg` |
+| `--template NAAM` | `stemmen`, `quiz`, `buzzer`, `beurten`, `leeg` of `quiz-regels` |
 | `--title TITEL`, `--slug ID` | Naam van het spel en id op de server |
 | `--players MIN-MAX` | Aantal spelers, bijvoorbeeld `2-8` |
 | `--modes LIJST` | `playing` (*Iedereen doet mee*), `tv` of `playing,tv`; de eerste is de standaard |
@@ -103,6 +104,7 @@ Elk sjabloon is een werkend spel dat je meteen kunt spelen, met `host_modes: ["p
 | `buzzer` | Wie drukt het snelst nadat de knop groen wordt? Te vroeg telt niet. | [Realtime](../concepten/realtime.md) met de `ts` van de server; de host wacht 150 ms, sorteert en beslist |
 | `beurten` | Om de beurt dobbelen; een 1 kost je de punten van die beurt. | Beurten, een dobbelsteen die de host gooit, spelers die weggaan, overslaan na 30 seconden offline |
 | `leeg` | Een kaal begin: lobby, start, één voorbeeldzet en een einde. | Het kleinste rondje: actie, scheidsrechter, state |
+| `quiz-regels` | De quiz, met de spelregels als één definitie (vanaf Mini Engine 0.10; `me game upload` en `me doctor` waarschuwen bij een oudere server). | [Spelregels als functie](../game-bouwen/spelregels.md): `defineGame`, `runGame` als scheidsrechter en `testGame` in de tests, met een kopie van de SDK in `types/mini-engine.js` |
 
 In elk spel staan dezelfde onderdelen: `assets/logic.js` met de spelregels en `tests/logic.test.mjs`, `assets/app.js` met de weergave en de scheidsrechter, `assets/room.js` met verbinding, kamercode en lobby, `assets/texts.js` met alle woorden, `assets/icon.svg`, een README in de taal van het spel, `jsconfig.json` met `types/`, en `.meignore`. Met MiniEngineUI staat de kit in `assets/ui/`.
 

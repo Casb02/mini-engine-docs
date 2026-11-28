@@ -196,6 +196,8 @@ node --test tests/*.test.mjs             # spelregels, als pure functies in asse
 
 Zet je tests in `tests/`: `me game upload` laat die map thuis.
 
+Schrijf je de regels als [één definitie](spelregels.md), test ze dan met `testGame`: zetten, weigeringen, timers op een nepklok en wat elke speler te zien krijgt, zonder server.
+
 Een hele kamer bespeel je met `scripts/play.mjs` uit de skill `build-mini-engine-game` in de SDK (zie [bouwen met AI](../ai/bouwen-met-ai.md)). Het script maakt een kamer, laat spelleider, spelers en scherm elk in een eigen browsercontext meedoen via Playwright, en maakt schermafbeeldingen in telefoon- en tv-formaat. Kopieer het naar `tests/play.mjs`, vervang het stuk dat bij het stemspel hoort door de stappen van jouw spel, en:
 
 ```sh
