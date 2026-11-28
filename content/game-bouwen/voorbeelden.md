@@ -4,7 +4,7 @@ nav_title: Voorbeelden
 description: Wat Common Dice, het ingebouwde spel van Mini Engine, laat zien over instellingen, spelleidermodi, één uitkomst voor iedereen en achievements, en welke startsjablonen een eigen spel voordoen.
 section: SDK
 group: Een game bouwen
-order: 4
+order: 5
 ---
 
 # Het ingebouwde spel
@@ -69,5 +69,6 @@ Een eigen spel draait zijn regels in het tabblad van de host. De startsjablonen 
 | `buzzer` | [Realtime](../concepten/realtime.md): wie drukte als eerste, beslist door de host op de klok van de server |
 | `stemmen` | Een gedeeld scherm naast de spelers, en een maker die meespeelt |
 | `beurten` | Beurten, een dobbelsteen die de host gooit, en overslaan wie te lang offline is |
+| `quiz-regels` | De quiz met de [spelregels als functie](spelregels.md): de SDK is de scheidsrechter, de tests spelen de regels zonder server |
 
 Maak er een met `me init --template quiz` en speel het meteen met `me dev`.

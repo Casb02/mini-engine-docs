@@ -35,6 +35,7 @@ Deze documentatie hoort bij SDK 0.7.2, CLI 0.9.0 en Mini Engine 0.9. De SDK en d
 | [Afbeeldingen in eigen sets](../concepten/eigen-sets.md#afbeeldingen) (`format: "image"`) en `uploadMedia`, `listMedia` en `deleteMedia` | 0.8 |
 | Ruimte voor afbeeldingen per account, en `requestMediaSpace` (SDK 0.7.1) | 0.8.1 |
 | [Privéspellen](../publiceren/overzicht.md#privespellen): `private` en `icon_data` in `GameInfo`, `getGames()` en `getGame(id)` met de accountsessie, en `getGame(id, { room })` (SDK 0.7.2) | 0.9 |
+| [Spelregels als functie](../game-bouwen/spelregels.md): `defineGame`, `runGame` en `testGame` (SDK 0.8.0) | 0.10 |
 
 Heb je al een spel voor een oudere versie, kijk dan bij [upgraden](../upgraden.md) wat je moet doen.
 
@@ -46,6 +47,7 @@ Heb je al een spel voor een oudere versie, kijk dan bij [upgraden](../upgraden.m
 | [`MiniEngine`](realtime-client.md) | De websocketclient: snapshots, acties, klaarzetten, state, levensloop, achievements toekennen, en realtime met `client.realtime` |
 | [`http`, `getGames`, `createRoom`, `joinRoom`](api-client.md#losse-functies) | Losse helpers op de huidige origin |
 | [`sessionKey`, `saveSession`, `loadSession`, `removeSession`](sessies.md) | Kamersleutels bewaren in `sessionStorage` |
+| [`defineGame`, `runGame`, `testGame`, `GameRejection`](../game-bouwen/spelregels.md) | Spelregels als één definitie; de SDK is de scheidsrechter op de hostpagina, en tests spelen de regels zonder server (sinds SDK 0.8.0, die Mini Engine 0.10 serveert) |
 | [`MiniEngineError`](events-en-fouten.md#miniengineerror) | Fouten met een `code` en optioneel een HTTP-`status` |
 | `normalizeCode`, `endpoint` | Kamercode naar hoofdletters; URL samenstellen |
 | [Types](types.md) | `Snapshot`, `Manifest`, `GameInfo`, `RoomCredentials`, `Realtime`, `SavedSet`, `MediaItem` en meer |
@@ -62,7 +64,7 @@ import { MiniEngine, loadSession } from '/sdk/mini-engine.js';
 
 Dat is één gebundelde ES-module. Mini Engine serveert er één vaste versie van, zodat elk spel op die server dezelfde SDK gebruikt. `me dev` serveert de SDK op hetzelfde adres. De typedeclaraties staan ernaast op `/sdk/mini-engine.d.ts`.
 
-De client bleef van SDK 0.5.0 tot en met 0.6.0 gelijk; die versies brachten types, startsjablonen en skills. SDK 0.7.0 geeft `ApiClient` de methoden voor [afbeeldingen](api-client.md#afbeeldingen) erbij, en SDK 0.7.1 `requestMediaSpace`. In SDK 0.7.2 sturen `getGames()` en `getGame(id)` de accountsessie mee, zodat ook privéspellen meekomen. Mini Engine 0.6 en 0.7 serveren de client en typedeclaraties van SDK 0.5.2; Mini Engine 0.8 serveert die van SDK 0.7.0, en Mini Engine 0.9 die van SDK 0.7.2. Voor een spelpagina is elk daarvan genoeg: afbeeldingen uploadt een speler in de set-editor, en privéspellen toont de site zelf. Je eigen kopie van de types haal je uit SDK 0.7.2; zie [upgraden](../upgraden.md#je-gereedschap-bijwerken).
+De client bleef van SDK 0.5.0 tot en met 0.6.0 gelijk; die versies brachten types, startsjablonen en skills. SDK 0.7.0 geeft `ApiClient` de methoden voor [afbeeldingen](api-client.md#afbeeldingen) erbij, en SDK 0.7.1 `requestMediaSpace`. In SDK 0.7.2 sturen `getGames()` en `getGame(id)` de accountsessie mee, zodat ook privéspellen meekomen. Mini Engine 0.6 en 0.7 serveren de client en typedeclaraties van SDK 0.5.2; Mini Engine 0.8 serveert die van SDK 0.7.0, en Mini Engine 0.9 die van SDK 0.7.2. Voor een spelpagina is elk daarvan genoeg: afbeeldingen uploadt een speler in de set-editor, en privéspellen toont de site zelf. Alleen [spelregels als functie](../game-bouwen/spelregels.md) (`runGame`, SDK 0.8.0) heeft de SDK nodig die Mini Engine 0.10 serveert. Je eigen kopie van de types haal je uit SDK 0.7.2; zie [upgraden](../upgraden.md#je-gereedschap-bijwerken).
 
 ## In een eigen project
 
@@ -89,7 +91,7 @@ npm install github:Casb02/mini-engine-sdk#v0.7.2
 import { ApiClient, MiniEngine, saveSession } from '@casb02/mini-engine-sdk';
 ```
 
-Het pakket bevat `dist/mini-engine.js`, de typedeclaraties in `types/mini-engine.d.ts`, de scaffolder met vijf startsjablonen in `bin/` en de skills voor AI-agents in `skills/`. Sinds 0.6.0 kiest `create-mini-game --template` uit `stemmen`, `quiz`, `buzzer`, `beurten` en `leeg`; zie [je eerste game](../game-bouwen/eerste-game.md#kies-een-sjabloon). De CLI gebruikt dezelfde sjablonen voor `me init` en `me game new`.
+Het pakket bevat `dist/mini-engine.js`, de typedeclaraties in `types/mini-engine.d.ts`, de scaffolder met zes startsjablonen in `bin/` en de skills voor AI-agents in `skills/`. Sinds 0.6.0 kiest `create-mini-game --template` uit `stemmen`, `quiz`, `buzzer`, `beurten` en `leeg`, en sinds 0.8.0 ook `quiz-regels`; zie [je eerste game](../game-bouwen/eerste-game.md#kies-een-sjabloon). De CLI gebruikt dezelfde sjablonen voor `me init` en `me game new`.
 
 ## Van buiten een browser
 

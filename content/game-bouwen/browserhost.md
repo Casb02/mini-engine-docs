@@ -10,6 +10,8 @@ order: 3
 
 In een eigen spel (`runtime: "host"`) is het tabblad van de spelleider de scheidsrechter. Spelers sturen acties, de host controleert ze en publiceert de volledige nieuwe spelstand.
 
+Deze pagina laat zien hoe je die scheidsrechter zelf schrijft. Sinds SDK 0.8.0 kan de SDK het ook voor je doen: schrijf de regels als één definitie en start ze met `runGame`. Zie [spelregels als functie](spelregels.md).
+
 ## Een speler stuurt een actie
 
 ```js
