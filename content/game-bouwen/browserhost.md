@@ -41,7 +41,7 @@ await client.setState({
 });
 ```
 
-Dit vervangt de hele spelstand. Laat je `host_state` of `player_states` weg, dan worden ze `null` en `{}`. Alles samen mag maximaal 64 KiB zijn.
+Dit vervangt de hele spelstand. Laat je `host_state` of `player_states` weg, dan worden ze `null` en `{}`. Alles samen mag maximaal 64 KiB zijn, en sinds 0.10 is elk deel hoogstens 64 niveaus diep: arrays en objecten in elkaar.
 
 Elke sleutel in `player_states` moet een huidige speler zijn. Verlaat iemand de kamer midden in een ronde, dan mislukt een `setState` die die speler nog noemt. Bouw `player_states` daarom bij elke publicatie opnieuw op uit `room.players`.
 

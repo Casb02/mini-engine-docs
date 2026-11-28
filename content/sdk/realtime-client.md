@@ -245,7 +245,7 @@ if (timer) showSeconds(Math.ceil(client.clock.remaining(timer.deadline) / 1000))
 set(id: string, ms: number, data?: Json): Promise<Ack>
 ```
 
-Alleen de host van een spel met `runtime: "host"`. Zet een timer die `ms` milliseconden na aankomst op de server afloopt, van 1 seconde tot 7 dagen. De SDK rondt `ms` af; een getal dat niet eindig is, geeft meteen een fout met code `invalid_request`. Dezelfde id opnieuw zetten vervangt de timer, met een nieuwe deadline. `data` is hoogstens 256 bytes JSON, standaard `null`, en iedere rol ziet het. De snapshot met de timer komt vóór de bevestiging. Een speler of scherm krijgt `forbidden`; een volle kamer `timer_limit`. Open je met een timer een vraag of beurt, zet de timer dan vóór de spelstand die haar opent.
+Alleen de host van een spel met `runtime: "host"`. Zet een timer die `ms` milliseconden na aankomst op de server afloopt, van 1 seconde tot 7 dagen. De SDK rondt `ms` af; een getal dat niet eindig is, geeft meteen een fout met code `invalid_request`. Dezelfde id opnieuw zetten vervangt de timer, met een nieuwe deadline. `data` is hoogstens 256 bytes JSON en 64 niveaus diep, standaard `null`, en iedere rol ziet het. De snapshot met de timer komt vóór de bevestiging. Een speler of scherm krijgt `forbidden`; een volle kamer `timer_limit`. Open je met een timer een vraag of beurt, zet de timer dan vóór de spelstand die haar opent.
 
 ### timers.clear(id)
 

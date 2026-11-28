@@ -267,5 +267,5 @@ Bij een tijdelijke reden verbindt de SDK opnieuw met een oplopende wachttijd. Op
 | Achievements toekennen | 30 per kamer per minuut |
 | Timers per kamer | 16, afgelopen timers meegeteld (sinds 0.10) |
 | Duur van een timer | 1 seconde tot 7 dagen (1000 tot 604800000 ms) |
-| `data` van een timer | 256 bytes als JSON |
+| `data` van een timer | 256 bytes als JSON, hoogstens 64 niveaus diep |
 | Timer-id | 1 tot 64 tekens: `A-Z a-z 0-9 _ . : -` |
