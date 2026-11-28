@@ -210,7 +210,7 @@ De SDK vraagt sinds 0.8 om beide features en verwerkt de frames zelf: je krijgt 
 
 De server stuurt elke vijftien seconden een websocket-ping. Hoort hij 45 seconden niets van de client (geen pong, ping of bericht), dan sluit hij met `heartbeat_timeout`. Aangesloten apparaten houden zo ook de kamer levend.
 
-Of een verbinding nog leeft, merkt een client niet altijd zelf: na het ontgrendelen van een telefoon kan een socket open lijken en toch dood zijn. Stuur dan een `ping`; elke versie van de server beantwoordt die met een `ack`. Komt die niet binnen een paar seconden, sluit de socket dan en verbind opnieuw. De SDK doet dat sinds 0.8 zodra de pagina weer in beeld komt, met een grens van vier seconden.
+Of een verbinding nog leeft, merkt een client niet altijd zelf: na het ontgrendelen van een telefoon kan een socket open lijken en toch dood zijn. Stuur dan een `ping`; elke versie van de server beantwoordt die met een `ack`. Komt die niet binnen een paar seconden, sluit de socket dan en verbind opnieuw. De SDK doet dat sinds 0.8 zodra de pagina weer in beeld komt, en wacht drie keer de laatst gemeten rondetijd, minstens vier en hoogstens vijftien seconden.
 
 ## De klok van de server
 

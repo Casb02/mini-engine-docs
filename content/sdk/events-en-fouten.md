@@ -65,7 +65,7 @@ Bij een tijdelijke reden verbindt de SDK vanzelf opnieuw. Na `session_replaced` 
 
 ### Weigeringen
 
-Vóór de eerste snapshot kan de server een verbinding ook weigeren, met een `error` zonder `request_id`. Twee weigeringen zijn tijdelijk: `auth_timeout` (de pagina stuurde haar sleutel na de vijf seconden, bijvoorbeeld omdat een trage telefoon nog een zwaar script laadde) en `internal_error`. Daarna verbindt de SDK opnieuw, met dezelfde oplopende wachttijd als na een tijdelijke sluiting en zonder event `error`. Elke andere weigering, zoals `unauthorized` of `room_not_found`, is definitief: je krijgt het event `error` en de status `disconnected`, en de SDK probeert het niet opnieuw. Tot en met SDK 0.7 was ook `auth_timeout` definitief.
+Vóór de eerste snapshot kan de server een verbinding ook weigeren, met een `error` zonder `request_id`. Twee weigeringen zijn tijdelijk: `auth_timeout` (de pagina stuurde haar sleutel na de vijf seconden, bijvoorbeeld omdat een trage telefoon nog een zwaar script laadde) en `internal_error`. Daarna verbindt de SDK opnieuw, met dezelfde oplopende wachttijd als na een tijdelijke sluiting en zonder event `error`. Na vijf tijdelijke weigeringen op rij krijg je één keer het event `error`, met de code, zodat je de speler kunt zeggen dat verbinden nog niet lukt, bijvoorbeeld op een verbinding waarop een bericht heen en terug meer dan vijf seconden duurt. De SDK blijft het daarna proberen; een verbinding die haar snapshot krijgt, zet de telling terug. Elke andere weigering, zoals `unauthorized` of `room_not_found`, is definitief: je krijgt het event `error` en de status `disconnected`, en de SDK probeert het niet opnieuw. Tot en met SDK 0.7 was ook `auth_timeout` definitief.
 
 ## MiniEngineError
 
