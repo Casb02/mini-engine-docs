@@ -292,6 +292,8 @@ De klok meet met de `ts` op de bevestiging van een `ping`. Hij begint pas als je
 
 Bij een tijdelijke sluiting (`host_lagged`, `heartbeat_timeout`, `rate_limit`, `server_shutdown`) of een weggevallen verbinding verbindt de client opnieuw, met een oplopende wachttijd tot maximaal vijftien seconden. Na `rate_limit` wacht hij minstens 1,2 seconde. Elke nieuwe verbinding authenticeert opnieuw.
 
+Komt de pagina weer in beeld terwijl de client op een nieuwe poging wacht, bijvoorbeeld een telefoon die op slot was, dan probeert hij het meteen; binnen de 1,2 seconde na `rate_limit` wacht hij wel. Lijkt de verbinding dan nog open, dan stuurt hij een `ping`. Komt daar binnen vier seconden geen antwoord op, dan sluit hij die socket en verbindt hij meteen opnieuw: na het ontgrendelen kan een socket open lijken en toch dood zijn. Hij opent nooit twee sockets tegelijk, ook niet als `visibilitychange` en `pageshow` samen komen, en na `close()` of een definitieve sluiting probeert hij het niet. Sluit je spel de client bij `pagehide` en hervat het hem bij `pageshow`, dan blijft dat zo werken.
+
 Bij een definitieve sluiting (`session_revoked`, `room_deleted`, `room_expired`, `session_replaced`) stopt de client en krijg je het event `closed`.
 
 Openstaande opdrachten worden bij uitval afgewezen met code `disconnected`, en na de time-out met `request_timeout`. **De SDK speelt opdrachten nooit opnieuw af.** Kijk na een onzeker resultaat eerst naar de nieuwste snapshot.

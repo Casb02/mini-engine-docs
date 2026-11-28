@@ -414,6 +414,7 @@ Een voorbeeld van elke stap staat bij [timers en de klok van de server](concepte
 - Het manifest, de regels voor uploads, kamers, realtime, achievements, eigen sets en privéspellen zijn gelijk gebleven.
 - Je spelpagina's laden de SDK van de server en krijgen `client.timers` en `client.clock` vanzelf. Zet je spel geen timers en leest het de klok niet, dan stuurt de client ook geen extra pings.
 - Meldt een pagina zich te laat aan, bijvoorbeeld een trage telefoon die nog een zwaar script laadt, dan verbindt de client van SDK 0.8 na `auth_timeout` opnieuw. Eerder bleef zo'n pagina niet verbonden tot je haar herlaadde. Een eigen websocketclient doet er goed aan hetzelfde te doen; zie [weigeringen](sdk/events-en-fouten.md#weigeringen).
+- Komt een pagina weer in beeld, bijvoorbeeld een telefoon die op slot was, dan wacht de client van SDK 0.8 de rest van de wachttijd niet af maar verbindt hij meteen. Een verbinding die nog open lijkt, controleert hij met een `ping`; zie [herverbinden](sdk/realtime-client.md#herverbinden).
 
 ### Checklist
 
