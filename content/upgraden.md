@@ -1,14 +1,14 @@
 ---
 title: Upgraden
 nav_title: Upgraden
-description: Wat je met een bestaand spel doet bij de overstap van Mini Engine 0.4 naar 0.5, van 0.5 naar 0.6, van 0.6 naar 0.7, van 0.7 naar 0.8 en van 0.8 naar 0.9, en welke SDK en CLI daarbij horen.
+description: Wat je met een bestaand spel doet bij de overstap van Mini Engine 0.4 naar 0.5, van 0.5 naar 0.6, van 0.6 naar 0.7, van 0.7 naar 0.8, van 0.8 naar 0.9 en van 0.9 naar 0.10, en welke SDK en CLI daarbij horen.
 section: Start
 order: 2
 ---
 
 # Upgraden
 
-Mini Engine, de SDK en de CLI krijgen af en toe een nieuwe versie. Op deze pagina staat per stap wat je met een bestaand spel moet doen, wat er nieuw is als je het wilt gebruiken, en wat vanzelf goed gaat. Sla je een versie over, loop dan de stappen na elkaar door. Van 0.4 naar 0.9 zijn het er vijf.
+Mini Engine, de SDK en de CLI krijgen af en toe een nieuwe versie. Op deze pagina staat per stap wat je met een bestaand spel moet doen, wat er nieuw is als je het wilt gebruiken, en wat vanzelf goed gaat. Sla je een versie over, loop dan de stappen na elkaar door. Van 0.4 naar 0.10 zijn het er zes.
 
 Een spel dat werkte, blijft werken. Manifests, kamers en sets van een oudere versie blijven geldig, en nieuwe velden zijn optioneel. De meeste stappen gaan over je gereedschap, je links en hoe je spel op een telefoon past.
 
@@ -44,8 +44,9 @@ Deze versies horen bij elkaar:
 | 0.8.0 | 0.7.0 | 0.8.0 |
 | 0.8.1 | 0.7.1 | 0.8.1 |
 | 0.9.0 | 0.7.2 | 0.9.0 |
+| 0.10.0 | 0.8.0 | 0.10.0 |
 
-De client in de SDK bleef van 0.5.0 tot en met 0.6.0 gelijk; die versies brachten types, startsjablonen en skills. SDK 0.7.0 geeft `ApiClient` drie methoden voor afbeeldingen erbij, en SDK 0.7.1 een om ruimte voor afbeeldingen aan te vragen. In SDK 0.7.2 sturen `getGames()` en `getGame(id)` de accountsessie mee, zodat ook [privéspellen](publiceren/overzicht.md#privespellen) meekomen. Mini Engine 0.6 en 0.7 serveren de client van SDK 0.5.2, die verder gelijk is; Mini Engine 0.8 serveert SDK 0.7.0 en Mini Engine 0.9 SDK 0.7.2, ook op `/sdk/mini-engine.d.ts`. Een spelpagina heeft die nieuwe methoden niet nodig: afbeeldingen uploadt een speler in de set-editor, en privéspellen toont de site zelf. Haal de types voor je eigen kopie uit SDK 0.7.2, zoals hieronder.
+De client in de SDK bleef van 0.5.0 tot en met 0.6.0 gelijk; die versies brachten types, startsjablonen en skills. SDK 0.7.0 geeft `ApiClient` drie methoden voor afbeeldingen erbij, en SDK 0.7.1 een om ruimte voor afbeeldingen aan te vragen. In SDK 0.7.2 sturen `getGames()` en `getGame(id)` de accountsessie mee, zodat ook [privéspellen](publiceren/overzicht.md#privespellen) meekomen. Mini Engine 0.6 en 0.7 serveren de client van SDK 0.5.2, die verder gelijk is; Mini Engine 0.8 serveert SDK 0.7.0, Mini Engine 0.9 SDK 0.7.2 en Mini Engine 0.10 SDK 0.8.0, ook op `/sdk/mini-engine.d.ts`. SDK 0.8.0 verwerkt de kleine frames van Mini Engine 0.10 zelf in `client.room`. Een spelpagina heeft die nieuwe methoden niet nodig: afbeeldingen uploadt een speler in de set-editor, en privéspellen toont de site zelf. Haal de types voor je eigen kopie uit SDK 0.8.0, zoals hieronder.
 
 Een nieuwere CLI en SDK werken met Mini Engine 0.5 en nieuwer. Wat een nieuwere versie van de server vraagt, staat er in deze documentatie steeds bij, zoals *sinds 0.5.1*. Zie ook [versies](sdk/overzicht.md#versies) bij de SDK.
 
@@ -60,13 +61,13 @@ me skill install --force                        # de AI-skills uit die CLI, over
 
 `--force` overschrijft ook wat je zelf in een skill hebt aangepast. Zonder `--force` blijft een oudere skill staan; `me doctor` meldt dat verschil.
 
-Gebruik je de types in je editor of met `tsc`, vervang dan de kopie in je spel door die van SDK 0.7.2:
+Gebruik je de types in je editor of met `tsc`, vervang dan de kopie in je spel door die van SDK 0.8.0:
 
 ```sh
-curl -o types/mini-engine.d.ts https://raw.githubusercontent.com/Casb02/mini-engine-sdk/v0.7.2/types/mini-engine.d.ts
+curl -o types/mini-engine.d.ts https://raw.githubusercontent.com/Casb02/mini-engine-sdk/v0.8.0/types/mini-engine.d.ts
 ```
 
-Gebruik je het npm-pakket in een eigen project, installeer dan versie 0.7.2; zie [in een eigen project](sdk/overzicht.md#in-een-eigen-project).
+Gebruik je het npm-pakket in een eigen project, installeer dan versie 0.8.0; zie [in een eigen project](sdk/overzicht.md#in-een-eigen-project).
 
 Pas je daarna iets aan je spel aan, verhoog dan `version` in `manifest.json` en upload de nieuwe versie met `--activate`. Nieuwe kamers krijgen die versie; lopende kamers spelen door met de hunne. Zie [versies en kamers](publiceren/versies.md).
 
@@ -349,3 +350,23 @@ Wil je een nieuwe versie van een openbaar spel eerst proberen, upload dan een ko
 4. Een eigen client die privéspellen moet tonen, stuurt de accountsessie mee bij `GET /api/v1/games` en toont het icoon uit `icon_data` als dat er is.
 5. Scripts en tests letten bij `/home/new/{id}` op de status 404, niet op een JSON-fout.
 6. Openbare testkopieën zijn privé gemaakt of verwijderd.
+
+## Van 0.9 naar 0.10
+
+Mini Engine 0.10.0 stuurt een kamer minder snapshots. Gaat een telefoon op slot of zet iemand zich klaar, dan krijgt de rest een klein frame in plaats van een volledige snapshot. Een snapshot die gelijk is aan wat een apparaat al heeft, gaat er niet meer heen, en ziet een apparaat van een wijziging alleen de nieuwe versie, dan krijgt het alleen die. SDK 0.8.0 en CLI 0.10.0 horen erbij.
+
+### Wat je moet doen
+
+Meestal niets. Je spelpagina's laden de SDK van de server; die verwerkt de kleine frames zelf in `client.room` en stuurt gewoon het event `snapshot`. `client.room` blijft de volledige stand voor jouw rol, met de actuele `version`.
+
+**Wacht je ergens op "de volgende snapshot", wacht dan op een stand.** Een snapshot die niets verandert, komt niet meer, ook niet vóór de bevestiging van je eigen opdracht. Een speleractie in een eigen spel krijgt dus alleen de bevestiging, en `ready(true)` terwijl je al klaar was ook. Gebruik `waitForSnapshot(predicate)` met de stand die je verwacht, niet `once('snapshot')` na een opdracht.
+
+**Wijzig `client.room` niet.** De SDK hergebruikt tussen twee events de delen die niet veranderden, zoals `public_state`, `private_state`, `settings` en de spelers die gelijk bleven. Sorteer je `room.players` op zijn plek, dan zit die volgorde ook in de volgende `room`. Kopieer eerst: `[...room.players].sort(…)`.
+
+**Schreef je zelf een websocketclient?** Dan verandert er niets, tenzij je het zelf vraagt: zonder `features` in `auth` krijg je zoals vroeger bij elke wijziging een volledige snapshot. Wil je de kleine frames, zie [alleen wat jou raakt](api/websocket.md#alleen-wat-jou-raakt).
+
+### Geen actie nodig
+
+- Spellen met een oudere SDK, of een tabblad dat nog openstond tijdens de update, krijgen volledige snapshots zoals vroeger.
+- `version` slaat de server nooit over. De host krijgt elke versie voor `expected_version`, en een speler of scherm dat de wijziging verder niet ziet, krijgt een `version`-frame.
+- `me dev` doet hetzelfde als de engine, zodat je het lokaal ziet.

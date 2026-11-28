@@ -47,15 +47,17 @@ new MiniEngine({ code, token, baseUrl?, reconnectDelay?, requestTimeout?, WebSoc
 | --- | --- | --- |
 | `code` | `string` | Genormaliseerde kamercode |
 | `token` | `string` | De kamersleutel |
-| `room` | `Snapshot \| null` | De laatste snapshot |
+| `room` | `Snapshot \| null` | De laatste snapshot; sinds SDK 0.8 ook bijgewerkt door kleine `presence`- en `version`-frames. Alleen om te lezen; zie hieronder |
 | `connected` | `boolean` | `true` zodra de eerste snapshot na authenticatie binnen is |
 | `realtime` | `Realtime` | Sinds 0.5. Events en live waarden; zie [realtime](#realtime) |
+
+`room` en alles erin zijn alleen om te lezen. Bij een klein frame maakt de SDK een nieuw `room`-object, maar de delen die niet veranderden, deelt het met het vorige: `public_state`, `private_state`, `settings`, `config`, `you` en de spelers die gelijk bleven. Twee opeenvolgende events kunnen dus hetzelfde object bevatten. Wijzig je er iets in, dan zit dat ook in de volgende `room`. Kopieer daarom voordat je sorteert, omdraait of weghaalt: `[...room.players].sort(…)`, niet `room.players.sort(…)`.
 
 ## Verbinding
 
 ### connect()
 
-Opent de verbinding en geeft de client terug, dus `new MiniEngine(…).connect()` kan in één regel. De client stuurt `{ type: 'auth', token }` als eerste bericht en is verbonden zodra de eerste snapshot binnenkomt.
+Opent de verbinding en geeft de client terug, dus `new MiniEngine(…).connect()` kan in één regel. De client stuurt `{ type: 'auth', token, features: ['presence', 'dedupe'] }` als eerste bericht en is verbonden zodra de eerste snapshot binnenkomt. De `features` stuurt hij sinds SDK 0.8; zie [alleen wat jou raakt](../api/websocket.md#alleen-wat-jou-raakt). Een server van vóór 0.10 negeert ze.
 
 ### resume()
 
@@ -78,13 +80,15 @@ waitForSnapshot(
 
 Geeft de huidige snapshot als die al voldoet, of wacht op een volgende. De time-out is standaard `requestTimeout`; daarna volgt een fout met code `snapshot_timeout`.
 
+Wacht op een stand, niet op "de volgende snapshot": sinds Mini Engine 0.10 stuurt de server geen snapshot die gelijk is aan wat je al hebt. Een `presence`- of `version`-frame geldt wel als snapshot: de SDK werkt `room` bij, stuurt het event `snapshot` en kijkt opnieuw of je predicate voldoet.
+
 ```ts
 await client.waitForSnapshot((room) => room.status === 'running');
 ```
 
 ## Opdrachten
 
-Alle opdrachten geven een `Promise<Ack>`. Bij een mutatie komt de nieuwe snapshot binnen vóór de bevestiging. Snapshots komen ook zonder eigen opdracht binnen: als iemand meedoet, zich klaarzet, verbindt of wegvalt.
+Alle opdrachten geven een `Promise<Ack>`. Bij een mutatie komt de nieuwe snapshot binnen vóór de bevestiging. Snapshots komen ook zonder eigen opdracht binnen: als iemand meedoet, zich klaarzet, verbindt of wegvalt. Sinds Mini Engine 0.10 komt er geen snapshot als je projectie gelijk bleef, ook niet vóór de bevestiging; `room` klopt dan al.
 
 ### action(name, data?, options?)
 

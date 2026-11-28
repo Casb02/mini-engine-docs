@@ -16,7 +16,7 @@ In een eigen spel (`runtime: "host"`) is het tabblad van de spelleider de scheid
 await client.action('vote', { yes: true });
 ```
 
-De speler wacht daarna op een nieuwe snapshot om te zien wat er veranderd is.
+Wat er veranderde, ziet de speler in een volgende snapshot, nadat de host de actie verwerkte. De bevestiging zegt alleen dat de actie bij de host in de wachtrij staat.
 
 ## De host ontvangt de actie
 
