@@ -234,7 +234,7 @@ cd mijn-spel
 me dev
 ```
 
-`me dev` controleert eerst `manifest.json` zoals `me game upload` dat doet en start dan een kleine server die Mini Engine nabootst: kamers, spelers en klaar zijn, state met versies, acties naar de spelleider, realtime, achievements en game-data. In de browser zie je de spelleider, het gedeelde scherm en de spelers naast elkaar. Elke stoel draait op een eigen poort, dus elke speler heeft een eigen sessie, net als op een eigen telefoon. Met **Speler toevoegen** komt er iemand bij, met **Nieuwe kamer** begin je opnieuw.
+`me dev` controleert eerst `manifest.json` zoals `me game upload` dat doet en start dan een kleine server die Mini Engine nabootst: kamers, spelers en klaar zijn, state met versies, acties naar de spelleider, realtime, timers, achievements en game-data. In de browser zie je de spelleider, het gedeelde scherm en de spelers naast elkaar. Elke stoel draait op een eigen poort, dus elke speler heeft een eigen sessie, net als op een eigen telefoon. Met **Speler toevoegen** komt er iemand bij, met **Nieuwe kamer** begin je opnieuw.
 
 | Optie | Wat het doet |
 | --- | --- |
@@ -252,6 +252,7 @@ me dev --set sets/filmavond.json --no-open
 
 - Pas je iets aan in de map, dan laden de stoelen opnieuw en blijft de kamer bestaan. Een fout in het manifest zie je in het overzicht en in de terminal.
 - Iedere speler telt als speler met een account, zodat je achievements kunt testen. Gekregen achievements verschijnen in de terminal.
+- Sinds CLI 0.10.0 kent `me dev` [timers](../concepten/timers.md) en de servertijd in de bevestiging van een ping, met dezelfde regels en grenzen als Mini Engine 0.10: van 1 seconde tot 7 dagen, en `timer.fired` opnieuw tot de host het bevestigt met `timer.ack`. Loopt een timer af, dan staat in de terminal *Timer answer liep af.* Was de spelleider toen niet verbonden, dan staat erachter dat hij de melding krijgt als hij terug is.
 - Sinds CLI 0.5.1 controleert `me dev` ook het [icoon](../game-bouwen/package-en-manifest.md#icon) en volgt hij de regels voor een [meespelende maker](../concepten/spelleidermodi.md#meespelen-in-een-eigen-spel): diens plek staat klaar en de snapshot heeft `host_player_id`. Sinds CLI 0.5.2 kent `me dev` ook [TV](../concepten/spelleidermodi.md#tv): de host zonder plek die het spel toont.
 - Alles staat alleen in het geheugen. Stoppen doe je met Ctrl+C.
 - Standaard luistert `me dev` alleen op je eigen computer (`127.0.0.1`). Met `--lan` toont hij ook een adres zoals `http://192.168.1.20:3171/join`, met een QR-code in het overzicht. Een telefoon op hetzelfde wifi opent dat adres, kiest een naam en krijgt een eigen plek; het overzicht toont die plek zonder scherm. Alleen die aanmeldpagina en de plekken van de telefoons staan op het netwerk, en een telefoon kan daar alleen wat een speler nodig heeft. Het overzicht en de andere plekken blijven op je eigen computer. Er doen hoogstens 8 telefoons tegelijk mee; na **Nieuwe kamer** doen ze opnieuw mee via hetzelfde adres. Iedereen op het netwerk kan de aanmeldpagina openen, dus gebruik `--lan` alleen op een netwerk dat je vertrouwt.

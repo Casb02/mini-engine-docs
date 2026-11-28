@@ -1,6 +1,6 @@
 ---
 title: Types
-description: De belangrijkste TypeScript-types van de SDK, zoals Snapshot met host_player_id, Manifest met icon en private, RoomCredentials, ActionPayloads, de realtimetypes, achievements, sets en afbeeldingen, en waar het volledige declaratiebestand staat.
+description: De belangrijkste TypeScript-types van de SDK, zoals Snapshot met host_player_id en timers, Manifest met icon en private, RoomCredentials, ActionPayloads, de realtimetypes, timers en de klok, achievements, sets en afbeeldingen, en waar het volledige declaratiebestand staat.
 section: SDK
 group: Referentie
 order: 5
@@ -63,6 +63,7 @@ interface Snapshot<PublicState = Json, Settings = Record<string, Json>, PrivateS
   host_state?: Json;                    // alleen host
   player_states?: Record<string, Json>; // alleen host
   private_state?: PrivateState;         // speler, of meespelende host
+  timers?: Record<string, RoomTimer>;   // sinds 0.10; ontbreekt als de kamer geen timers heeft
 }
 ```
 
@@ -81,6 +82,20 @@ interface RoomSet { id: string; kind: string; title: string }
 ```
 
 De [eigen set](../concepten/eigen-sets.md) waarmee de kamer speelt. Iedere rol ziet dit; de inhoud leest alleen de host, met `gameData()`.
+
+### RoomTimer
+
+Sinds SDK 0.8.0 (Mini Engine 0.10).
+
+```ts
+interface RoomTimer {
+  deadline: number; // servertijd in ms sinds de Unix-epoch; tel af met client.clock, niet met Date.now()
+  data: Json;       // wat de host meegaf, of null; iedere rol ziet het
+  fired: boolean;   // de deadline is op de server voorbij
+}
+```
+
+Een [timer](../concepten/timers.md) van de kamer, in `Snapshot.timers` per id. Een afgelopen timer blijft met `fired: true` staan tot de host hem wist of vervangt, of tot er een nieuwe lobby begint.
 
 ### RoomConfig
 
@@ -191,7 +206,11 @@ De grenzen van het schemadialect staan bij [eigen sets](../concepten/eigen-sets.
 ## Websocketberichten
 
 ```ts
-interface Ack { type: 'ack'; request_id?: string }
+interface Ack {
+  type: 'ack';
+  request_id?: string;
+  ts?: number; // sinds 0.10, alleen bij een ping: de servertijd in ms sinds de Unix-epoch
+}
 
 interface ActionEnvelope {
   type: 'action'; player_id: string; name: string; data: Json;
@@ -206,6 +225,31 @@ interface AchievementEarned { player_id: string; achievement: AchievementDefinit
 ```
 
 De waarde van het event `achievement`.
+
+### Timers en de klok
+
+Sinds SDK 0.8.0 (Mini Engine 0.10).
+
+```ts
+interface TimerFired { id: string; deadline: number; data: Json } // de waarde van het event timer; de SDK bevestigt het zelf
+
+interface Timers {
+  set(id: string, ms: number, data?: Json): Promise<Ack>; // alleen de host; 1 s tot 7 dagen; dezelfde id vervangt de timer
+  clear(id: string): Promise<Ack>;                        // alleen de host; ook voor een onbekende id een ack
+  get(id: string): RoomTimer | undefined;                 // de timer uit de laatste snapshot
+  remaining(id: string): number | undefined;              // ms tot de deadline, 0 als hij afliep, undefined zonder die timer
+}
+
+interface Clock {
+  now(): number;                       // servertijd in ms; Date.now() tot de eerste meting
+  remaining(deadline: number): number; // ms tot een servertijd, nooit minder dan 0
+  readonly offset: number;             // klok van de server min die van dit apparaat; 0 vóór de eerste meting
+  readonly rtt: number | null;         // rondetijd van de meting in gebruik; null vóór de eerste
+  readonly synced: boolean;            // of er al een meting is
+}
+```
+
+`client.timers` is een `Timers` en `client.clock` een `Clock`. De fout van de klok is hoogstens `rtt / 2`. Zie [de websocketclient](realtime-client.md#timers-en-klok) en [timers en de klok van de server](../concepten/timers.md).
 
 ### Realtime
 

@@ -1,7 +1,7 @@
 ---
 title: De websocketclient
 nav_title: Websocketclient
-description: MiniEngine, de websocketclient van de SDK, met verbinden, snapshots, acties, klaarzetten, instellingen, state publiceren, achievements toekennen, realtime en herverbinden.
+description: MiniEngine, de websocketclient van de SDK, met verbinden, snapshots, acties, klaarzetten, instellingen, state publiceren, achievements toekennen, realtime, timers, de klok van de server en herverbinden.
 section: SDK
 group: Referentie
 order: 2
@@ -50,6 +50,8 @@ new MiniEngine({ code, token, baseUrl?, reconnectDelay?, requestTimeout?, WebSoc
 | `room` | `Snapshot \| null` | De laatste snapshot |
 | `connected` | `boolean` | `true` zodra de eerste snapshot na authenticatie binnen is |
 | `realtime` | `Realtime` | Sinds 0.5. Events en live waarden; zie [realtime](#realtime) |
+| `timers` | `Timers` | Sinds SDK 0.8.0 (Mini Engine 0.10). Timers die de server bewaakt; zie [timers en klok](#timers-en-klok) |
+| `clock` | `Clock` | Sinds SDK 0.8.0 (Mini Engine 0.10). De klok van de server op dit apparaat |
 
 ## Verbinding
 
@@ -220,6 +222,59 @@ Alleen de host. Wist alle waarden in de kamer; iedereen krijgt per gewiste sleut
 - Waarden die nog niet verstuurd waren toen de verbinding wegviel, stuurt de client niet meer.
 - Na `close()` zijn alle waarden in de client weg.
 - Valt er iets weg omdat je te veel stuurt, dan krijg je het event [`throttled`](events-en-fouten.md#events).
+
+## Timers en klok
+
+Sinds SDK 0.8.0, met Mini Engine 0.10. De host zet [timers](../concepten/timers.md) die de server bewaakt; iedere rol telt ernaar af op de klok van de server.
+
+```ts
+await client.timers.set('answer', 20_000, { question: 3 }); // alleen de host
+client.on('timer', ({ id, deadline, data }) => closeQuestion(id, data)); // alleen de host
+
+const timer = client.room?.timers?.answer; // { deadline, data, fired }, of undefined
+if (timer) showSeconds(Math.ceil(client.clock.remaining(timer.deadline) / 1000));
+```
+
+### timers.set(id, ms, data?)
+
+```ts
+set(id: string, ms: number, data?: Json): Promise<Ack>
+```
+
+Alleen de host van een spel met `runtime: "host"`. Zet een timer die `ms` milliseconden na aankomst op de server afloopt, van 1 seconde tot 7 dagen. De SDK rondt `ms` af; een getal dat niet eindig is, geeft meteen een fout met code `invalid_request`. Dezelfde id opnieuw zetten vervangt de timer, met een nieuwe deadline. `data` is hoogstens 256 bytes JSON, standaard `null`, en iedere rol ziet het. De snapshot met de timer komt vóór de bevestiging. Een speler of scherm krijgt `forbidden`; een volle kamer `timer_limit`. Open je met een timer een vraag of beurt, zet de timer dan vóór de spelstand die haar opent.
+
+### timers.clear(id)
+
+```ts
+clear(id: string): Promise<Ack>
+```
+
+Alleen de host. Wist een timer, lopend of afgelopen. Een onbekende id geeft ook een bevestiging.
+
+### timers.get(id) en timers.remaining(id)
+
+```ts
+get(id: string): RoomTimer | undefined
+remaining(id: string): number | undefined
+```
+
+`get` geeft de timer uit de laatste snapshot (`client.room.timers`), voor iedere rol. `remaining` geeft de milliseconden tot zijn deadline op `client.clock`: 0 als hij afliep, `undefined` als de kamer die timer niet heeft.
+
+### Het event `timer`
+
+Alleen bij de host. `{ id, deadline, data }`, direct na de snapshot waarin de timer `fired: true` heeft. De server stuurt het opnieuw na elke nieuwe verbinding van de host, tot die het bevestigt met `timer.ack`. De client bevestigt zelf, direct nadat je handlers het kregen, en geeft elk event per id en deadline hoogstens één keer door. Na een herlading kan het nog eens komen. Maak de stap erna idempotent en laat de host ook op `fired: true` in de snapshot verdergaan; zie [de snapshot is de bron](../concepten/timers.md#de-snapshot-is-de-bron).
+
+### clock
+
+| Lid | Type | Betekenis |
+| --- | --- | --- |
+| `now()` | `number` | Servertijd in milliseconden sinds de Unix-epoch |
+| `remaining(deadline)` | `number` | Milliseconden tot een servertijd zoals `deadline`; nooit minder dan 0 |
+| `offset` | `number` | De klok van de server min die van dit apparaat, in ms; 0 vóór de eerste meting |
+| `rtt` | `number \| null` | Rondetijd van de meting die de klok gebruikt, in ms; `null` vóór de eerste meting |
+| `synced` | `boolean` | Of er al een meting is |
+
+De klok meet met de `ts` op de bevestiging van een `ping`. Hij begint pas als je spel hem leest of een snapshot een timer heeft: vijf pings direct na elke verbinding, daarna één per 30 seconden. Van de laatste acht metingen telt die met de laagste `rtt`; de fout is hoogstens `rtt / 2`, op wifi of 4G meestal 5 tot 50 ms. De client rekent op de monotone klok van het apparaat, dus een verzette apparaatklok verschuift `now()` niet. Strookt een nieuwe meting niet met de beste, bijvoorbeeld na slaapstand, dan begint hij opnieuw met die meting. Tot de eerste meting, en tegen een server ouder dan 0.10, is `now()` gewoon `Date.now()` en `synced` `false`. Klokpings tellen niet als openstaande opdracht (`client.pending`) en geven geen event `error`. Zie [de klok van de server](../concepten/timers.md#de-klok-van-de-server).
 
 ## De verbinding
 

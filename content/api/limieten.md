@@ -1,6 +1,6 @@
 ---
 title: Limieten
-description: Alle grenzen van Mini Engine 0.9 op één plek, van kamercodes en namen tot berichtgroottes, realtime, achievements, eigen sets, afbeeldingen, uitnodigingen, aanvraaglimieten en gamepackages.
+description: Alle grenzen van Mini Engine 0.10 op één plek, van kamercodes en namen tot berichtgroottes, realtime, timers, achievements, eigen sets, afbeeldingen, uitnodigingen, aanvraaglimieten en gamepackages.
 section: API
 order: 7
 ---
@@ -15,7 +15,7 @@ order: 7
 | Kamers per server | 500 |
 | Spelers per kamer | 1 tot 100, binnen de grenzen van het spel; standaard het maximum van het spel, begrensd op 24 |
 | Naam van een deelnemer | 1 tot 24 tekens, geen controletekens, uniek in de kamer (ongeacht hoofdletters) |
-| Verlopen | Na 12 uur zonder activiteit |
+| Verlopen | Na 12 uur zonder activiteit. Sinds 0.10 ook 12 uur na de deadline van de laatste timer als dat later is, maar nooit later dan 72 uur na de laatste activiteit. Is de server vol, dan wijkt voor een nieuwe kamer eerst een kamer die alleen nog door een timer leeft |
 | Accountplekken | Eén actieve spelersplek per account per kamer |
 
 ## State, acties en instellingen
@@ -55,6 +55,20 @@ order: 7
 | Melding `rt.throttled` | Hoogstens eens per 5 seconden per verbinding |
 
 Wat boven het budget of de grenzen voor waarden komt, valt weg. De verbinding blijft open. Zie [realtime](../concepten/realtime.md#grenzen).
+
+## Timers (vanaf 0.10)
+
+| Grens | Waarde |
+| --- | --- |
+| Wie | Alleen de host van een eigen spel (`runtime: "host"`); anders `403 forbidden` |
+| Timer-id | 1 tot 64 tekens: letters, cijfers, `_`, `.`, `:`, `-` (`400 invalid_request`) |
+| Duur (`ms`) | Een heel getal van 1000 tot 604800000, dus 1 seconde tot 7 dagen (`400 invalid_request`) |
+| `data` | 256 bytes als JSON (`400 invalid_request`) |
+| Timers per kamer | 16, afgelopen timers meegeteld. Bij een nieuwe id in een volle kamer maakt de bevestigde afgelopen timer plaats die het eerst afliep; een timer die de host nog niet bevestigde, nooit. Is er geen bevestigde, dan `409 timer_limit` |
+| Vorm | Een body van de verkeerde vorm over HTTP geeft `422 invalid_json`; een bericht van de verkeerde vorm over de websocket `400 invalid_request` |
+| Opdrachten | `timer.set`, `timer.clear` en `timer.ack` tellen mee voor de 240 opdrachten per seconde van de host |
+
+Zie [timers](kamers.md#timers).
 
 ## Achievements (vanaf 0.5)
 
@@ -113,6 +127,7 @@ Zie [uitnodigingen](ontwikkelaars.md#uitnodigingen).
 | Uploads (`POST /api/v1/dev/games/{id}/versions`) | 20 per 10 minuten |
 | Sets: `POST`, `PUT` en `DELETE` onder `/api/v1/accounts/sets` (vanaf 0.5) | 30 per minuut |
 | Afbeeldingen uploaden: `POST /api/v1/accounts/media` (vanaf 0.8) | 60 per minuut |
+| Timers zetten of wissen: `PUT` en `DELETE /api/v1/rooms/{code}/timers/{id}` (vanaf 0.10) | 60 per minuut |
 | Nieuw getekende linkafbeeldingen onder `/og/` (vanaf 0.6.1) | 30 per minuut |
 | Verkeerde dev-key (401 op `/dev`) | na 10 in 10 minuten wordt dat adres 10 minuten geweigerd, ook met de goede sleutel |
 

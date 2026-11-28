@@ -3,7 +3,7 @@ title: Accounts
 description: Optionele accounts die voor alle spellen op Mini Engine gelden. Wat een account bewaart, wie wat schrijft, e-mailbevestiging, sessies en de grenzen van wat een account beschermt.
 section: SDK
 group: Concepten
-order: 8
+order: 9
 ---
 
 # Accounts

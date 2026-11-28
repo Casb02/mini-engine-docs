@@ -1,6 +1,6 @@
 ---
 title: State en versies
-description: Publieke, host- en spelersstate, het versienummer van een kamer, hoe je versieconflicten afhandelt, en waarom realtime daarbuiten staat.
+description: Publieke, host- en spelersstate, het versienummer van een kamer, hoe je versieconflicten afhandelt, waarom timers de versie niet verhogen, en waarom realtime daarbuiten staat.
 section: SDK
 group: Concepten
 order: 4
@@ -45,6 +45,8 @@ Klopt de versie niet meer, dan faalt de opdracht met `409 version_conflict`. Lee
 ## Niet elke snapshot heeft een nieuwe versie
 
 Aanwezigheid, meedoen, vertrekken en klaarzetten leveren ook een nieuwe snapshot op, maar verhogen de versie niet. Filter dus niet alle snapshots met hetzelfde versienummer weg: dan mis je wie er binnenkomt of klaarstaat.
+
+Dat geldt sinds 0.10 ook voor [timers](timers.md). Een timer zetten, wissen of laten aflopen geeft iedereen een nieuwe snapshot met dezelfde versie. Daardoor botst een timer nooit met de `expected_version` van een `setState`. Wie snapshots op versie filtert, mist ook dat de tijd op is. Timers worden net als de spelstand opgeslagen en overleven een herstart van de server.
 
 ## Opslaan voordat het zichtbaar is
 
