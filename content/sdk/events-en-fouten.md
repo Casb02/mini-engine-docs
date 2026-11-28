@@ -37,7 +37,7 @@ client.on('throttled', ({ dropped }) => console.warn(`${dropped} realtimebericht
 client.on('timer', ({ id }) => { if (id === 'answer') enqueue(followTimer); });
 ```
 
-De server stuurt het event `timer` minstens één keer: bij het afgaan, en opnieuw na elke nieuwe verbinding van de host tot die het bevestigt. De SDK bevestigt het direct nadat je handlers het kregen, en geeft het per id en deadline hoogstens één keer per pagina door. Na een herlading kan het dus nog eens komen: maak de stap die erop volgt idempotent, en ga ook uit van `fired: true` in de snapshot; zie [de snapshot is de bron](../concepten/timers.md#de-snapshot-is-de-bron).
+De server stuurt het event `timer` minstens één keer: bij het afgaan, en opnieuw na elke nieuwe verbinding van de host tot die het bevestigt. De SDK bevestigt het direct nadat je handlers het kregen, en geeft het per id en deadline hoogstens één keer per client door (één `MiniEngine`, meestal één pagina). Na een herlading kan het dus nog eens komen: maak de stap die erop volgt idempotent, en ga ook uit van `fired: true` in de snapshot; zie [de snapshot is de bron](../concepten/timers.md#de-snapshot-is-de-bron).
 
 ### Verbindingsstatus
 

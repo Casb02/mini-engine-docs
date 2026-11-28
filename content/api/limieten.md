@@ -62,7 +62,7 @@ Wat boven het budget of de grenzen voor waarden komt, valt weg. De verbinding bl
 | --- | --- |
 | Wie | Alleen de host van een eigen spel (`runtime: "host"`); anders `403 forbidden` |
 | Timer-id | 1 tot 64 tekens: letters, cijfers, `_`, `.`, `:`, `-` (`400 invalid_request`) |
-| Duur (`ms`) | Een heel getal van 1000 tot 604800000, dus 1 seconde tot 7 dagen (`400 invalid_request`) |
+| Duur (`ms`) | Een heel getal van 1000 tot 604800000, dus 1 seconde tot 7 dagen (`400 invalid_request`). Een kamer zonder activiteit leeft hoogstens 72 uur, dus een langere timer gaat alleen af in een kamer die in gebruik blijft |
 | `data` | 256 bytes als JSON (`400 invalid_request`) |
 | Timers per kamer | 16, afgelopen timers meegeteld. Bij een nieuwe id in een volle kamer maakt de bevestigde afgelopen timer plaats die het eerst afliep; een timer die de host nog niet bevestigde, nooit. Is er geen bevestigde, dan `409 timer_limit` |
 | Vorm | Een body van de verkeerde vorm over HTTP geeft `422 invalid_json`; een bericht van de verkeerde vorm over de websocket `400 invalid_request` |

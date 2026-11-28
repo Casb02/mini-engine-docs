@@ -165,7 +165,7 @@ Geef in `data` mee bij welke vraag, beurt of ronde een timer hoort, en controlee
 | --- | --- | --- |
 | Wie | De host van een eigen spel (`runtime: "host"`) | `403 forbidden` |
 | `id` | 1 tot 64 tekens: letters, cijfers, `_`, `.`, `:` of `-` | `400 invalid_request` |
-| `ms` | Een heel getal van 1000 tot 604800000 (1 seconde tot 7 dagen) | `400 invalid_request` |
+| `ms` | Een heel getal van 1000 tot 604800000 (1 seconde tot 7 dagen). Een kamer zonder activiteit leeft hoogstens 72 uur, dus een langere timer gaat alleen af in een kamer die in gebruik blijft | `400 invalid_request` |
 | `data` | Hoogstens 256 bytes als JSON | `400 invalid_request` |
 | Timers per kamer | 16, afgelopen timers meegeteld | `409 timer_limit` |
 
@@ -196,8 +196,9 @@ De SDK rondt `ms` af op hele milliseconden. Over de websocket geeft een opdracht
 
 Sinds 0.10 heeft de bevestiging van een `ping` de servertijd, `ts`; zie [het websocketprotocol](../api/websocket.md#de-klok-van-de-server). De SDK stuurt een ping, meet hoe lang het duurt tot de bevestiging terug is (`rtt`), en rekent `offset = ts − (verstuurd + rtt / 2)`. Dat doet hij vijf keer direct na elke verbinding, en daarna eens per 30 seconden. Van de laatste acht metingen van die verbinding telt die met de laagste `rtt`.
 
-- **Een verzette klok op het apparaat telt niet.** De SDK rekent op de monotone klok van het apparaat, die alleen vooruit telt. Zet de telefoon zijn klok gelijk, of verzet iemand de tijd, dan verschuift `clock.now()` niet.
-- **Een apparaat dat sliep.** Strookt een nieuwe meting niet met de beste, bijvoorbeeld omdat het apparaat sliep, dan begint de SDK opnieuw met die meting.
+- **Een kleine correctie telt niet.** De SDK rekent op de monotone klok van het apparaat, die alleen vooruit telt. Zet de telefoon zijn klok een fractie gelijk, dan verschuift `clock.now()` niet.
+- **Een apparaat dat sliep.** Tijdens slaap kan de monotone klok stilstaan terwijl de gewone klok doorloopt. Lopen die twee sinds de beste meting meer dan een seconde uiteen, dan volgt `clock.now()` de gewone klok en meet de SDK direct opnieuw, net als wanneer de pagina weer zichtbaar wordt (`visibilitychange`, `pageshow`). Verzet iemand de tijd met meer dan een seconde, dan klopt de klok dus pas weer na die nieuwe meting, een rondetijd later.
+- **Een meting die niet klopt.** Strookt een nieuwe meting niet met de beste, dan begint de SDK opnieuw met die meting. Een ping die langer dan vijf seconden duurt, telt niet.
 - **Pas als het nodig is.** De klok meet pas zodra je spel hem leest, of zodra een snapshot een timer heeft. Een spel zonder timers dat de klok niet leest, stuurt geen extra pings.
 - **Vóór de eerste meting** is `now()` gewoon `Date.now()` en `synced` `false`. Tegen een server ouder dan 0.10 blijft dat zo, want daar heeft de bevestiging geen `ts`.
 - **Klokpings zijn stil.** Ze staan niet in `client.pending`, en een mislukte klokping geeft geen event `error`. Ze tellen wel mee voor het budget van opdrachten.
