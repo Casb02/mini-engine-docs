@@ -14,14 +14,14 @@ De Mini Engine SDK is een getypeerde browser- en Node-client zonder runtime-afha
 | | |
 | --- | --- |
 | Pakketnaam | `@casb02/mini-engine-sdk` |
-| Versie | `0.7.2` |
+| Versie | `0.8.0` |
 | Repository | [Casb02/mini-engine-sdk](https://github.com/Casb02/mini-engine-sdk) (openbaar, MIT) |
 | Node.js | 22 of nieuwer |
 | npm | GitHub Packages, of rechtstreeks uit de repository |
 
 ## Versies
 
-Deze documentatie hoort bij SDK 0.7.2, CLI 0.9.0 en Mini Engine 0.9. De SDK en de CLI werken met Mini Engine 0.5 en nieuwer. Wat een nieuwere versie van Mini Engine vraagt, staat er steeds bij, zoals *sinds 0.5.1*:
+Deze documentatie hoort bij SDK 0.8.0, CLI 0.10.0 en Mini Engine 0.10. De SDK en de CLI werken met Mini Engine 0.5 en nieuwer. Wat een nieuwere versie van Mini Engine vraagt, staat er steeds bij, zoals *sinds 0.5.1*:
 
 | Onderdeel | Vanaf Mini Engine |
 | --- | --- |
@@ -35,6 +35,7 @@ Deze documentatie hoort bij SDK 0.7.2, CLI 0.9.0 en Mini Engine 0.9. De SDK en d
 | [Afbeeldingen in eigen sets](../concepten/eigen-sets.md#afbeeldingen) (`format: "image"`) en `uploadMedia`, `listMedia` en `deleteMedia` | 0.8 |
 | Ruimte voor afbeeldingen per account, en `requestMediaSpace` (SDK 0.7.1) | 0.8.1 |
 | [Privéspellen](../publiceren/overzicht.md#privespellen): `private` en `icon_data` in `GameInfo`, `getGames()` en `getGame(id)` met de accountsessie, en `getGame(id, { room })` (SDK 0.7.2) | 0.9 |
+| [Kleine frames](../api/websocket.md#alleen-wat-jou-raakt) in plaats van volledige snapshots als iemand verbindt, wegvalt of zich klaarzet, of als je rol alleen een nieuwe versie ziet (SDK 0.8) | 0.10 |
 
 Heb je al een spel voor een oudere versie, kijk dan bij [upgraden](../upgraden.md) wat je moet doen.
 
@@ -62,7 +63,7 @@ import { MiniEngine, loadSession } from '/sdk/mini-engine.js';
 
 Dat is één gebundelde ES-module. Mini Engine serveert er één vaste versie van, zodat elk spel op die server dezelfde SDK gebruikt. `me dev` serveert de SDK op hetzelfde adres. De typedeclaraties staan ernaast op `/sdk/mini-engine.d.ts`.
 
-De client bleef van SDK 0.5.0 tot en met 0.6.0 gelijk; die versies brachten types, startsjablonen en skills. SDK 0.7.0 geeft `ApiClient` de methoden voor [afbeeldingen](api-client.md#afbeeldingen) erbij, en SDK 0.7.1 `requestMediaSpace`. In SDK 0.7.2 sturen `getGames()` en `getGame(id)` de accountsessie mee, zodat ook privéspellen meekomen. Mini Engine 0.6 en 0.7 serveren de client en typedeclaraties van SDK 0.5.2; Mini Engine 0.8 serveert die van SDK 0.7.0, en Mini Engine 0.9 die van SDK 0.7.2. Voor een spelpagina is elk daarvan genoeg: afbeeldingen uploadt een speler in de set-editor, en privéspellen toont de site zelf. Je eigen kopie van de types haal je uit SDK 0.7.2; zie [upgraden](../upgraden.md#je-gereedschap-bijwerken).
+De client bleef van SDK 0.5.0 tot en met 0.6.0 gelijk; die versies brachten types, startsjablonen en skills. SDK 0.7.0 geeft `ApiClient` de methoden voor [afbeeldingen](api-client.md#afbeeldingen) erbij, en SDK 0.7.1 `requestMediaSpace`. In SDK 0.7.2 sturen `getGames()` en `getGame(id)` de accountsessie mee, zodat ook privéspellen meekomen. SDK 0.8.0 verwerkt de [kleine frames](../api/websocket.md#alleen-wat-jou-raakt) van Mini Engine 0.10 in `client.room`. Mini Engine 0.6 en 0.7 serveren de client en typedeclaraties van SDK 0.5.2; Mini Engine 0.8 serveert die van SDK 0.7.0, Mini Engine 0.9 die van SDK 0.7.2 en Mini Engine 0.10 die van SDK 0.8.0. Voor een spelpagina is elk daarvan genoeg: afbeeldingen uploadt een speler in de set-editor, privéspellen toont de site zelf, en zonder de kleine frames krijgt een spel gewoon volledige snapshots. Je eigen kopie van de types haal je uit SDK 0.8.0; zie [upgraden](../upgraden.md#je-gereedschap-bijwerken).
 
 ## In een eigen project
 
@@ -82,7 +83,7 @@ npm install @casb02/mini-engine-sdk
 Zonder token installeer je rechtstreeks uit de repository; npm bouwt het pakket dan zelf:
 
 ```sh
-npm install github:Casb02/mini-engine-sdk#v0.7.2
+npm install github:Casb02/mini-engine-sdk#v0.8.0
 ```
 
 ```ts

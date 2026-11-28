@@ -20,7 +20,7 @@ off(); // afmelden
 
 | Event | Waarde | Wanneer |
 | --- | --- | --- |
-| `snapshot` | `Snapshot` | Elke nieuwe projectie van de kamer voor jouw rol |
+| `snapshot` | `Snapshot` | Elke nieuwe projectie van de kamer voor jouw rol, ook als die in een klein `presence`- of `version`-frame kwam (sinds SDK 0.8). Een gelijke projectie komt niet nog eens |
 | `action` | `ActionEnvelope` | Alleen bij de host van een eigen spel: een doorgestuurde speleractie |
 | `status` | `ConnectionStatus` | De verbinding verandert |
 | `error` | `Error` | Een fout van de server of de verbinding |

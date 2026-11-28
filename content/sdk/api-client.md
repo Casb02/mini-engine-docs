@@ -292,7 +292,7 @@ deleteSet(id: string): Promise<null>
 
 Sinds SDK 0.7.0, voor Mini Engine 0.8. Afbeeldingen voor de afbeeldingsvelden van [eigen sets](../concepten/eigen-sets.md#afbeeldingen). Alle methoden gebruiken `api.accountToken`. Een server ouder dan 0.8 kent deze routes niet en antwoordt met een 404.
 
-Mini Engine 0.8 serveert op `/sdk/mini-engine.js` SDK 0.7.0, met deze methoden, en Mini Engine 0.9 SDK 0.7.2. Een spelpagina heeft ze meestal niet nodig: spelers uploaden hun afbeeldingen in het formulier op **Mijn sets**. In een eigen project gebruik je het [npm-pakket](overzicht.md#in-een-eigen-project) 0.7.2.
+Mini Engine 0.8 serveert op `/sdk/mini-engine.js` SDK 0.7.0, met deze methoden, Mini Engine 0.9 SDK 0.7.2 en Mini Engine 0.10 SDK 0.8.0. Een spelpagina heeft ze meestal niet nodig: spelers uploaden hun afbeeldingen in het formulier op **Mijn sets**. In een eigen project gebruik je het [npm-pakket](overzicht.md#in-een-eigen-project) 0.8.0.
 
 ### uploadMedia(file, options?)
 

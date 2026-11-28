@@ -46,13 +46,15 @@ Klopt de versie niet meer, dan faalt de opdracht met `409 version_conflict`. Lee
 
 Aanwezigheid, meedoen, vertrekken en klaarzetten leveren ook een nieuwe snapshot op, maar verhogen de versie niet. Filter dus niet alle snapshots met hetzelfde versienummer weg: dan mis je wie er binnenkomt of klaarstaat.
 
+Sinds Mini Engine 0.10 en SDK 0.8 komen aanwezigheid en klaarzetten als klein frame binnen, en ook een wijziging die jouw rol alleen als nieuwe versie ziet, zoals de privéstate van een andere speler. De SDK verwerkt dat in `client.room` en stuurt gewoon het event `snapshot`. `client.room` is dus altijd de volledige stand voor jouw rol, met de actuele versie. Een snapshot die gelijk is aan wat je al hebt, komt niet meer. Wacht daarom op een stand met `waitForSnapshot(predicate)`, niet op "de volgende snapshot". Zie [alleen wat jou raakt](../api/websocket.md#alleen-wat-jou-raakt).
+
 ## Opslaan voordat het zichtbaar is
 
 Duurzame wijzigingen worden opgeslagen voordat de nieuwe snapshot verschijnt. Mislukt de opslag, dan blijven zichtbare state, versie en resultaten zoals ze waren. Ook na een herstart van de server is de laatst opgeslagen stand er gewoon weer.
 
 ## Eerst de snapshot, dan de bevestiging
 
-Bij een geslaagde opdracht krijgt de client eerst de bijgewerkte snapshot en daarna de bevestiging. Als `await client.setState(…)` klaar is, staat de nieuwe versie dus al in `client.room`. De bevestiging (`ack`) bevat zelf geen state. Ga uit van de snapshot, niet van de ack.
+Bij een geslaagde opdracht krijgt de client eerst de bijgewerkte snapshot en daarna de bevestiging. Als `await client.setState(…)` klaar is, staat de nieuwe versie dus al in `client.room`. Veranderde er voor jou niets, zoals bij een speleractie in een eigen spel, dan komt sinds 0.10 alleen de bevestiging; `client.room` klopt dan al. De bevestiging (`ack`) bevat zelf geen state. Ga uit van de snapshot, niet van de ack.
 
 ## Realtime staat erbuiten
 

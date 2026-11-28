@@ -199,6 +199,18 @@ interface ActionEnvelope {
 }
 ```
 
+### Kleine frames
+
+Sinds SDK 0.8 (Mini Engine 0.10). De SDK verwerkt ze zelf in `client.room`; je hebt deze types alleen nodig voor een eigen websocketclient. Zie [alleen wat jou raakt](../api/websocket.md#alleen-wat-jou-raakt).
+
+```ts
+interface PresenceUpdate {
+  type: 'presence'; host_connected: boolean;
+  players: { id: string; connected: boolean; ready: boolean }[];
+}
+interface VersionUpdate { type: 'version'; version: number }
+```
+
 ### Achievement verdiend
 
 ```ts
@@ -234,7 +246,7 @@ interface Realtime {
 
 ### ActionPayloads
 
-De data van de acties van de ingebouwde spellen. SDK 0.6.0 tot en met 0.7.2 declareren ook nog de acties van Jeopardy (`choose_team` tot en met `close_clue`); die bestaan sinds Mini Engine 0.7 niet meer, nu alleen Common Dice is ingebouwd.
+De data van de acties van de ingebouwde spellen. SDK 0.6.0 tot en met 0.8.0 declareren ook nog de acties van Jeopardy (`choose_team` tot en met `close_clue`); die bestaan sinds Mini Engine 0.7 niet meer, nu alleen Common Dice is ingebouwd.
 
 ```ts
 interface ActionPayloads {
