@@ -130,7 +130,7 @@ import { ApiClient } from '/sdk/mini-engine.js';
 const data = await new ApiClient().gameData(client.code, client.token);
 ```
 
-Zet wat spelers nog niet mogen zien in `host_state`, en wat één speler mag zien in diens `player_states[id]`. Pas na een expliciete onthulling gaat het naar `public_state`.
+Zet wat spelers nog niet mogen zien in `host_state`, en wat één speler mag zien in diens `player_states[id]`. Pas na een expliciete onthulling gaat het naar `public_state`. Geef een geheim een veld met een geheime naam, zoals `antwoord` of `answer`: dan waarschuwt `me dev` als het te vroeg te zien is. Zie [geheimen die uitlekken](testen.md#geheimen-die-uitlekken).
 
 Kent je spel [eigen sets](../concepten/eigen-sets.md) en koos de maker er een, dan geeft `gameData()` die set in plaats van `data.json`. Kijk naar `client.room.set` om te weten welke van de twee je kreeg.
 
