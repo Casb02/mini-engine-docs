@@ -30,7 +30,7 @@ De server antwoordt met de snapshot voor jouw rol, en meteen daarna met de huidi
 { "type": "rt.values", "values": [] }
 ```
 
-Te laat of geen geldig auth-bericht: een `error` met `auth_timeout` of `unauthorized`, en de verbinding sluit.
+Te laat of geen geldig auth-bericht: een `error` met `auth_timeout` of `unauthorized`, zonder `request_id`, en de verbinding sluit. Na `auth_timeout` en `internal_error` helpt een nieuwe verbinding, met een oplopende wachttijd: dan was je pagina bij het openen even bezet, of mislukte het opslaan. Na `unauthorized`, `room_not_found` of een andere code niet. De SDK doet dat sinds 0.8 zelf.
 
 Sinds 0.10 zeg je in `auth` ook welke kleine frames je zelf verwerkt, met `features`. Zie [alleen wat jou raakt](#alleen-wat-jou-raakt).
 

@@ -413,6 +413,7 @@ Een voorbeeld van elke stap staat bij [timers en de klok van de server](concepte
 - Een kamer zonder timers heeft precies dezelfde snapshot als vóór 0.10, en oudere clients negeren het veld `timers`.
 - Het manifest, de regels voor uploads, kamers, realtime, achievements, eigen sets en privéspellen zijn gelijk gebleven.
 - Je spelpagina's laden de SDK van de server en krijgen `client.timers` en `client.clock` vanzelf. Zet je spel geen timers en leest het de klok niet, dan stuurt de client ook geen extra pings.
+- Meldt een pagina zich te laat aan, bijvoorbeeld een trage telefoon die nog een zwaar script laadt, dan verbindt de client van SDK 0.8 na `auth_timeout` opnieuw. Eerder bleef zo'n pagina niet verbonden tot je haar herlaadde. Een eigen websocketclient doet er goed aan hetzelfde te doen; zie [weigeringen](sdk/events-en-fouten.md#weigeringen).
 
 ### Checklist
 

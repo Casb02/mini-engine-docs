@@ -282,7 +282,7 @@ De klok meet met de `ts` op de bevestiging van een `ping`. Hij begint pas als je
 
 ## De verbinding
 
-- De client stuurt de kamersleutel in het eerste bericht. Lukt dat niet binnen vijf seconden, dan sluit de server met `auth_timeout`.
+- De client stuurt de kamersleutel in het eerste bericht. Lukt dat niet binnen vijf seconden, dan sluit de server met `auth_timeout` en verbindt de client opnieuw. Dat gebeurt als de pagina bij het verbinden even bezet is, bijvoorbeeld op een trage telefoon die nog een zwaar script laadt. Zie [weigeringen](events-en-fouten.md#weigeringen).
 - De server stuurt elke vijftien seconden een ping. Hoort hij 45 seconden niets, dan sluit hij met `heartbeat_timeout` en verbindt de client opnieuw.
 - Per seconde mag de host 240 opdrachten sturen en een speler of scherm 60. Daarboven sluit de server met `rate_limit`. Realtime heeft een eigen budget; zie [grenzen](grenzen.md).
 - Loopt een speler of scherm achter, dan krijgt die een verse snapshot. Loopt de host achter, dan sluit de server diens verbinding met `host_lagged`; de client verbindt opnieuw en krijgt de actuele stand.
