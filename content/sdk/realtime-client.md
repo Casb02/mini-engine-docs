@@ -246,7 +246,7 @@ if (timer) showSeconds(Math.ceil(client.clock.remaining(timer.deadline) / 1000))
 set(id: string, ms: number, data?: Json): Promise<Ack>
 ```
 
-Alleen de host van een spel met `runtime: "host"`. Zet een timer die `ms` milliseconden na aankomst op de server afloopt, van 1 seconde tot 7 dagen. De SDK rondt `ms` af; een getal dat niet eindig is, geeft meteen een fout met code `invalid_request`. Dezelfde id opnieuw zetten vervangt de timer, met een nieuwe deadline. `data` is hoogstens 256 bytes JSON, standaard `null`, en iedere rol ziet het. De snapshot met de timer komt vóór de bevestiging. Een speler of scherm krijgt `forbidden`; een volle kamer `timer_limit`. Open je met een timer een vraag of beurt, zet de timer dan vóór de spelstand die haar opent.
+Alleen de host van een spel met `runtime: "host"`. Zet een timer die `ms` milliseconden na aankomst op de server afloopt, van 1 seconde tot 7 dagen. De SDK rondt `ms` af; een getal dat niet eindig is, geeft meteen een fout met code `invalid_request`. Dezelfde id opnieuw zetten vervangt de timer, met een nieuwe deadline. `data` is hoogstens 256 bytes JSON en 64 niveaus diep, standaard `null`, en iedere rol ziet het. De snapshot met de timer komt vóór de bevestiging. Een speler of scherm krijgt `forbidden`; een volle kamer `timer_limit`. Open je met een timer een vraag of beurt, zet de timer dan vóór de spelstand die haar opent.
 
 ### timers.clear(id)
 
@@ -312,7 +312,7 @@ client.on('attention', ({ awake }) => (awake ? bord.start() : bord.stop()));
 
 ## De verbinding
 
-- De client stuurt de kamersleutel in het eerste bericht. Lukt dat niet binnen vijf seconden, dan sluit de server met `auth_timeout`.
+- De client stuurt de kamersleutel in het eerste bericht. Lukt dat niet binnen vijf seconden, dan sluit de server met `auth_timeout` en verbindt de client opnieuw. Dat gebeurt als de pagina bij het verbinden even bezet is, bijvoorbeeld op een trage telefoon die nog een zwaar script laadt. Zie [weigeringen](events-en-fouten.md#weigeringen).
 - De server stuurt elke vijftien seconden een ping. Hoort hij 45 seconden niets, dan sluit hij met `heartbeat_timeout` en verbindt de client opnieuw.
 - Per seconde mag de host 240 opdrachten sturen en een speler of scherm 60. Daarboven sluit de server met `rate_limit`. Realtime heeft een eigen budget; zie [grenzen](grenzen.md).
 - Loopt een speler of scherm achter, dan krijgt die een verse snapshot. Loopt de host achter, dan sluit de server diens verbinding met `host_lagged`; de client verbindt opnieuw en krijgt de actuele stand.
@@ -321,6 +321,8 @@ client.on('attention', ({ awake }) => (awake ? bord.start() : bord.stop()));
 ## Herverbinden
 
 Bij een tijdelijke sluiting (`host_lagged`, `heartbeat_timeout`, `rate_limit`, `server_shutdown`) of een weggevallen verbinding verbindt de client opnieuw, met een oplopende wachttijd tot maximaal vijftien seconden. Na `rate_limit` wacht hij minstens 1,2 seconde. Elke nieuwe verbinding authenticeert opnieuw.
+
+Komt de pagina weer in beeld terwijl de client op een nieuwe poging wacht, bijvoorbeeld een telefoon die op slot was, dan probeert hij het meteen; binnen de 1,2 seconde na `rate_limit` wacht hij wel. Lijkt de verbinding dan nog open, dan stuurt hij een `ping`. Komt daar geen antwoord op binnen drie keer de laatst gemeten rondetijd van die verbinding (van `auth` tot de eerste snapshot, een ping van de klok of een eerdere controle), minstens vier en hoogstens vijftien seconden, dan sluit hij die socket en verbindt hij meteen opnieuw: na het ontgrendelen kan een socket open lijken en toch dood zijn. Hij opent nooit twee sockets tegelijk, ook niet als `visibilitychange` en `pageshow` samen komen, en na `close()` of een definitieve sluiting probeert hij het niet. Sluit je spel de client bij `pagehide` en hervat het hem bij `pageshow`, dan blijft dat zo werken.
 
 Bij een definitieve sluiting (`session_revoked`, `room_deleted`, `room_expired`, `session_replaced`) stopt de client en krijg je het event `closed`.
 

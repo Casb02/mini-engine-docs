@@ -58,7 +58,7 @@ Elke fout heeft dezelfde vorm:
 | 400 | `media_invalid` | Afbeelding: leeg, niet te lezen of meer dan 40 miljoen pixels (sinds 0.8) |
 | 400 | `turnstile_required`, `turnstile_failed` | Robotcheck: het token in `X-Turnstile-Token` ontbreekt, of Cloudflare keurde het af; zie [robotcheck](accounts.md#robotcheck) |
 | 401 | `unauthorized` | Geen, een ongeldige of een verlopen sleutel; ook een mislukte login |
-| 401 | `auth_timeout` | Websocket: niet binnen vijf seconden geauthenticeerd |
+| 401 | `auth_timeout` | Websocket: niet binnen vijf seconden geauthenticeerd; verbind opnieuw |
 | 403 | `forbidden` | Niet toegestaan voor jouw rol, of bij dit soort spel |
 | 403 | `origin_forbidden` | Browserverzoek van een niet-toegestane origin |
 | 403 | `game_blocked` | De beheerder blokkeerde dit spel; aanzetten of verwijderen kan niet |
@@ -168,7 +168,7 @@ connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; o
 | `PUT /api/v1/accounts/games/{id}` | Account | Eigen spel aan of uit zetten (sinds 0.5.1) |
 | `POST /api/v1/accounts/verify-email` | Account waarvoor de link is | E-mailadres bevestigen met het token uit de link |
 | `PUT /api/v1/accounts/email` | Account | E-mailadres toevoegen of wijzigen, of de link opnieuw sturen |
-| `GET /releases/{id}/{version}/{path}` | Openbaar | Assets van de actieve versie, of van een versie die een lopende kamer van een openbaar spel speelt; van een privéspel alleen met de sessie van de eigenaar of een genodigde |
+| `GET /releases/{id}/{version}/{path}` | Openbaar | Assets van de actieve versie, of van een versie die een lopende kamer van een openbaar spel speelt; van een privéspel alleen met de sessie van de eigenaar of een genodigde. Sinds 0.10 laden kamers ze met de hash van de versie ervoor, `/releases/{id}/{version}/{hash}/assets/…`, dat een browser een jaar bewaart; zie [kamers en versies](ontwikkelaars.md#kamers-en-versies) |
 | `GET /api/v1/dev/me` | Dev-key | Account en key |
 | `GET /api/v1/dev/games` | Dev-key | Jouw games |
 | `GET`, `PUT`, `DELETE /api/v1/dev/games/{id}` | Dev-key | Eén game bekijken, aan/uit of privé zetten, verwijderen |
@@ -210,7 +210,7 @@ Nieuw in 0.9:
 - `GET /api/v1/games` en `GET /api/v1/games/{id}` nemen een optionele accountsessie; een privéspel heeft dan `private: true` en `icon_data`. `featured` bevat nooit een privéspel. Nieuw is `GET /api/v1/games/{id}?room=CODE`. Zie [spellen](games.md#privespellen-in-de-lijst).
 - DevGame heeft `private` en `invites`. `PUT /api/v1/dev/games/{id}` neemt `{ enabled?, private? }`, en een upload `private`. `PUT /api/v1/accounts/games/{id}` neemt alleen `enabled`. Zie [ontwikkelaars](ontwikkelaars.md#put-api-v1-dev-games-id).
 - Een upload met `"private": true` in `manifest.json` maar zonder `private` in het verzoek geeft `400 invalid_request`. Wie zijn gamelimiet heeft bereikt, krijgt voor elk id dat niet van hem is `409 quota_games`.
-- Kamers van een privéspel laden de bestanden van hun versie van `GET /rooms/{code}/assets/…`; die van een openbaar spel van `/releases/{id}/{versie}/assets/…`. Zie [kamers en versies](ontwikkelaars.md#kamers-en-versies).
+- Kamers van een privéspel laden de bestanden van hun versie van `GET /rooms/{code}/assets/…`; die van een openbaar spel van `/releases/{id}/{versie}/assets/…` (sinds 0.10 met de hash van de versie: `/releases/{id}/{versie}/{hash}/assets/…`). Zie [kamers en versies](ontwikkelaars.md#kamers-en-versies).
 - `GET`, `POST /api/v1/dev/games/{id}/invites` en `DELETE /api/v1/dev/games/{id}/invites/{username}`, met de nieuwe foutcodes `409 quota_invites` en `404 invite_not_found`. Zie [uitnodigingen](ontwikkelaars.md#uitnodigingen).
 - Een kamer maken voor een privéspel kan alleen met de accountsleutel van de eigenaar of een genodigde; voor ieder ander is het `404 game_not_found`, ook met een ongeldige sleutel.
 - `/home/new/{id}` geeft voor elk id dat geen openbaar, speelbaar spel is een 404 met de HTML-pagina, in plaats van een JSON-fout. `/og/games/{id}.png` geeft 404 voor een privéspel.

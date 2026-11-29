@@ -104,7 +104,7 @@ Gaat de pagina uit beeld, omdat de telefoon op slot gaat of de speler een andere
 
 Rust een telefoon lang genoeg, dan gaat het scherm uit en sluit de browser na een tijdje de verbinding. De anderen zien die speler dan als niet verbonden (`connected: false`), net als vóór 0.11. Komt zijn beurt, dan weet zijn telefoon dat nog niet: zonder Web Push kan een pagina een telefoon op slot niet wekken.
 
-Pakt de speler zijn telefoon en ontgrendelt hij hem, dan verbindt de SDK opnieuw, zoals na elke weggevallen verbinding. De eerste snapshot zegt dat hij aan de beurt is, het spel roept `attention()` aan en het scherm licht op. Blijft een speler weg, laat de host hem dan na een tijdje overslaan, zoals het sjabloon `beurten` doet na 30 seconden offline (zie [voorbeelden](../game-bouwen/voorbeelden.md)).
+Pakt de speler zijn telefoon en ontgrendelt hij hem, dan controleert de SDK zijn verbinding en verbindt hij meteen opnieuw als die dood is (zie [herverbinden](../sdk/realtime-client.md#herverbinden)). Elke nieuwe verbinding hoort de rust opnieuw, één keer. De eerste snapshot zegt dat hij aan de beurt is, het spel roept `attention()` aan en het scherm licht op. Blijft een speler weg, laat de host hem dan na een tijdje overslaan, zoals het sjabloon `beurten` doet na 30 seconden offline (zie [voorbeelden](../game-bouwen/voorbeelden.md)).
 
 ## Oudere engines en spellen
 
