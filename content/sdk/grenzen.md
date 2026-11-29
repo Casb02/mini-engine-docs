@@ -1,6 +1,6 @@
 ---
 title: Grenzen
-description: Alle grenzen die voor een spel gelden op één plek, van kamers en namen tot de grootte van de state, berichten per seconde, realtime, achievements, eigen sets, afbeeldingen en packages.
+description: Alle grenzen die voor een spel gelden op één plek, van kamers en namen tot de grootte van de state, berichten per seconde, realtime, timers, achievements, eigen sets, afbeeldingen en packages.
 section: SDK
 group: Referentie
 order: 6
@@ -8,7 +8,7 @@ order: 6
 
 # Grenzen
 
-Dit zijn de grenzen van Mini Engine 0.9 die je bij het bouwen van een spel tegenkomt. `me dev` houdt dezelfde grenzen aan, zodat je ze op je eigen computer al raakt.
+Dit zijn de grenzen van Mini Engine 0.10 die je bij het bouwen van een spel tegenkomt. `me dev` houdt dezelfde grenzen aan, zodat je ze op je eigen computer al raakt.
 
 ## Kamers
 
@@ -17,7 +17,7 @@ Dit zijn de grenzen van Mini Engine 0.9 die je bij het bouwen van een spel tegen
 | Kamercode | 6 letters uit `ABCDEFGHJKLMNPQRSTUVWXYZ`, niet hoofdlettergevoelig |
 | Spelers per kamer | 1 tot 100, binnen `min_players` en `max_players` van het spel; standaard het maximum van het spel, met 24 als bovengrens |
 | Naam van een deelnemer | 1 tot 24 tekens, geen controletekens, uniek in de kamer (ongeacht hoofdletters) |
-| Verlopen | Na 12 uur zonder activiteit |
+| Verlopen | Na 12 uur zonder activiteit. Sinds 0.10 ook 12 uur na de deadline van de laatste timer als dat later is, maar nooit later dan 72 uur na de laatste activiteit |
 | Accountplekken | Eén spelersplek per account per kamer |
 
 ## State, acties en instellingen
@@ -25,6 +25,7 @@ Dit zijn de grenzen van Mini Engine 0.9 die je bij het bouwen van een spel tegen
 | Grens | Waarde |
 | --- | --- |
 | Gepubliceerde state (`public_state`, `host_state` en `player_states` samen) | 64 KiB (`state_too_large`) |
+| Nesting van `public_state`, `host_state` en elke waarde in `player_states` (sinds 0.10) | Hoogstens 64 niveaus arrays en objecten in elkaar; `[[1]]` is twee niveaus (`invalid_request`) |
 | Actiedata | 8 KiB |
 | Instellingen | 8 KiB |
 | Actienaam | 1 tot 64 tekens: letters, cijfers, `_`, `.`, `-` |
@@ -55,6 +56,22 @@ Daarboven volgt `rate_limit`. Bij te veel opdrachten op de websocket sluit de se
 | Event `throttled` | Hoogstens eens per 5 seconden per verbinding |
 
 Wat boven het budget of de grenzen voor waarden komt, valt weg. De verbinding blijft open. Zie [realtime](../concepten/realtime.md#grenzen).
+
+## Timers
+
+Sinds Mini Engine 0.10. Zie [timers en de klok van de server](../concepten/timers.md).
+
+| Grens | Waarde |
+| --- | --- |
+| Wie | Alleen de host van een spel met `runtime: "host"` (`forbidden`) |
+| Timer-id | 1 tot 64 tekens: letters, cijfers, `_`, `.`, `:`, `-` |
+| Duur | 1 seconde tot 7 dagen (1000 tot 604800000 ms), in hele milliseconden |
+| `data` | 256 bytes als JSON en hoogstens 64 niveaus diep (`invalid_request`); iedere rol ziet het |
+| Timers per kamer | 16, afgelopen timers meegeteld (`timer_limit`) |
+| Zetten of wissen over HTTP | 60 per minuut per IP-adres (`rate_limit`) |
+| Opdrachten | `timers.set` en `timers.clear` tellen mee voor de 240 opdrachten per seconde van de host |
+
+Zet de host een nieuwe id in een volle kamer, dan maakt de afgelopen timer plaats die het eerst afliep, als de host hem al bevestigde. Een afgelopen timer die nog niet bevestigd is, blijft staan. Is er geen bevestigde afgelopen timer, dan volgt `timer_limit`.
 
 ## Achievements
 

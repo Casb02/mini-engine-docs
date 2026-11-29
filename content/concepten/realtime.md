@@ -58,7 +58,7 @@ Een waarde is een live stand per afzender en sleutel, bijvoorbeeld `kart` of `cu
 
 ## Afzender en tijd
 
-De server zet `from` en `ts` zelf op elk bericht. `from` zegt wie het stuurde, met rol en speler-id. `ts` is het moment waarop de server het bericht ontving, in milliseconden sinds de Unix-epoch. Niemand kan hem vervalsen, en je vergelijkt alle telefoons op één klok, niet op hun eigen klokken.
+De server zet `from` en `ts` zelf op elk bericht. `from` zegt wie het stuurde, met rol en speler-id. `ts` is het moment waarop de server het bericht ontving, in milliseconden sinds de Unix-epoch. Niemand kan hem vervalsen, en je vergelijkt alle telefoons op één klok, niet op hun eigen klokken. Sinds 0.10 kent elk apparaat die klok ook zelf, met `client.clock`; daarmee tellen alle schermen af naar de deadline van een [timer](timers.md#de-klok-van-de-server).
 
 Een client kan `from` en `ts` niet meesturen; een bericht dat het probeert, wordt geweigerd. De `data` en `value` zelf komen wel van de client en zijn net zo onbetrouwbaar als actiedata.
 

@@ -4,7 +4,7 @@ nav_title: Voorbeelden
 description: Wat Common Dice, het ingebouwde spel van Mini Engine, laat zien over instellingen, spelleidermodi, één uitkomst voor iedereen en achievements, en welke startsjablonen een eigen spel voordoen.
 section: SDK
 group: Een game bouwen
-order: 4
+order: 5
 ---
 
 # Het ingebouwde spel
@@ -53,7 +53,7 @@ Vastgehouden indexen verwijzen naar de bestaande worp. Minstens één steen blij
 | `clear_history {}` | Host | Wist de zichtbare worpgeschiedenis |
 | `start {}` / `finish {}` | Iedere deelnemer in `hostless`, anders de host | Start of sluit de ronde |
 
-De types van deze acties staan in [`ActionPayloads`](../sdk/types.md#actionpayloads). Daar staan in SDK 0.6.0 tot en met 0.7.2 ook nog de acties van Jeopardy; die bestaan sinds Mini Engine 0.7 niet meer. Een verkeerde actie geeft `400 invalid_request`, een actie die alleen de host mag `403 forbidden`, en een worp buiten een ronde `409 game_not_running`.
+De types van deze acties staan in [`ActionPayloads`](../sdk/types.md#actionpayloads). Daar staan in SDK 0.6.0 tot en met 0.8.0 ook nog de acties van Jeopardy; die bestaan sinds Mini Engine 0.7 niet meer. Een verkeerde actie geeft `400 invalid_request`, een actie die alleen de host mag `403 forbidden`, en een worp buiten een ronde `409 game_not_running`.
 
 ## Accountresultaten en achievements
 
@@ -69,5 +69,6 @@ Een eigen spel draait zijn regels in het tabblad van de host. De startsjablonen 
 | `buzzer` | [Realtime](../concepten/realtime.md): wie drukte als eerste, beslist door de host op de klok van de server |
 | `stemmen` | Een gedeeld scherm naast de spelers, en een maker die meespeelt |
 | `beurten` | Beurten, een dobbelsteen die de host gooit, en overslaan wie te lang offline is |
+| `quiz-regels` | De quiz met de [spelregels als functie](spelregels.md): de SDK is de scheidsrechter, de tests spelen de regels zonder server |
 
 Maak er een met `me init --template quiz` en speel het meteen met `me dev`.

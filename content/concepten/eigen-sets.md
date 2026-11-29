@@ -3,7 +3,7 @@ title: Eigen sets
 description: Eigen inhoud voor een spel, zoals een eigen vragenlijst voor een quiz. Wat een set is, set_kinds en het schemadialect, opslaan op je account, kiezen bij een nieuwe kamer, gameData, het formulier op Mijn sets en afbeeldingen in een set.
 section: SDK
 group: Concepten
-order: 10
+order: 11
 toc_depth: 3
 ---
 

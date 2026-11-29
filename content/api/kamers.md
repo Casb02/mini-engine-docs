@@ -1,6 +1,6 @@
 ---
 title: Kamers
-description: Alle kamerroutes van de HTTP API met methode, pad, toegang, request, response en foutcodes, ook voor eigen sets en achievements.
+description: Alle kamerroutes van de HTTP API met methode, pad, toegang, request, response en foutcodes, ook voor eigen sets, achievements en timers.
 section: API
 order: 3
 toc_depth: 3
@@ -109,7 +109,7 @@ Ook een eigen set staat er niet in; welke set de kamer speelt, zie je alleen in 
 
 De snapshot voor de rol van de sleutel. **Toegang:** host, speler of scherm.
 
-Elke snapshot bevat `code`, `game_id`, `game_version`, `status`, `version`, `max_players`, `settings`, `host_connected`, `host_player_id`, `players`, `public_state`, `you`, `runtime`, `config`, `round_id` en `set`. De host krijgt ook `host_state` en `player_states`, en `private_state` als hij meespeelt. Een speler krijgt `private_state`. Zie [kamers en rollen](../concepten/kamers-en-rollen.md#een-snapshot).
+Elke snapshot bevat `code`, `game_id`, `game_version`, `status`, `version`, `max_players`, `settings`, `host_connected`, `host_player_id`, `players`, `public_state`, `you`, `runtime`, `config`, `round_id` en `set`. Heeft de kamer timers, dan sinds 0.10 ook [`timers`](#timers-in-de-snapshot). De host krijgt ook `host_state` en `player_states`, en `private_state` als hij meespeelt. Een speler krijgt `private_state`. Zie [kamers en rollen](../concepten/kamers-en-rollen.md#een-snapshot).
 
 `set` is sinds 0.5 de [eigen set](../concepten/eigen-sets.md) waarmee de kamer speelt, voor alle rollen zichtbaar, of `null`:
 
@@ -183,9 +183,9 @@ Vervangt de volledige spelstand. **Toegang:** host, alleen bij `runtime: "host"`
 }
 ```
 
-Weggelaten `host_state` wordt `null`, weggelaten `player_states` wordt `{}`. Elke sleutel in `player_states` moet een bestaande speler zijn.
+Weggelaten `host_state` wordt `null`, weggelaten `player_states` wordt `{}`. Elke sleutel in `player_states` moet een bestaande speler zijn. Sinds 0.10 zijn `public_state`, `host_state` en elke waarde in `player_states` hoogstens 64 niveaus diep: arrays en objecten in elkaar, dus `[[1]]` is twee niveaus. De server slaat de stand nog een paar niveaus dieper op en moet hem na een herstart kunnen teruglezen.
 
-**Fouten:** `400 invalid_request` (onbekende speler), `403 forbidden` (geen host, of een serverspel), `409 version_conflict`, `413 state_too_large`.
+**Fouten:** `400 invalid_request` (onbekende speler, of dieper dan 64 niveaus), `403 forbidden` (geen host, of een serverspel), `409 version_conflict`, `413 state_too_large`.
 
 ### POST /api/v1/rooms/{code}/achievements
 
@@ -210,6 +210,59 @@ De server bewaart de achievement op het account van de speler met `source: "game
 De speler moet in de kamer zitten en een account hebben. Het id moet voorkomen in de versie van het spel die de kamer speelt. De kamer moet gemaakt zijn door iemand die was ingelogd, en de speler mag niet hetzelfde account hebben als de host. Sinds 0.5.1 geldt die laatste regel niet voor de eigen plek van een meespelende maker (`host_player_id`): die verdient achievements zoals elke speler. Een spelleider die met hetzelfde account ook als speler meedoet, kan zichzelf nog steeds niets geven.
 
 **Fouten:** `invalid_json`, `401 unauthorized`, `403 forbidden` (geen host, of een serverspel), `403 not_eligible` (gast, kamer zonder account gemaakt, of je eigen account op een andere plek dan `host_player_id`), `404 achievement_unknown`, `404 player_not_found`, `404 room_not_found`, `409 game_not_running` (de kamer staat in de lobby), `429 rate_limit` (meer dan 30 per kamer per minuut).
+
+## Timers
+
+Sinds 0.10 bewaakt de server de deadlines van een eigen spel. De host zet een timer, iedere rol ziet de deadline in de snapshot, en als de timer afloopt, krijgt de host over de websocket het bericht [`timer.fired`](websocket.md#een-timer-loopt-af), tot hij dat bevestigt met `timer.ack`. Bevestigen kan alleen over de websocket. Hoe je timers in een spel gebruikt, staat bij [timers en de klok van de server](../concepten/timers.md).
+
+Een timer hoort bij de kamer, niet bij een verbinding. Hij loopt door als de host wegvalt of herlaadt, en de deadline wordt met de kamer opgeslagen, zodat hij ook een herstart van de server overleeft. Tijdens het afsluiten gaat geen timer af; een timer die tijdens een herstart afliep, gaat direct na het laden af. Deadlines komen van de systeemklok van de server: wordt die verzet, dan schuiven lopende deadlines mee.
+
+Een lopende timer telt als activiteit, maar hoogstens 72 uur. Een kamer verloopt twaalf uur na haar laatste activiteit, of twaalf uur na de deadline van haar laatste timer als dat later is, maar nooit later dan 72 uur na haar laatste activiteit. Activiteit is elke opdracht en elke verbinding die openstaat. Zit de server vol (500 kamers), dan maakt voor een nieuwe kamer eerst een kamer plaats die alleen nog door een timer leeft, dus twaalf uur of langer zonder activiteit, de langst stille eerst. Haar verbindingen krijgen `room_expired`. Verwijder je de kamer of verloopt ze, dan zijn haar timers ook weg.
+
+### Timers in de snapshot
+
+Iedere rol ziet de timers van de kamer onder `timers`, per id:
+
+```json
+{ "timers": { "answer": { "deadline": 1792656439123, "data": { "question": 3 }, "fired": false } } }
+```
+
+- `deadline` is servertijd in milliseconden sinds de Unix-epoch.
+- `data` is wat de host meegaf, of `null`. Iedere rol ziet het: zet er geen geheimen in.
+- `fired` wordt `true` zodra de deadline op de server voorbij is. Een afgelopen timer blijft zo staan tot de host hem wist of vervangt, of tot er een nieuwe lobby begint. Of de host hem bevestigde, staat er niet in.
+
+Heeft de kamer geen timers, dan ontbreekt het veld `timers`; de snapshot is dan precies zoals vóór 0.10. Timers verhogen `version` nooit, ook niet als ze afgaan. Ze botsen dus niet met de `expected_version` van [`PUT /api/v1/rooms/{code}/state`](#put-api-v1-rooms-code-state).
+
+### PUT /api/v1/rooms/{code}/timers/{id}
+
+Zet of vervangt een timer. **Toegang:** host, alleen bij `runtime: "host"`.
+
+```json
+{ "ms": 20000, "data": { "question": 3 } }
+```
+
+| Veld | Verplicht | Regel |
+| --- | --- | --- |
+| `ms` | ja | Een heel getal van 1000 tot 604800000 (1 seconde tot 7 dagen). De deadline is het moment waarop de server het verzoek verwerkt, plus `ms` |
+| `data` | nee | Elke JSON-waarde van hoogstens 256 bytes en 64 niveaus diep (arrays en objecten in elkaar); standaard `null` |
+
+De `id` in het pad is 1 tot 64 tekens uit `A-Z`, `a-z`, `0-9`, `_`, `.`, `:` en `-`. Bestaat die id al, dan vervangt de nieuwe timer de oude: de nieuwe deadline geldt en de timer loopt weer.
+
+Een kamer heeft hoogstens 16 timers, afgelopen timers meegeteld. Is ze vol en zet je een nieuwe id, dan maakt de bevestigde afgelopen timer plaats die het eerst afliep. Een afgelopen timer die de host nog niet bevestigde, maakt nooit plaats. Is er geen bevestigde afgelopen timer, dan volgt `409 timer_limit`.
+
+Zetten en wissen samen kan over HTTP hoogstens 60 keer per minuut per IP-adres.
+
+**Antwoord** `200`: de snapshot, met de timer erin.
+
+**Fouten:** `400 invalid_request` (id, `ms` of `data` buiten de grenzen), `422 invalid_json` (een body van de verkeerde vorm: een `ms` die geen heel getal is, negatief of tekst, een ontbrekende `ms` of een onbekend veld), `401 unauthorized`, `403 forbidden` (geen host, of een serverspel: Common Dice houdt zelf de tijd bij), `404 room_not_found`, `409 timer_limit`, `429 rate_limit`.
+
+### DELETE /api/v1/rooms/{code}/timers/{id}
+
+Wist een timer, lopend of afgelopen. **Toegang:** host, alleen bij `runtime: "host"`. Een onbekende id verandert niets en geeft ook `200`.
+
+**Antwoord** `200`: de snapshot.
+
+**Fouten:** `400 invalid_request` (id), `401 unauthorized`, `403 forbidden`, `404 room_not_found`, `429 rate_limit`.
 
 ## Beheren
 
@@ -247,7 +300,7 @@ Wijzigt de levensloop. **Toegang:** host.
 { "status": "running" }
 ```
 
-Toegestaan: `lobby → running`, `running → finished`, `finished → lobby`. Starten vraagt dat alle deelnemers klaarstaan. Bij een eigen spel telt de plek van een meespelende maker daarbij niet mee. Terug naar de lobby geeft een nieuw `round_id` en reset klaarstatus en spelstand; de plek van een meespelende maker in een eigen spel staat daarna meteen weer klaar.
+Toegestaan: `lobby → running`, `running → finished`, `finished → lobby`. Starten vraagt dat alle deelnemers klaarstaan. Bij een eigen spel telt de plek van een meespelende maker daarbij niet mee. Terug naar de lobby geeft een nieuw `round_id` en reset klaarstatus en spelstand; de plek van een meespelende maker in een eigen spel staat daarna meteen weer klaar. Sinds 0.10 wist terug naar de lobby ook alle [timers](#timers); `running` en `finished` laten ze staan.
 
 **Fouten:** `403 forbidden`, `409 invalid_transition`, `409 players_not_ready`.
 

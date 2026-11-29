@@ -1,7 +1,7 @@
 ---
 title: De websocketclient
 nav_title: Websocketclient
-description: MiniEngine, de websocketclient van de SDK, met verbinden, snapshots, acties, klaarzetten, instellingen, state publiceren, achievements toekennen, realtime en herverbinden.
+description: MiniEngine, de websocketclient van de SDK, met verbinden, snapshots, acties, klaarzetten, instellingen, state publiceren, achievements toekennen, realtime, timers, de klok van de server en herverbinden.
 section: SDK
 group: Referentie
 order: 2
@@ -47,15 +47,19 @@ new MiniEngine({ code, token, baseUrl?, reconnectDelay?, requestTimeout?, WebSoc
 | --- | --- | --- |
 | `code` | `string` | Genormaliseerde kamercode |
 | `token` | `string` | De kamersleutel |
-| `room` | `Snapshot \| null` | De laatste snapshot |
+| `room` | `Snapshot \| null` | De laatste snapshot; sinds SDK 0.8 ook bijgewerkt door kleine `presence`- en `version`-frames. Alleen om te lezen; zie hieronder |
 | `connected` | `boolean` | `true` zodra de eerste snapshot na authenticatie binnen is |
 | `realtime` | `Realtime` | Sinds 0.5. Events en live waarden; zie [realtime](#realtime) |
+| `timers` | `Timers` | Sinds SDK 0.8.0 (Mini Engine 0.10). Timers die de server bewaakt; zie [timers en klok](#timers-en-klok) |
+| `clock` | `Clock` | Sinds SDK 0.8.0 (Mini Engine 0.10). De klok van de server op dit apparaat |
+
+`room` en alles erin zijn alleen om te lezen. Bij een klein frame maakt de SDK een nieuw `room`-object, maar de delen die niet veranderden, deelt het met het vorige: `public_state`, `private_state`, `settings`, `config`, `you` en de spelers die gelijk bleven. Twee opeenvolgende events kunnen dus hetzelfde object bevatten. Wijzig je er iets in, dan zit dat ook in de volgende `room`. Kopieer daarom voordat je sorteert, omdraait of weghaalt: `[...room.players].sort(…)`, niet `room.players.sort(…)`.
 
 ## Verbinding
 
 ### connect()
 
-Opent de verbinding en geeft de client terug, dus `new MiniEngine(…).connect()` kan in één regel. De client stuurt `{ type: 'auth', token }` als eerste bericht en is verbonden zodra de eerste snapshot binnenkomt.
+Opent de verbinding en geeft de client terug, dus `new MiniEngine(…).connect()` kan in één regel. De client stuurt `{ type: 'auth', token, features: ['presence', 'dedupe'] }` als eerste bericht en is verbonden zodra de eerste snapshot binnenkomt. De `features` stuurt hij sinds SDK 0.8; zie [alleen wat jou raakt](../api/websocket.md#alleen-wat-jou-raakt). Een server van vóór 0.10 negeert ze.
 
 ### resume()
 
@@ -78,13 +82,15 @@ waitForSnapshot(
 
 Geeft de huidige snapshot als die al voldoet, of wacht op een volgende. De time-out is standaard `requestTimeout`; daarna volgt een fout met code `snapshot_timeout`.
 
+Wacht op een stand, niet op "de volgende snapshot": sinds Mini Engine 0.10 stuurt de server geen snapshot die gelijk is aan wat je al hebt. Een `presence`- of `version`-frame geldt wel als snapshot: de SDK werkt `room` bij, stuurt het event `snapshot` en kijkt opnieuw of je predicate voldoet.
+
 ```ts
 await client.waitForSnapshot((room) => room.status === 'running');
 ```
 
 ## Opdrachten
 
-Alle opdrachten geven een `Promise<Ack>`. Bij een mutatie komt de nieuwe snapshot binnen vóór de bevestiging. Snapshots komen ook zonder eigen opdracht binnen: als iemand meedoet, zich klaarzet, verbindt of wegvalt.
+Alle opdrachten geven een `Promise<Ack>`. Bij een mutatie komt de nieuwe snapshot binnen vóór de bevestiging. Snapshots komen ook zonder eigen opdracht binnen: als iemand meedoet, zich klaarzet, verbindt of wegvalt. Sinds Mini Engine 0.10 komt er geen snapshot als je projectie gelijk bleef, ook niet vóór de bevestiging; `room` klopt dan al.
 
 ### action(name, data?, options?)
 
@@ -221,9 +227,62 @@ Alleen de host. Wist alle waarden in de kamer; iedereen krijgt per gewiste sleut
 - Na `close()` zijn alle waarden in de client weg.
 - Valt er iets weg omdat je te veel stuurt, dan krijg je het event [`throttled`](events-en-fouten.md#events).
 
+## Timers en klok
+
+Sinds SDK 0.8.0, met Mini Engine 0.10. De host zet [timers](../concepten/timers.md) die de server bewaakt; iedere rol telt ernaar af op de klok van de server.
+
+```ts
+await client.timers.set('answer', 20_000, { question: 3 }); // alleen de host
+client.on('timer', ({ id, deadline, data }) => closeQuestion(id, data)); // alleen de host
+
+const timer = client.room?.timers?.answer; // { deadline, data, fired }, of undefined
+if (timer) showSeconds(Math.ceil(client.clock.remaining(timer.deadline) / 1000));
+```
+
+### timers.set(id, ms, data?)
+
+```ts
+set(id: string, ms: number, data?: Json): Promise<Ack>
+```
+
+Alleen de host van een spel met `runtime: "host"`. Zet een timer die `ms` milliseconden na aankomst op de server afloopt, van 1 seconde tot 7 dagen. De SDK rondt `ms` af; een getal dat niet eindig is, geeft meteen een fout met code `invalid_request`. Dezelfde id opnieuw zetten vervangt de timer, met een nieuwe deadline. `data` is hoogstens 256 bytes JSON en 64 niveaus diep, standaard `null`, en iedere rol ziet het. De snapshot met de timer komt vóór de bevestiging. Een speler of scherm krijgt `forbidden`; een volle kamer `timer_limit`. Open je met een timer een vraag of beurt, zet de timer dan vóór de spelstand die haar opent.
+
+### timers.clear(id)
+
+```ts
+clear(id: string): Promise<Ack>
+```
+
+Alleen de host. Wist een timer, lopend of afgelopen. Een onbekende id geeft ook een bevestiging.
+
+### timers.get(id) en timers.remaining(id)
+
+```ts
+get(id: string): RoomTimer | undefined
+remaining(id: string): number | undefined
+```
+
+`get` geeft de timer uit de laatste snapshot (`client.room.timers`), voor iedere rol. `remaining` geeft de milliseconden tot zijn deadline op `client.clock`: 0 als hij afliep, `undefined` als de kamer die timer niet heeft.
+
+### Het event `timer`
+
+Alleen bij de host. `{ id, deadline, data }`, direct na de snapshot waarin de timer `fired: true` heeft. De server stuurt het opnieuw na elke nieuwe verbinding van de host, tot die het bevestigt met `timer.ack`. De client bevestigt zelf, direct nadat je handlers het kregen, en geeft elk event per id en deadline hoogstens één keer door. Na een herlading kan het nog eens komen. Maak de stap erna idempotent en laat de host ook op `fired: true` in de snapshot verdergaan; zie [de snapshot is de bron](../concepten/timers.md#de-snapshot-is-de-bron).
+
+### clock
+
+| Lid | Type | Betekenis |
+| --- | --- | --- |
+| `now()` | `number` | Servertijd in milliseconden sinds de Unix-epoch |
+| `remaining(deadline)` | `number` | Milliseconden tot een servertijd zoals `deadline`; nooit minder dan 0 |
+| `offset` | `number` | De klok van de server min die van dit apparaat, in ms; 0 vóór de eerste meting |
+| `rtt` | `number \| null` | Rondetijd van de meting die de klok gebruikt, in ms; `null` vóór de eerste meting |
+| `synced` | `boolean` | Of er al een meting is |
+
+De klok meet met de `ts` op de bevestiging van een `ping`. Hij begint pas als je spel hem leest of een snapshot een timer heeft: vijf pings direct na elke verbinding, daarna één per 30 seconden. Van de laatste acht metingen telt die met de laagste `rtt`; de fout is hoogstens `rtt / 2`, op wifi of 4G meestal 5 tot 50 ms. De client rekent op de monotone klok van het apparaat, dus een kleine correctie van de apparaatklok verschuift `now()` niet. Lopen de wandklok en de monotone klok sinds de beste meting meer dan een seconde uiteen, meestal omdat het apparaat sliep, dan volgt `now()` de wandklok en meet hij direct opnieuw, net als wanneer de pagina weer zichtbaar wordt. Strookt een nieuwe meting niet met de beste, dan begint hij opnieuw met die meting; een ping die langer dan vijf seconden duurt, telt niet. Tot de eerste meting, en tegen een server ouder dan 0.10, is `now()` gewoon `Date.now()` en `synced` `false`. Klokpings tellen niet als openstaande opdracht (`client.pending`) en geven geen event `error`. Zie [de klok van de server](../concepten/timers.md#de-klok-van-de-server).
+
 ## De verbinding
 
-- De client stuurt de kamersleutel in het eerste bericht. Lukt dat niet binnen vijf seconden, dan sluit de server met `auth_timeout`.
+- De client stuurt de kamersleutel in het eerste bericht. Lukt dat niet binnen vijf seconden, dan sluit de server met `auth_timeout` en verbindt de client opnieuw. Dat gebeurt als de pagina bij het verbinden even bezet is, bijvoorbeeld op een trage telefoon die nog een zwaar script laadt. Zie [weigeringen](events-en-fouten.md#weigeringen).
 - De server stuurt elke vijftien seconden een ping. Hoort hij 45 seconden niets, dan sluit hij met `heartbeat_timeout` en verbindt de client opnieuw.
 - Per seconde mag de host 240 opdrachten sturen en een speler of scherm 60. Daarboven sluit de server met `rate_limit`. Realtime heeft een eigen budget; zie [grenzen](grenzen.md).
 - Loopt een speler of scherm achter, dan krijgt die een verse snapshot. Loopt de host achter, dan sluit de server diens verbinding met `host_lagged`; de client verbindt opnieuw en krijgt de actuele stand.
@@ -232,6 +291,8 @@ Alleen de host. Wist alle waarden in de kamer; iedereen krijgt per gewiste sleut
 ## Herverbinden
 
 Bij een tijdelijke sluiting (`host_lagged`, `heartbeat_timeout`, `rate_limit`, `server_shutdown`) of een weggevallen verbinding verbindt de client opnieuw, met een oplopende wachttijd tot maximaal vijftien seconden. Na `rate_limit` wacht hij minstens 1,2 seconde. Elke nieuwe verbinding authenticeert opnieuw.
+
+Komt de pagina weer in beeld terwijl de client op een nieuwe poging wacht, bijvoorbeeld een telefoon die op slot was, dan probeert hij het meteen; binnen de 1,2 seconde na `rate_limit` wacht hij wel. Lijkt de verbinding dan nog open, dan stuurt hij een `ping`. Komt daar geen antwoord op binnen drie keer de laatst gemeten rondetijd van die verbinding (van `auth` tot de eerste snapshot, een ping van de klok of een eerdere controle), minstens vier en hoogstens vijftien seconden, dan sluit hij die socket en verbindt hij meteen opnieuw: na het ontgrendelen kan een socket open lijken en toch dood zijn. Hij opent nooit twee sockets tegelijk, ook niet als `visibilitychange` en `pageshow` samen komen, en na `close()` of een definitieve sluiting probeert hij het niet. Sluit je spel de client bij `pagehide` en hervat het hem bij `pageshow`, dan blijft dat zo werken.
 
 Bij een definitieve sluiting (`session_revoked`, `room_deleted`, `room_expired`, `session_replaced`) stopt de client en krijg je het event `closed`.
 

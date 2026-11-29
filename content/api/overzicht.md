@@ -8,9 +8,9 @@ order: 1
 
 # HTTP API-overzicht
 
-Mini Engine heeft een JSON-API onder `/api/v1` en een websocket per kamer. `v1` is de routeversie; deze pagina's horen bij Mini Engine 0.9. Een spel praat er meestal via de [SDK](../sdk/overzicht.md) mee, en de [CLI](../publiceren/cli.md) gebruikt de routes voor ontwikkelaars. Deze sectie beschrijft wat er over de lijn gaat, voor wie zelf een client schrijft of wil weten wat de SDK doet.
+Mini Engine heeft een JSON-API onder `/api/v1` en een websocket per kamer. `v1` is de routeversie; deze pagina's horen bij Mini Engine 0.10. Een spel praat er meestal via de [SDK](../sdk/overzicht.md) mee, en de [CLI](../publiceren/cli.md) gebruikt de routes voor ontwikkelaars. Deze sectie beschrijft wat er over de lijn gaat, voor wie zelf een client schrijft of wil weten wat de SDK doet.
 
-[Download de API-referentie (pdf)]({{root}}downloads/MiniEngine-API-v0.6.pdf) voor een afdrukbare versie: editie 0.6, de openbare editie, met alles wat een client, een game of de CLI gebruikt. De wijzigingen van 0.7, 0.8 en 0.9 staan nog niet in de pdf, wel op deze pagina's.
+[Download de API-referentie (pdf)]({{root}}downloads/MiniEngine-API-v0.6.pdf) voor een afdrukbare versie: editie 0.6, de openbare editie, met alles wat een client, een game of de CLI gebruikt. De wijzigingen van 0.7 tot en met 0.10 staan nog niet in de pdf, wel op deze pagina's.
 
 ## Basis
 
@@ -58,7 +58,7 @@ Elke fout heeft dezelfde vorm:
 | 400 | `media_invalid` | Afbeelding: leeg, niet te lezen of meer dan 40 miljoen pixels (sinds 0.8) |
 | 400 | `turnstile_required`, `turnstile_failed` | Robotcheck: het token in `X-Turnstile-Token` ontbreekt, of Cloudflare keurde het af; zie [robotcheck](accounts.md#robotcheck) |
 | 401 | `unauthorized` | Geen, een ongeldige of een verlopen sleutel; ook een mislukte login |
-| 401 | `auth_timeout` | Websocket: niet binnen vijf seconden geauthenticeerd |
+| 401 | `auth_timeout` | Websocket: niet binnen vijf seconden geauthenticeerd; verbind opnieuw |
 | 403 | `forbidden` | Niet toegestaan voor jouw rol, of bij dit soort spel |
 | 403 | `origin_forbidden` | Browserverzoek van een niet-toegestane origin |
 | 403 | `game_blocked` | De beheerder blokkeerde dit spel; aanzetten of verwijderen kan niet |
@@ -94,11 +94,12 @@ Elke fout heeft dezelfde vorm:
 | 409 | `quota_media` | De afbeeldingen van het account worden samen meer dan de ruimte van het account, `limit_bytes` (sinds 0.8; die ruimte hangt sinds 0.8.1 af van het account) |
 | 409 | `media_in_use` | Een van je sets gebruikt deze afbeelding nog (sinds 0.8) |
 | 409 | `release_changed` | Kamer maken met een eigen set: het spel kreeg net een nieuwe versie; probeer het opnieuw |
+| 409 | `timer_limit` | De kamer heeft al 16 timers en geen ervan is afgelopen en bevestigd (sinds 0.10) |
 | 413 | `state_too_large` | Gepubliceerde state groter dan 64 KiB |
 | 413 | `set_too_large` | De inhoud van een set is groter dan 64 KiB |
 | 413 | `media_too_large` | Een upload van een afbeelding is groter dan 10 MiB (sinds 0.8) |
 | 415 | `media_unsupported` | Geen PNG, JPEG, WebP of GIF, maar bijvoorbeeld een SVG of HEIC (sinds 0.8) |
-| 429 | `rate_limit` | Te veel verzoeken, berichten, mails, setwijzigingen, uploads van afbeeldingen of toegekende achievements |
+| 429 | `rate_limit` | Te veel verzoeken, berichten, mails, setwijzigingen, uploads van afbeeldingen, toegekende achievements of timerwijzigingen over HTTP |
 | 429 | `media_request_wait` | Het account vroeg de afgelopen 7 dagen al om ruimte voor afbeeldingen (sinds 0.8.1) |
 | 500 | `internal_error` | Opslaan mislukt; de oude state blijft staan |
 | 503 | `room_limit` | De server heeft al het maximale aantal kamers |
@@ -146,6 +147,8 @@ connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; o
 | `POST /api/v1/rooms/{code}/display-token` | Host, scherm aan | Nieuwe schermsleutel |
 | `POST /api/v1/rooms/{code}/leave` | Speler | 204, sleutel ingetrokken |
 | `POST /api/v1/rooms/{code}/achievements` | Host, alleen hostruntime | Achievement toekennen |
+| `PUT /api/v1/rooms/{code}/timers/{id}` | Host, alleen hostruntime | Timer zetten of vervangen (sinds 0.10) |
+| `DELETE /api/v1/rooms/{code}/timers/{id}` | Host, alleen hostruntime | Timer wissen (sinds 0.10) |
 | `DELETE /api/v1/rooms/{code}/players/{player_id}` | Host | 204, speler verwijderd |
 | `DELETE /api/v1/rooms/{code}` | Host | 204, kamer verwijderd |
 | `GET /api/v1/rooms/{code}/ws` | Kamersleutel in eerste bericht | Websocket |
@@ -165,7 +168,7 @@ connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; o
 | `PUT /api/v1/accounts/games/{id}` | Account | Eigen spel aan of uit zetten (sinds 0.5.1) |
 | `POST /api/v1/accounts/verify-email` | Account waarvoor de link is | E-mailadres bevestigen met het token uit de link |
 | `PUT /api/v1/accounts/email` | Account | E-mailadres toevoegen of wijzigen, of de link opnieuw sturen |
-| `GET /releases/{id}/{version}/{path}` | Openbaar | Assets van de actieve versie, of van een versie die een lopende kamer van een openbaar spel speelt; van een privéspel alleen met de sessie van de eigenaar of een genodigde |
+| `GET /releases/{id}/{version}/{path}` | Openbaar | Assets van de actieve versie, of van een versie die een lopende kamer van een openbaar spel speelt; van een privéspel alleen met de sessie van de eigenaar of een genodigde. Sinds 0.10 laden kamers ze met de hash van de versie ervoor, `/releases/{id}/{version}/{hash}/assets/…`, dat een browser een jaar bewaart; zie [kamers en versies](ontwikkelaars.md#kamers-en-versies) |
 | `GET /api/v1/dev/me` | Dev-key | Account en key |
 | `GET /api/v1/dev/games` | Dev-key | Jouw games |
 | `GET`, `PUT`, `DELETE /api/v1/dev/games/{id}` | Dev-key | Eén game bekijken, aan/uit of privé zetten, verwijderen |
@@ -183,12 +186,23 @@ Deze documentatie hoort bij deze versies:
 
 | Onderdeel | Versie |
 | --- | --- |
-| Mini Engine | 0.9.0 (`GET /api/health` geeft de versie van de server) |
-| Mini Engine SDK | 0.7.2, ook op `/sdk/mini-engine.js` van de server |
-| me-CLI | 0.9.0 |
+| Mini Engine | 0.10.0 (`GET /api/health` geeft de versie van de server) |
+| Mini Engine SDK | 0.8.0, ook op `/sdk/mini-engine.js` van de server |
+| me-CLI | 0.10.0 |
 | API-referentie (pdf) | Editie 0.6, de openbare editie |
 
 Wat je met een bestaand spel doet bij een nieuwe versie, staat bij [upgraden](../upgraden.md).
+
+Nieuw in 0.10:
+
+- Timers die de server bewaakt, voor de host van een eigen spel: `PUT` en `DELETE /api/v1/rooms/{code}/timers/{id}` (60 per minuut per IP-adres), en over de websocket `timer.set`, `timer.clear` en `timer.ack`. Een timer loopt 1 seconde tot 7 dagen. Zie [timers](kamers.md#timers).
+- Het snapshotveld `timers`, voor iedere rol, met per id `deadline`, `data` en `fired`. Het ontbreekt als de kamer geen timers heeft. Timers verhogen `version` nooit.
+- Het websocketbericht `timer.fired`, alleen naar de host, direct na de snapshot waarin de timer afging, en opnieuw na elke nieuwe verbinding van de host tot die het bevestigt met `timer.ack`. Zie [een timer loopt af](websocket.md#een-timer-loopt-af).
+- De `ack` op een `ping` heeft de servertijd `ts`, zodat elk apparaat op de klok van de server kan aftellen. Zie [de klok van de server](websocket.md#de-klok-van-de-server).
+- Een lopende timer houdt de kamer levend, maar hoogstens 72 uur: ze verloopt twaalf uur na de laatste activiteit, of twaalf uur na de deadline van haar laatste timer als dat later is, en nooit later dan 72 uur na de laatste activiteit. Is de server vol, dan wijkt voor een nieuwe kamer eerst een kamer die alleen nog door een timer leeft. Terug naar de lobby wist alle timers.
+- Nieuwe foutcode: `409 timer_limit`.
+
+Alles uit 0.9 werkt nog: een kamer zonder timers heeft precies dezelfde snapshot als vóór 0.10, en oudere clients negeren het veld `timers`.
 
 Nieuw in 0.9:
 
@@ -196,7 +210,7 @@ Nieuw in 0.9:
 - `GET /api/v1/games` en `GET /api/v1/games/{id}` nemen een optionele accountsessie; een privéspel heeft dan `private: true` en `icon_data`. `featured` bevat nooit een privéspel. Nieuw is `GET /api/v1/games/{id}?room=CODE`. Zie [spellen](games.md#privespellen-in-de-lijst).
 - DevGame heeft `private` en `invites`. `PUT /api/v1/dev/games/{id}` neemt `{ enabled?, private? }`, en een upload `private`. `PUT /api/v1/accounts/games/{id}` neemt alleen `enabled`. Zie [ontwikkelaars](ontwikkelaars.md#put-api-v1-dev-games-id).
 - Een upload met `"private": true` in `manifest.json` maar zonder `private` in het verzoek geeft `400 invalid_request`. Wie zijn gamelimiet heeft bereikt, krijgt voor elk id dat niet van hem is `409 quota_games`.
-- Kamers van een privéspel laden de bestanden van hun versie van `GET /rooms/{code}/assets/…`; die van een openbaar spel van `/releases/{id}/{versie}/assets/…`. Zie [kamers en versies](ontwikkelaars.md#kamers-en-versies).
+- Kamers van een privéspel laden de bestanden van hun versie van `GET /rooms/{code}/assets/…`; die van een openbaar spel van `/releases/{id}/{versie}/assets/…` (sinds 0.10 met de hash van de versie: `/releases/{id}/{versie}/{hash}/assets/…`). Zie [kamers en versies](ontwikkelaars.md#kamers-en-versies).
 - `GET`, `POST /api/v1/dev/games/{id}/invites` en `DELETE /api/v1/dev/games/{id}/invites/{username}`, met de nieuwe foutcodes `409 quota_invites` en `404 invite_not_found`. Zie [uitnodigingen](ontwikkelaars.md#uitnodigingen).
 - Een kamer maken voor een privéspel kan alleen met de accountsleutel van de eigenaar of een genodigde; voor ieder ander is het `404 game_not_found`, ook met een ongeldige sleutel.
 - `/home/new/{id}` geeft voor elk id dat geen openbaar, speelbaar spel is een 404 met de HTML-pagina, in plaats van een JSON-fout. `/og/games/{id}.png` geeft 404 voor een privéspel.
