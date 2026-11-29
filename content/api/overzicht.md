@@ -58,7 +58,7 @@ Elke fout heeft dezelfde vorm:
 | 400 | `media_invalid` | Afbeelding: leeg, niet te lezen of meer dan 40 miljoen pixels (sinds 0.8) |
 | 400 | `turnstile_required`, `turnstile_failed` | Robotcheck: het token in `X-Turnstile-Token` ontbreekt, of Cloudflare keurde het af; zie [robotcheck](accounts.md#robotcheck) |
 | 401 | `unauthorized` | Geen, een ongeldige of een verlopen sleutel; ook een mislukte login |
-| 401 | `auth_timeout` | Websocket: niet binnen vijf seconden geauthenticeerd |
+| 401 | `auth_timeout` | Websocket: niet binnen vijf seconden geauthenticeerd; verbind opnieuw |
 | 403 | `forbidden` | Niet toegestaan voor jouw rol, of bij dit soort spel |
 | 403 | `origin_forbidden` | Browserverzoek van een niet-toegestane origin |
 | 403 | `game_blocked` | De beheerder blokkeerde dit spel; aanzetten of verwijderen kan niet |

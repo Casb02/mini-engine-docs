@@ -183,9 +183,9 @@ Vervangt de volledige spelstand. **Toegang:** host, alleen bij `runtime: "host"`
 }
 ```
 
-Weggelaten `host_state` wordt `null`, weggelaten `player_states` wordt `{}`. Elke sleutel in `player_states` moet een bestaande speler zijn.
+Weggelaten `host_state` wordt `null`, weggelaten `player_states` wordt `{}`. Elke sleutel in `player_states` moet een bestaande speler zijn. Sinds 0.10 zijn `public_state`, `host_state` en elke waarde in `player_states` hoogstens 64 niveaus diep: arrays en objecten in elkaar, dus `[[1]]` is twee niveaus. De server slaat de stand nog een paar niveaus dieper op en moet hem na een herstart kunnen teruglezen.
 
-**Fouten:** `400 invalid_request` (onbekende speler), `403 forbidden` (geen host, of een serverspel), `409 version_conflict`, `413 state_too_large`.
+**Fouten:** `400 invalid_request` (onbekende speler, of dieper dan 64 niveaus), `403 forbidden` (geen host, of een serverspel), `409 version_conflict`, `413 state_too_large`.
 
 ### POST /api/v1/rooms/{code}/achievements
 
@@ -244,7 +244,7 @@ Zet of vervangt een timer. **Toegang:** host, alleen bij `runtime: "host"`.
 | Veld | Verplicht | Regel |
 | --- | --- | --- |
 | `ms` | ja | Een heel getal van 1000 tot 604800000 (1 seconde tot 7 dagen). De deadline is het moment waarop de server het verzoek verwerkt, plus `ms` |
-| `data` | nee | Elke JSON-waarde van hoogstens 256 bytes; standaard `null` |
+| `data` | nee | Elke JSON-waarde van hoogstens 256 bytes en 64 niveaus diep (arrays en objecten in elkaar); standaard `null` |
 
 De `id` in het pad is 1 tot 64 tekens uit `A-Z`, `a-z`, `0-9`, `_`, `.`, `:` en `-`. Bestaat die id al, dan vervangt de nieuwe timer de oude: de nieuwe deadline geldt en de timer loopt weer.
 

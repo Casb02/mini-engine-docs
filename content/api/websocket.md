@@ -30,7 +30,7 @@ De server antwoordt met de snapshot voor jouw rol, en meteen daarna met de huidi
 { "type": "rt.values", "values": [] }
 ```
 
-Te laat of geen geldig auth-bericht: een `error` met `auth_timeout` of `unauthorized`, en de verbinding sluit.
+Te laat of geen geldig auth-bericht: een `error` met `auth_timeout` of `unauthorized`, zonder `request_id`, en de verbinding sluit. Na `auth_timeout` en `internal_error` helpt een nieuwe verbinding, met een oplopende wachttijd: dan was je pagina bij het openen even bezet, of mislukte het opslaan. Na `unauthorized`, `room_not_found` of een andere code niet. De SDK doet dat sinds 0.8 zelf.
 
 Sinds 0.10 zeg je in `auth` ook welke kleine frames je zelf verwerkt, met `features`. Zie [alleen wat jou raakt](#alleen-wat-jou-raakt).
 
@@ -210,6 +210,8 @@ De SDK vraagt sinds 0.8 om beide features en verwerkt de frames zelf: je krijgt 
 
 De server stuurt elke vijftien seconden een websocket-ping. Hoort hij 45 seconden niets van de client (geen pong, ping of bericht), dan sluit hij met `heartbeat_timeout`. Aangesloten apparaten houden zo ook de kamer levend.
 
+Of een verbinding nog leeft, merkt een client niet altijd zelf: na het ontgrendelen van een telefoon kan een socket open lijken en toch dood zijn. Stuur dan een `ping`; elke versie van de server beantwoordt die met een `ack`. Komt die niet binnen een paar seconden, sluit de socket dan en verbind opnieuw. De SDK doet dat sinds 0.8 zodra de pagina weer in beeld komt, en wacht drie keer de laatst gemeten rondetijd, minstens vier en hoogstens vijftien seconden.
+
 ## De klok van de server
 
 Sinds 0.10 heeft de `ack` op het bericht `ping` de servertijd, in milliseconden sinds de Unix-epoch. Andere bevestigingen hebben geen `ts`. De server beantwoordt een ping meteen, zodat de rondetijd klopt.
@@ -267,5 +269,5 @@ Bij een tijdelijke reden verbindt de SDK opnieuw met een oplopende wachttijd. Op
 | Achievements toekennen | 30 per kamer per minuut |
 | Timers per kamer | 16, afgelopen timers meegeteld (sinds 0.10) |
 | Duur van een timer | 1 seconde tot 7 dagen (1000 tot 604800000 ms) |
-| `data` van een timer | 256 bytes als JSON |
+| `data` van een timer | 256 bytes als JSON, hoogstens 64 niveaus diep |
 | Timer-id | 1 tot 64 tekens: `A-Z a-z 0-9 _ . : -` |

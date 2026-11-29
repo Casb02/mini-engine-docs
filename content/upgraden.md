@@ -413,8 +413,11 @@ Een voorbeeld van elke stap staat bij [timers en de klok van de server](concepte
 - `version` slaat de server nooit over. De host krijgt elke versie voor `expected_version`, en een speler of scherm dat de wijziging verder niet ziet, krijgt een `version`-frame.
 - `me dev` doet hetzelfde als de engine, zodat je het lokaal ziet.
 - Een kamer zonder timers heeft precies dezelfde snapshot als vóór 0.10, en oudere clients negeren het veld `timers`.
+- De state en timerdata zijn hoogstens 64 niveaus diep, arrays en objecten in elkaar; dieper geeft `invalid_request`. Zo kan de server elke kamer na een herstart teruglezen. Een spel komt daar niet aan, en `me dev` houdt dezelfde grens aan.
 - Het manifest, de regels voor uploads, kamers, realtime, achievements, eigen sets en privéspellen zijn gelijk gebleven.
 - Je spelpagina's laden de SDK van de server en krijgen `client.timers` en `client.clock` vanzelf. Zet je spel geen timers en leest het de klok niet, dan stuurt de client ook geen extra pings.
+- Meldt een pagina zich te laat aan, bijvoorbeeld een trage telefoon die nog een zwaar script laadt, dan verbindt de client van SDK 0.8 na `auth_timeout` opnieuw. Eerder bleef zo'n pagina niet verbonden tot je haar herlaadde. Een eigen websocketclient doet er goed aan hetzelfde te doen; zie [weigeringen](sdk/events-en-fouten.md#weigeringen).
+- Komt een pagina weer in beeld, bijvoorbeeld een telefoon die op slot was, dan wacht de client van SDK 0.8 de rest van de wachttijd niet af maar verbindt hij meteen. Een verbinding die nog open lijkt, controleert hij met een `ping`; zie [herverbinden](sdk/realtime-client.md#herverbinden).
 
 ### Checklist
 
