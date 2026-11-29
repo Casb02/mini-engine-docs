@@ -64,6 +64,7 @@ interface Snapshot<PublicState = Json, Settings = Record<string, Json>, PrivateS
   player_states?: Record<string, Json>; // alleen host
   private_state?: PrivateState;         // speler, of meespelende host
   timers?: Record<string, RoomTimer>;   // sinds 0.10; ontbreekt als de kamer geen timers heeft
+  sealed?: Record<string, RoomSealed>;  // sinds 0.11; ontbreekt als de kamer geen enveloppen heeft
 }
 ```
 
@@ -260,6 +261,51 @@ interface Clock {
   readonly synced: boolean;            // of er al een meting is
 }
 ```
+
+### Enveloppen
+
+Sinds Mini Engine 0.11. Zie [verzegelde enveloppen](../concepten/enveloppen.md).
+
+```ts
+type SealedReveal = 'host' | 'all';
+type SealedReason = 'complete' | 'deadline' | 'host';
+
+interface RoomSealed {                 // in Snapshot.sealed per id, zoals jouw rol hem mag zien
+  status: 'sealed' | 'revealed';
+  players: string[];                   // wie inlevert
+  submitted: string[];                 // wie al inleverde
+  max_bytes: number;                   // het aandeel van elke stoel, in bytes JSON
+  deadline: number | null;             // servertijd, of null
+  reveal: SealedReveal;
+  once: boolean;
+  data: Json;                          // iedereen ziet het
+  key: string | null;
+  started_at: number;
+  revealed_at: number | null;
+  reason: SealedReason | null;
+  mine?: Json;                         // je eigen inzending, als je inleverde
+  entries?: Record<string, Json>;      // als hij open is: voor de host, en voor iedereen bij reveal 'all'
+}
+
+interface SealedOptions { players?: string[]; ms?: number; data?: Json; reveal?: SealedReveal; once?: boolean; key?: string; max_bytes?: number }
+
+interface SealedRevealed {             // de waarde van het event sealed; de SDK bevestigt het zelf
+  id: string; started_at: number; reason: SealedReason; data: Json;
+  entries: Record<string, Json>; players: string[]; missing: string[];
+}
+
+interface SealedRounds {
+  start(id: string, options?: SealedOptions): Promise<Ack>; // alleen de host; dezelfde id begint hem opnieuw, leeg
+  submit(id: string, value: Json): Promise<Ack>;           // een stoel die de envelop noemt
+  reveal(id: string): Promise<Ack>;                        // alleen de host: nu openen
+  clear(id: string): Promise<Ack>;                         // alleen de host
+  get(id: string): RoomSealed | undefined;                 // de envelop uit de laatste snapshot
+  mine(id: string): Json | undefined;                      // je eigen inzending
+  remaining(id: string): number | undefined;               // ms tot de deadline op de klok van de server
+}
+```
+
+`client.sealed` is een `SealedRounds`. Met `defineGame` krijgt `on.sealed` een `GameSealed`: `{ id, data, reason, error?, entries, players, missing }`, met `reason: 'failed'` en de foutcode in `error` als de server de start voorgoed weigerde.
 
 `client.timers` is een `Timers` en `client.clock` een `Clock`. De fout van de klok is hoogstens `rtt / 2`. Zie [de websocketclient](realtime-client.md#timers-en-klok) en [timers en de klok van de server](../concepten/timers.md).
 

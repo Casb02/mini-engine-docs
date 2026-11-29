@@ -38,6 +38,7 @@ Deze documentatie hoort bij SDK 0.8.0, CLI 0.10.0 en Mini Engine 0.10. De SDK en
 | [Timers](../concepten/timers.md) die de server bewaakt, met `client.timers`, `client.clock` en het event `timer` (SDK 0.8.0) | 0.10 |
 | [Kleine frames](../api/websocket.md#alleen-wat-jou-raakt) in plaats van volledige snapshots als iemand verbindt, wegvalt of zich klaarzet, of als je rol alleen een nieuwe versie ziet (SDK 0.8) | 0.10 |
 | [Spelregels als functie](../game-bouwen/spelregels.md): `defineGame`, `runGame` en `testGame` (SDK 0.8.0) | 0.10 |
+| [Verzegelde enveloppen](../concepten/enveloppen.md): `client.sealed`, het event `sealed`, en in `defineGame` `ctx.seal`, `ctx.reveal`, `on.sealed` en `game.submit` | 0.11 |
 
 Heb je al een spel voor een oudere versie, kijk dan bij [upgraden](../upgraden.md) wat je moet doen.
 

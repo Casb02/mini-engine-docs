@@ -1,6 +1,6 @@
 ---
 title: Grenzen
-description: Alle grenzen die voor een spel gelden op één plek, van kamers en namen tot de grootte van de state, berichten per seconde, realtime, timers, achievements, eigen sets, afbeeldingen en packages.
+description: Alle grenzen die voor een spel gelden op één plek, van kamers en namen tot de grootte van de state, berichten per seconde, realtime, timers, enveloppen, achievements, eigen sets, afbeeldingen en packages.
 section: SDK
 group: Referentie
 order: 6
@@ -71,6 +71,23 @@ Sinds Mini Engine 0.10. Zie [timers en de klok van de server](../concepten/timer
 | Opdrachten | `timers.set` en `timers.clear` tellen mee voor de 240 opdrachten per seconde van de host |
 
 Zet de host een nieuwe id in een volle kamer, dan maakt de afgelopen timer plaats die het eerst afliep, als de host hem al bevestigde. Een afgelopen timer die nog niet bevestigd is, blijft staan. Is er geen bevestigde afgelopen timer, dan volgt `timer_limit`.
+
+## Enveloppen
+
+Sinds Mini Engine 0.11. Zie [verzegelde enveloppen](../concepten/enveloppen.md).
+
+| Grens | Waarde |
+| --- | --- |
+| Wie | De host begint, opent en wist; een stoel die de envelop noemt, levert in (`forbidden`) |
+| Envelop-id | 1 tot 64 tekens: letters, cijfers, `_`, `.`, `:`, `-` |
+| Deadline | 1 seconde tot 7 dagen (1000 tot 604800000 ms), in hele milliseconden |
+| `data` | 256 bytes als JSON; iedere rol ziet het |
+| Inzending | Elke JSON-waarde behalve `null`, tot het aandeel van de stoel (`max_bytes`, hoogstens 8 KiB, `sealed_too_large`) en 64 niveaus diep |
+| `key` | 1 tot 64 bytes |
+| Pogingen | Hoogstens 20 per speler per envelop, geweigerde meegeteld (`rate_limit`); vervangen met `once` niet (`sealed_submitted`) |
+| Alle inzendingen van een kamer | 64 KiB, bij de start verdeeld in een aandeel per stoel; minder dan 64 bytes per stoel vrij geeft `sealed_too_large` |
+| Enveloppen per kamer | 8, open enveloppen meegeteld (`sealed_limit`); wis wat je verwerkte, de server laat er geen vallen |
+| Over HTTP | 120 verzoeken per minuut per IP-adres voor alle envelop-routes samen (`rate_limit`) |
 
 ## Achievements
 

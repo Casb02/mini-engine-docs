@@ -72,6 +72,7 @@ function sluit(state, ctx) {
 | `actions` | Een speler stuurt `client.action(naam, data)`, of de host doet zijn eigen zet. | Eén functie per actienaam. `ctx.actor` is de stoel die de zet doet. |
 | `commands` | Een knop op de hostpagina. | Zoals `actions`, maar spelers kunnen ze niet sturen. |
 | `on.timer` | Een timer uit `ctx.timer` loopt af. | Krijgt `{ id, data }` van die timer. |
+| `on.sealed` | Een envelop uit `ctx.seal` ging open (sinds 0.11). | Krijgt `{ id, data, reason, error?, entries, players, missing }`; `reason: 'failed'` als de server de start weigerde. Eén keer per envelop, ook als de host net herlaadde. |
 | `on.join`, `on.leave` | Iemand schuift aan (laat aansluiten) of vertrekt terwijl het spel loopt. | `ctx.actor` is die speler. |
 | `on.settings` | De instellingen veranderen terwijl het spel loopt. | |
 | `view.public` | Bij elke publicatie. | Wordt `public_state`. Verplicht: zonder `view.public` weigert `defineGame` de definitie, zodat niets per ongeluk openbaar wordt. Mag alles openbaar, schrijf dan `public: state => state`. |
@@ -119,6 +120,7 @@ Een realtime-bericht kan verloren gaan. De stand blijft de waarheid: een geweige
 | `timer(id, ms, data)`, `clearTimer(id)` | Zet een timer, of zet hem opnieuw. `timer` geeft het tijdstip terug waarop hij afloopt, voor een aftelklok in de stand. |
 | `award(speler, achievement)` | Kent een [achievement](../concepten/achievements.md) toe zodra de stap gepubliceerd is. Gasten slaat de SDK over. |
 | `finish()` | Rondt het spel af (`lifecycle('finished')`) zodra de stap gepubliceerd is. |
+| `seal(id, opties)`, `reveal(id)` | Sinds 0.11. Begint een [verzegelde envelop](../concepten/enveloppen.md) zodra de stap gepubliceerd is, of opent hem eerder. De spelers leveren in met `game.submit`; `on.sealed` krijgt alles als hij opengaat. Opties: `players` (alleen stoelen uit `ctx.players`), `ms`, `data`, `reveal`, `once` en `max_bytes`. |
 
 ## De pagina's
 
@@ -138,6 +140,7 @@ sluitKnop.onclick = () => game.command('sluitNu');
 - **Op de hostpagina** is `runGame` de scheidsrechter. Alle acties, de zetten van de host zelf, de knoppen, de timers en nieuwe snapshots gaan één voor één door één wachtrij, en elke stap leest de nieuwste snapshot.
 - **`game.act(naam, data)`** werkt op elke pagina hetzelfde. Een speler stuurt een actie; de belofte is klaar zodra de actie in de wachtrij van de host staat. Speelt de maker mee, dan voert de hostpagina de zet zelf uit voor zijn eigen stoel; de host kan immers geen acties sturen.
 - **`game.command(naam, data)`** werkt alleen op de hostpagina.
+- **`game.submit(id, waarde)`** levert in voor een envelop uit `ctx.seal`, op elke pagina met een stoel, ook die van een meespelende maker. De inzending gaat naar de server, niet naar de host, dus niemand ziet haar voordat de envelop opengaat. Gebruik dit voor bluf, stemmen en gokken in plaats van `game.act`.
 - **`game.privateState()`** is wat deze stoel van zichzelf mag zien: de `private_state` van een speler, of bij een meespelende maker diens eigen deel van `player_states`.
 - **`game.state`** is op de hostpagina een bevroren kopie van de hele stand.
 - **`onError`** krijgt wat geen weigering is: een fout in een regel (de speler hoort dan `error`), een publicatie die blijft mislukken (`failed`) of een stand boven 64 KiB.
@@ -147,10 +150,11 @@ Roep naast `runGame` zelf geen `setState` aan: `runGame` beheert `public_state`,
 ## Wat runGame voor je doet
 
 - **Verdelen.** `view.public` wordt `public_state`, `view.player` per speler `player_states`, alleen voor spelers die nu in de kamer zitten. Een vertrokken speler laat `setState` dus niet mislukken.
-- **`host_state`** is van de SDK: `{ me: 1, state, rng, seq, token, seats, settings, timers, effects }`. Daarin staat de hele stand, plus de toevalsreeks, de timers, wie er meedeed en wat er na de laatste stap nog moest gebeuren. Het openbare deel telt dus ongeveer twee keer mee voor de grens van 64 KiB. Zet grote vaste inhoud in `data.json`; die komt via `ctx.gameData` en staat niet in de stand.
+- **`host_state`** is van de SDK: `{ me: 1, state, rng, seq, token, seats, settings, timers, effects }`, en `sealed` zolang het spel op een envelop wacht. Daarin staat de hele stand, plus de toevalsreeks, de timers, wie er meedeed en wat er na de laatste stap nog moest gebeuren. Het openbare deel telt dus ongeveer twee keer mee voor de grens van 64 KiB. Zet grote vaste inhoud in `data.json`; die komt via `ctx.gameData` en staat niet in de stand.
 - **Conflicten.** Krijgt `setState` `version_conflict`, vertrok er net een speler (`invalid_request`), of is het onzeker of hij aankwam (`disconnected`, `not_connected`, `request_timeout`, of `closed` als de pagina even weg was), dan wacht `runGame` op een nieuwere snapshot en voert de stap daarop opnieuw uit, hoogstens drie keer. Elke publicatie heeft een eigen `token`: kwam een eerdere publicatie van de stap toch aan, dan telt die, en geen zet telt twee keer.
 - **Achievements en afronden.** `ctx.award` en `ctx.finish` staan in `host_state` bij de stap die ze vroeg, en lopen zodra die gepubliceerd is. Viel de verbinding weg of herlaadt de host, dan doet een volgende pagina ze opnieuw zolang de kamer loopt. Een achievement twee keer toekennen kan geen kwaad: de server antwoordt `already_earned` en meldt het maar één keer.
 - **Herladen.** Een herladen hostpagina gaat verder uit `host_state`: dezelfde stand, dezelfde toevalsreeks en dezelfde timers. Een timer die intussen afliep, gaat meteen af. Dat geldt ook als je `runGame` pas start na de eerste snapshot.
+- **Enveloppen.** Na elke publicatie begint `runGame` de enveloppen waar de stand om vraagt, met een `key`, zodat een herladen hostpagina een envelop niet opnieuw leeg begint. Gaat een envelop open, dan draait `on.sealed` bij de volgende stap, vanuit de snapshot, en daarna wist `runGame` de envelop. Weigert de server de start voorgoed, dan hoort `onError` het en krijgt `on.sealed` `reason: 'failed'`; vertrokken alle spelers al voordat hij begon, dan gaat hij open zonder inzendingen. Tot dan staat de envelop in `host_state`, onder `sealed`. Op een server van vóór 0.11 lukt dat niet, en hoort `onError` het.
 - **Timers** lopen op de klok van de host, met `setTimeout`, en worden na elke publicatie opnieuw gezet. Is het tabblad van de host dicht, aan het herladen of door de browser op de achtergrond gezet, dan staan ze stil; een aftelklok op de telefoons loopt wel door. Zodra de host terug is, gaan de verlopen timers af.
 - **Wat verloren gaat.** Acties die in de wachtrij van een hosttabblad staan dat herlaadt, zijn weg. De speler stuurt ze opnieuw; de knop is na een nieuwe snapshot weer te gebruiken.
 
@@ -189,10 +193,12 @@ test('na een minuut sluit de klok de stemming', () => {
 | `testGame(regels, opties)` | Opties: `players` (ids of spelers, standaard `p1` en `p2`), `hostPlayerId`, `settings`, `gameData`, `set`, `seed`, `now` (standaard 0) en `strict` (standaard aan). |
 | `start()` | Voert `setup` uit, zoals bij *Start het spel*. |
 | `act(speler, naam, data)`, `command(naam, data)` | Een zet of een knop. Een weigering gooit de `GameRejection`, met `reason` en `action`; een fout in de regel gooit die fout zelf, zodat je test hem laat zien. |
-| `advance(ms)` | Zet de klok vooruit; timers gaan in volgorde af, elk met `ctx.now` op hun eigen tijd. Met `advance(ms, { away: true })` was de host weg: de klok springt eerst vooruit, en de verlopen timers gaan daarna af met `ctx.now` op de nieuwe tijd, zoals bij `runGame`. |
+| `advance(ms)` | Zet de klok vooruit; timers gaan in volgorde af, en een envelop gaat open op zijn deadline, elk met `ctx.now` op hun eigen tijd. Met `advance(ms, { away: true })` was de host weg: de klok springt eerst vooruit, en de verlopen timers gaan daarna af met `ctx.now` op de nieuwe tijd, zoals bij `runGame`. |
 | `join(speler)`, `leave(speler)`, `changeSettings(instellingen)` | Iemand schuift aan of vertrekt, of de instellingen veranderen. |
 | `view(speler)` | Wat die speler ontvangt: `{ public_state, private_state }`. `view(null)` is het gedeelde scherm. |
 | `update()` | Wat de host zou publiceren: `public_state`, `host_state` en `player_states`. |
+| `submit(speler, id, waarde)`, `reveal(id)` | Sinds 0.11. Iemand levert in voor een envelop, of de host opent hem. Weigert de server het, dan gooit `submit` een `MiniEngineError` met dezelfde code. Levert de laatste in, dan gaat de envelop open en draait `on.sealed`. |
+| `sealed` | De enveloppen zoals de host ze ziet. `view(speler).sealed` is wat die speler ziet. |
 | `state`, `status`, `now`, `players`, `timers`, `awards` | De stand, `lobby`, `running` of `finished`, de klok, de spelers, de lopende timers en de toegekende achievements. |
 
 Met `strict` gooien `Math.random()`, `Date.now()`, `Date()`, `new Date()` zonder tijd en `performance.now()` een fout in regels en weergaven, en moet elke stand JSON zijn en binnen 64 KiB passen. Zo vind je in een test wat online pas na het herladen van de host misgaat.

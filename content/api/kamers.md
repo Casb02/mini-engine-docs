@@ -1,6 +1,6 @@
 ---
 title: Kamers
-description: Alle kamerroutes van de HTTP API met methode, pad, toegang, request, response en foutcodes, ook voor eigen sets, achievements en timers.
+description: Alle kamerroutes van de HTTP API met methode, pad, toegang, request, response en foutcodes, ook voor eigen sets, achievements, timers en enveloppen.
 section: API
 order: 3
 toc_depth: 3
@@ -109,7 +109,7 @@ Ook een eigen set staat er niet in; welke set de kamer speelt, zie je alleen in 
 
 De snapshot voor de rol van de sleutel. **Toegang:** host, speler of scherm.
 
-Elke snapshot bevat `code`, `game_id`, `game_version`, `status`, `version`, `max_players`, `settings`, `host_connected`, `host_player_id`, `players`, `public_state`, `you`, `runtime`, `config`, `round_id` en `set`. Heeft de kamer timers, dan sinds 0.10 ook [`timers`](#timers-in-de-snapshot). De host krijgt ook `host_state` en `player_states`, en `private_state` als hij meespeelt. Een speler krijgt `private_state`. Zie [kamers en rollen](../concepten/kamers-en-rollen.md#een-snapshot).
+Elke snapshot bevat `code`, `game_id`, `game_version`, `status`, `version`, `max_players`, `settings`, `host_connected`, `host_player_id`, `players`, `public_state`, `you`, `runtime`, `config`, `round_id` en `set`. Heeft de kamer timers, dan sinds 0.10 ook [`timers`](#timers-in-de-snapshot); heeft ze enveloppen, dan sinds 0.11 ook [`sealed`](#enveloppen-in-de-snapshot). De host krijgt ook `host_state` en `player_states`, en `private_state` als hij meespeelt. Een speler krijgt `private_state`. Zie [kamers en rollen](../concepten/kamers-en-rollen.md#een-snapshot).
 
 `set` is sinds 0.5 de [eigen set](../concepten/eigen-sets.md) waarmee de kamer speelt, voor alle rollen zichtbaar, of `null`:
 
@@ -259,6 +259,83 @@ Zetten en wissen samen kan over HTTP hoogstens 60 keer per minuut per IP-adres.
 ### DELETE /api/v1/rooms/{code}/timers/{id}
 
 Wist een timer, lopend of afgelopen. **Toegang:** host, alleen bij `runtime: "host"`. Een onbekende id verandert niets en geeft ook `200`.
+
+**Antwoord** `200`: de snapshot.
+
+**Fouten:** `400 invalid_request` (id), `401 unauthorized`, `403 forbidden`, `404 room_not_found`, `429 rate_limit`.
+
+## Enveloppen
+
+Sinds 0.11 houdt de server de antwoorden van een eigen spel vast tot iedereen heeft ingeleverd: een [verzegelde envelop](../concepten/enveloppen.md). De host begint hem, de stoelen die hij noemt leveren rechtstreeks bij de server in, en tot de envelop opengaat ziet niemand een inzending van een ander, ook een meespelende host niet. Hij gaat open zodra de laatste inlevert, als de deadline verstrijkt of als de host hem opent; dan krijgt de host over de websocket [`sealed.revealed`](websocket.md#een-envelop-gaat-open).
+
+Enveloppen worden met de kamer opgeslagen, inzendingen inbegrepen, en overleven een herstart; een deadline die tijdens de herstart verstreek, opent de envelop direct na het laden. Terug naar de lobby wist ze. Ze verhogen `version` nooit. Zolang een envelop dicht is, houdt zijn deadline de kamer levend, zoals een timer.
+
+Alle vier de routes samen kunnen over HTTP hoogstens 120 keer per minuut per IP-adres. Een body van de verkeerde vorm of met een onbekend veld geeft `422 invalid_json`.
+
+### Enveloppen in de snapshot
+
+Iedere rol ziet de enveloppen van de kamer onder `sealed`, per id, zoals die rol ze mag zien:
+
+```json
+{ "sealed": { "bluf": { "status": "sealed", "players": ["p1", "p2"], "submitted": ["p2"], "max_bytes": 8192, "deadline": 1792656499123, "reveal": "host", "once": false, "data": { "ronde": 2 }, "key": null, "started_at": 1792656439123, "revealed_at": null, "reason": null, "mine": "Een giraf" } } }
+```
+
+- `status` is `sealed` of `revealed`. `players` is wie inlevert, `submitted` wie dat al deed. `max_bytes` is het aandeel van elke speler: zo groot mag een inzending zijn.
+- `mine` krijgt alleen een stoel die inleverde: zijn eigen inzending.
+- `entries`, alle inzendingen per speler-id, komt pas als de envelop open is: bij `reveal: "host"` alleen voor de host, bij `reveal: "all"` voor iedere rol.
+- `reason` is `complete`, `deadline` of `host` zodra hij open is, met `revealed_at`. `data` en `key` ziet iedereen: zet er geen geheimen in.
+
+Heeft de kamer geen enveloppen, dan ontbreekt het veld `sealed`; de snapshot is dan precies zoals vóór 0.11.
+
+### PUT /api/v1/rooms/{code}/sealed/{id}
+
+Begint een envelop, of begint hem opnieuw, leeg. **Toegang:** host, alleen bij `runtime: "host"`.
+
+```json
+{ "ms": 60000, "data": { "ronde": 2 }, "reveal": "host" }
+```
+
+| Veld | Verplicht | Regel |
+| --- | --- | --- |
+| `players` | nee | Speler-id's van stoelen in de kamer, elk één keer, minstens één. Standaard alle stoelen nu, ook die van een meespelende host |
+| `ms` | nee | Een heel getal van 1000 tot 604800000. Dan gaat de envelop vanzelf open op het moment waarop de server het verzoek verwerkt, plus `ms` |
+| `data` | nee | Elke JSON-waarde van hoogstens 256 bytes; standaard `null` |
+| `reveal` | nee | `"host"` (standaard) of `"all"` |
+| `once` | nee | `true`: een inzending kan niet vervangen worden |
+| `key` | nee | 1 tot 64 bytes. Heeft de envelop met deze id al deze `key`, dan verandert er niets |
+| `max_bytes` | nee | 1 tot 8192: een kleiner aandeel per speler, zodat er ruimte overblijft voor andere enveloppen |
+
+Een kamer heeft hoogstens 8 enveloppen, open enveloppen meegeteld; een negende id geeft `409 sealed_limit`. De server laat er nooit zelf een vallen: wis eerst een envelop die je verwerkte. Elke speler krijgt bij de start een eigen aandeel van de 64 KiB van de kamer: 8192 bytes (of `max_bytes`), of wat vrij is gedeeld door het aantal spelers als dat minder is. Een envelop houdt al zijn aandelen vast, dicht of open, tot hij gewist wordt; niet alleen wat erin zit, want de `max_bytes` van een volgende envelop zou dat verraden. Met de standaard 8192 houdt één dichte envelop met 8 of meer spelers de hele kamer vast: vraag voor twee tegelijk om minder, zoals `max_bytes: 2048` en `max_bytes: 64`. Is er per speler minder dan 64 bytes vrij (of minder dan `max_bytes` als die kleiner is), dan volgt `413 sealed_too_large`.
+
+**Antwoord** `200`: de snapshot, met de envelop erin.
+
+**Fouten:** `400 invalid_request` (id, `ms`, `data` (ook dieper dan 64 niveaus), `key`, `max_bytes` of `players`), `401 unauthorized`, `403 forbidden` (geen host, of een serverspel), `404 room_not_found`, `409 sealed_limit`, `413 sealed_too_large`, `422 invalid_json`, `429 rate_limit`.
+
+### POST /api/v1/rooms/{code}/sealed/{id}/submit
+
+Levert in. **Toegang:** een stoel die de envelop noemt; ook de host met zijn eigen stoel.
+
+```json
+{ "value": "Een giraf met hoogtevrees" }
+```
+
+`value` is elke JSON-waarde behalve `null`, hoogstens `max_bytes` en 64 niveaus diep. Elke poging telt mee voor de 20 per speler per envelop, ook een geweigerde. Tot de envelop opengaat, vervangt een nieuwe inzending de vorige, behalve met `once`; dezelfde inzending nog eens verandert niets. Wie het laatst inlevert, opent de envelop.
+
+**Antwoord** `200`: de snapshot, met je inzending als `mine`.
+
+**Fouten:** `400 invalid_request` (`null` of te diep), `401 unauthorized`, `403 forbidden` (de envelop noemt je niet, het scherm, een host zonder stoel, of een serverspel), `404 sealed_not_found`, `409 sealed_closed` (al open), `409 sealed_submitted` (met `once`), `413 sealed_too_large` (groter dan `max_bytes`, het aandeel van jouw stoel), `422 invalid_json`, `429 rate_limit` (meer dan 20 pogingen van jou in deze envelop, of te veel verzoeken).
+
+### POST /api/v1/rooms/{code}/sealed/{id}/reveal
+
+Opent de envelop nu, met wat erin zit. **Toegang:** host, alleen bij `runtime: "host"`. Geen body. Een envelop die al open is, blijft zoals hij was en geeft ook `200`.
+
+**Antwoord** `200`: de snapshot, met `entries`.
+
+**Fouten:** `400 invalid_request` (id), `401 unauthorized`, `403 forbidden`, `404 room_not_found` of `sealed_not_found`, `429 rate_limit`.
+
+### DELETE /api/v1/rooms/{code}/sealed/{id}
+
+Wist een envelop, dicht of open. Doe dit met een envelop die je spel verwerkte: de server laat hem anders staan. **Toegang:** host, alleen bij `runtime: "host"`. Een onbekende id verandert niets en geeft ook `200`.
 
 **Antwoord** `200`: de snapshot.
 

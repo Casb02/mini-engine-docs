@@ -70,6 +70,26 @@ Wat boven het budget of de grenzen voor waarden komt, valt weg. De verbinding bl
 
 Zie [timers](kamers.md#timers).
 
+## Enveloppen (vanaf 0.11)
+
+| Grens | Waarde |
+| --- | --- |
+| Wie begint, opent, wist en bevestigt | Alleen de host van een eigen spel (`runtime: "host"`); anders `403 forbidden` |
+| Wie inlevert | Een stoel die de envelop noemt; anders `403 forbidden` |
+| Envelop-id | 1 tot 64 tekens: letters, cijfers, `_`, `.`, `:`, `-` (`400 invalid_request`) |
+| Deadline (`ms`) | Een heel getal van 1000 tot 604800000, net als bij timers (`400 invalid_request`) |
+| `data` en `key` | `data` 256 bytes als JSON en 64 niveaus diep, `key` 1 tot 64 bytes (`400 invalid_request`) |
+| `max_bytes` | Een heel getal van 1 tot 8192 (`400 invalid_request`) |
+| `players` | Stoelen in de kamer, elk één keer, minstens één (`400 invalid_request`) |
+| Inzending | Niet `null`, 64 niveaus diep (`400 invalid_request`); hoogstens `max_bytes`, het aandeel van de stoel (`413 sealed_too_large`) |
+| Pogingen per speler per envelop | 20, de eerste en geweigerde meegeteld (`429 rate_limit`) |
+| Alle inzendingen van een kamer | 64 KiB samen, bij de start verdeeld in een aandeel per stoel: 8192 bytes, of wat vrij is gedeeld door het aantal spelers. Minder dan 64 bytes per stoel vrij: `413 sealed_too_large` bij de start |
+| Enveloppen per kamer | 8, open enveloppen meegeteld (`409 sealed_limit`). De server laat er geen vallen: wis wat je verwerkte |
+| Vorm | Een body van de verkeerde vorm over HTTP geeft `422 invalid_json`; een bericht van de verkeerde vorm over de websocket `400 invalid_request` |
+| Opdrachten | De `sealed.`-berichten tellen mee voor de 240 opdrachten per seconde van de host en de 60 van anderen |
+
+Zie [enveloppen](kamers.md#enveloppen).
+
 ## Achievements (vanaf 0.5)
 
 | Grens | Waarde |
@@ -128,6 +148,7 @@ Zie [uitnodigingen](ontwikkelaars.md#uitnodigingen).
 | Sets: `POST`, `PUT` en `DELETE` onder `/api/v1/accounts/sets` (vanaf 0.5) | 30 per minuut |
 | Afbeeldingen uploaden: `POST /api/v1/accounts/media` (vanaf 0.8) | 60 per minuut |
 | Timers zetten of wissen: `PUT` en `DELETE /api/v1/rooms/{code}/timers/{id}` (vanaf 0.10) | 60 per minuut |
+| Enveloppen: `PUT` en `DELETE /api/v1/rooms/{code}/sealed/{id}` en `POST …/submit` en `…/reveal` samen (vanaf 0.11) | 120 per minuut |
 | Nieuw getekende linkafbeeldingen onder `/og/` (vanaf 0.6.1) | 30 per minuut |
 | Verkeerde dev-key (401 op `/dev`) | na 10 in 10 minuten wordt dat adres 10 minuten geweigerd, ook met de goede sleutel |
 

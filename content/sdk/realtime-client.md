@@ -52,6 +52,7 @@ new MiniEngine({ code, token, baseUrl?, reconnectDelay?, requestTimeout?, WebSoc
 | `realtime` | `Realtime` | Sinds 0.5. Events en live waarden; zie [realtime](#realtime) |
 | `timers` | `Timers` | Sinds SDK 0.8.0 (Mini Engine 0.10). Timers die de server bewaakt; zie [timers en klok](#timers-en-klok) |
 | `clock` | `Clock` | Sinds SDK 0.8.0 (Mini Engine 0.10). De klok van de server op dit apparaat |
+| `sealed` | `SealedRounds` | Sinds Mini Engine 0.11. Verzegelde enveloppen; zie [enveloppen](#enveloppen) |
 
 `room` en alles erin zijn alleen om te lezen. Bij een klein frame maakt de SDK een nieuw `room`-object, maar de delen die niet veranderden, deelt het met het vorige: `public_state`, `private_state`, `settings`, `config`, `you` en de spelers die gelijk bleven. Twee opeenvolgende events kunnen dus hetzelfde object bevatten. Wijzig je er iets in, dan zit dat ook in de volgende `room`. Kopieer daarom voordat je sorteert, omdraait of weghaalt: `[...room.players].sort(…)`, niet `room.players.sort(…)`.
 
@@ -279,6 +280,45 @@ Alleen bij de host. `{ id, deadline, data }`, direct na de snapshot waarin de ti
 | `synced` | `boolean` | Of er al een meting is |
 
 De klok meet met de `ts` op de bevestiging van een `ping`. Hij begint pas als je spel hem leest of een snapshot een timer heeft: vijf pings direct na elke verbinding, daarna één per 30 seconden. Van de laatste acht metingen telt die met de laagste `rtt`; de fout is hoogstens `rtt / 2`, op wifi of 4G meestal 5 tot 50 ms. De client rekent op de monotone klok van het apparaat, dus een kleine correctie van de apparaatklok verschuift `now()` niet. Lopen de wandklok en de monotone klok sinds de beste meting meer dan een seconde uiteen, meestal omdat het apparaat sliep, dan volgt `now()` de wandklok en meet hij direct opnieuw, net als wanneer de pagina weer zichtbaar wordt. Strookt een nieuwe meting niet met de beste, dan begint hij opnieuw met die meting; een ping die langer dan vijf seconden duurt, telt niet. Tot de eerste meting, en tegen een server ouder dan 0.10, is `now()` gewoon `Date.now()` en `synced` `false`. Klokpings tellen niet als openstaande opdracht (`client.pending`) en geven geen event `error`. Zie [de klok van de server](../concepten/timers.md#de-klok-van-de-server).
+
+## Enveloppen
+
+Sinds Mini Engine 0.11. De host begint een [verzegelde envelop](../concepten/enveloppen.md); de stoelen die hij noemt leveren in bij de server, en tot de envelop opengaat ziet niemand een inzending van een ander, ook de host niet.
+
+```js
+await client.sealed.start('bluf', { ms: 60_000, data: { ronde: 2 } }); // alleen de host
+await client.sealed.submit('bluf', 'Een giraf met hoogtevrees');      // elke stoel die de envelop noemt
+client.on('sealed', ({ id, entries, missing }) => toon(id, entries));  // alleen de host
+const envelop = client.sealed.get('bluf'); // { status, players, submitted, deadline, mine?, entries? }, of undefined
+```
+
+### sealed.start(id, options?)
+
+```ts
+start(id: string, options?: SealedOptions): Promise<Ack>
+```
+
+Alleen de host van een spel met `runtime: "host"`. Begint envelop `id`, of begint hem opnieuw, leeg. Opties: `players` (standaard alle stoelen nu), `max_bytes` (een kleiner aandeel per speler), `ms` (vanzelf open op de klok van de server, 1 seconde tot 7 dagen; de SDK rondt af), `data`, `reveal` (`'host'` of `'all'`), `once` en `key`. De belofte is klaar na de snapshot met de envelop erin.
+
+### sealed.submit(id, value)
+
+```ts
+submit(id: string, value: Json): Promise<Ack>
+```
+
+Een stoel die de envelop noemt, ook de eigen stoel van een meespelende host. Elke JSON-waarde behalve `null`, tot `max_bytes` (het aandeel van jouw stoel) en 64 niveaus diep. Elke poging telt mee voor de 20, ook een geweigerde. Tot de envelop opengaat, vervang je je inzending met een nieuwe, behalve met `once`. De belofte is klaar na de snapshot met je inzending als `mine`.
+
+### sealed.reveal(id) en sealed.clear(id)
+
+Alleen de host. `reveal` opent de envelop nu, met wat erin zit; `clear` wist hem. De server laat een open envelop nooit zelf vallen: wis een envelop die je spel verwerkte. Allebei geven ze ook een bevestiging voor een envelop die al open of onbekend is.
+
+### sealed.get(id), sealed.mine(id) en sealed.remaining(id)
+
+`get` geeft de envelop uit de laatste snapshot (`client.room.sealed`), zoals jouw rol hem ziet. `mine` geeft je eigen inzending, of `undefined`. `remaining` geeft de milliseconden tot de deadline op `client.clock`, of `undefined` zonder deadline.
+
+### Het event `sealed`
+
+Alleen bij de host. `{ id, started_at, reason, data, entries, players, missing }`, direct na de snapshot waarin de envelop open is, met de inzendingen uit die snapshot. De server stuurt het opnieuw na elke nieuwe verbinding van de host, tot die het bevestigt met `sealed.ack`. De client bevestigt zelf en geeft elk event per envelop hoogstens één keer door. Laat de host ook op `status: 'revealed'` in de snapshot verdergaan; zie [de snapshot is de bron](../concepten/enveloppen.md#de-snapshot-is-de-bron).
 
 ## De verbinding
 

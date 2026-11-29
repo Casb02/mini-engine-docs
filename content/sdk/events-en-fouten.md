@@ -28,6 +28,7 @@ off(); // afmelden
 | `achievement` | `{ player_id, achievement: { id, title, description } }` | Sinds 0.5. Iemand in de kamer verdiende een [achievement](../concepten/achievements.md#vieren-in-het-spel) voor het eerst |
 | `throttled` | `{ dropped }` | Sinds 0.5. Er vielen realtimeberichten van jou weg omdat je te veel stuurde; hoogstens eens per 5 seconden |
 | `timer` | `{ id, deadline, data }` | Sinds 0.10, alleen bij de host van een eigen spel. Een [timer](../concepten/timers.md#als-de-tijd-op-is) liep af; komt direct na de snapshot waarin hij `fired: true` heeft. De SDK bevestigt het zelf |
+| `sealed` | `{ id, started_at, reason, data, entries, players, missing }` | Sinds 0.11, alleen bij de host van een eigen spel. Een [envelop](../concepten/enveloppen.md#als-de-envelop-opengaat) ging open; komt direct na de snapshot met de inzendingen. Minstens één keer, en per pagina één keer; de SDK bevestigt het zelf |
 
 Realtime-events en -waarden hebben hun eigen handlers: `client.realtime.on` en `client.realtime.onValue`. Zie [realtime](realtime-client.md#realtime).
 
@@ -105,17 +106,18 @@ Elke fout van de server heeft een vaste `code` voor je code en een Nederlandse `
 
 | Status | Code | Betekenis |
 | --- | --- | --- |
-| 400 | `invalid_request` | Ongeldige invoer: naam, instellingen, config, actiedata, de inhoud van een set (ook een afbeelding die niet van jou is), een realtimebericht, een timer (id, duur of data), of een speler in `player_states` die niet (meer) in de kamer zit |
+| 400 | `invalid_request` | Ongeldige invoer: naam, instellingen, config, actiedata, de inhoud van een set (ook een afbeelding die niet van jou is), een realtimebericht, een timer (id, duur of data), een envelop (id, deadline, data, spelers of een inzending die `null` of groter dan 8 KiB is), of een speler in `player_states` die niet (meer) in de kamer zit |
 | 400 | `invalid_token` | Bevestigingslink onbekend, verlopen, al gebruikt of voor een ander account |
 | 400, 413, 415, 422 | `invalid_json` | Geen geldige JSON, onbekende velden of een te grote body |
 | 400 | `media_invalid` | Sinds 0.8. De afbeelding is leeg, niet te lezen of heeft meer dan 40 miljoen pixels |
 | 401 | `unauthorized` | Geen, een ongeldige of een verlopen sleutel; ook een mislukte login |
 | 401 | `auth_timeout` | De websocket meldde zich niet binnen vijf seconden aan |
-| 403 | `forbidden` | Niet toegestaan voor jouw rol, of bij dit soort spel. Bijvoorbeeld een actie vanaf de hostsleutel, `setState` door een speler, of een timer in een ingebouwd spel |
+| 403 | `forbidden` | Niet toegestaan voor jouw rol, of bij dit soort spel. Bijvoorbeeld een actie vanaf de hostsleutel, `setState` door een speler, of een timer of envelop in een ingebouwd spel, en sinds 0.11 inleveren in een envelop die jou niet noemt |
 | 403 | `origin_forbidden` | Een browserverzoek van een andere origin |
 | 403 | `not_eligible` | Achievement toekennen: de speler is een gast, de kamer is zonder account gemaakt, of het is het account van de host op een andere plek dan die van de meespelende maker |
 | 404 | `not_found` | Onbekend adres |
 | 404 | `room_not_found` | De kamer bestaat niet of is verlopen |
+| 404 | `sealed_not_found` | Sinds 0.11. Inleveren in of openen van een envelop die niet (meer) bestaat |
 | 404 | `game_not_found` | Het spel bestaat niet, staat uit, of is sinds 0.9 een privéspel dat je niet mag zien |
 | 404 | `game_page_not_found` | Het spel heeft geen pagina voor deze rol |
 | 404 | `asset_not_found` | Geen publiek bestand op dit pad |
@@ -140,12 +142,16 @@ Elke fout van de server heeft een vaste `code` voor je code en een Nederlandse `
 | 409 | `quota_media` | Sinds 0.8. De afbeeldingen van het account worden samen meer dan de ruimte van het account (`limit_bytes`). Sinds 0.8.1 hangt die af van het account en kan ze 0 zijn |
 | 409 | `media_in_use` | Sinds 0.8. Een afbeelding verwijderen die een van je sets nog gebruikt |
 | 409 | `release_changed` | Kamer maken met een eigen set terwijl het spel net een nieuwe versie kreeg; probeer het opnieuw |
+| 409 | `sealed_closed` | Sinds 0.11. Inleveren in een envelop die al open is |
+| 409 | `sealed_submitted` | Sinds 0.11. Je inzending vervangen in een envelop met `once: true` |
+| 409 | `sealed_limit` | Sinds 0.11. De kamer heeft al 8 enveloppen; wis eerst een envelop die je verwerkte |
 | 409 | `timer_limit` | Sinds 0.10. De kamer heeft al 16 timers en geen ervan is afgelopen en bevestigd; wis er eerst een. Zie [grenzen](../concepten/timers.md#grenzen) |
 | 413 | `state_too_large` | De gepubliceerde state is groter dan 64 KiB |
 | 413 | `set_too_large` | De inhoud van een set is groter dan 64 KiB |
+| 413 | `sealed_too_large` | Sinds 0.11. Een inzending is groter dan het aandeel van jouw stoel (`max_bytes`), of een nieuwe envelop vindt per speler geen 64 bytes meer vrij in de 64 KiB van de kamer |
 | 413 | `media_too_large` | Sinds 0.8. Een upload van een afbeelding is groter dan 10 MiB |
 | 415 | `media_unsupported` | Sinds 0.8. Geen PNG, JPEG, WebP of GIF, maar bijvoorbeeld een SVG of HEIC |
-| 429 | `rate_limit` | Te veel verzoeken, berichten, mails, setwijzigingen, uploads van afbeeldingen, toegekende achievements of timerwijzigingen over HTTP |
+| 429 | `rate_limit` | Te veel verzoeken, berichten, mails, setwijzigingen, uploads van afbeeldingen, toegekende achievements, timerwijzigingen of envelopverzoeken over HTTP, en sinds 0.11 meer dan 20 pogingen van één speler in één envelop |
 | 429 | `media_request_wait` | Sinds 0.8.1. Het account vroeg de afgelopen 7 dagen al om ruimte voor afbeeldingen; zie [ruimte aanvragen](../api/accounts.md#post-api-v1-accounts-media-requests) |
 | 500 | `internal_error` | Opslaan mislukt; de oude state blijft staan |
 | 503 | `room_limit` | De server heeft het maximale aantal kamers |

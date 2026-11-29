@@ -198,6 +198,23 @@ Zet je tests in `tests/`: `me game upload` laat die map thuis.
 
 Schrijf je de regels als [één definitie](spelregels.md), test ze dan met `testGame`: zetten, weigeringen, timers op een nepklok en wat elke speler te zien krijgt, zonder server.
 
+### Enveloppen
+
+Gebruikt je spel [verzegelde enveloppen](../concepten/enveloppen.md), dan houdt `testGame` ze bij zoals de server dat doet. Zo test je ook dat niemand vooraf iets ziet:
+
+```js
+const game = testGame(regels, { players: ['sam', 'dani'], hostPlayerId: 'sam' });
+game.start();                                   // setup vraagt ctx.seal('bluf', …)
+game.submit('dani', 'bluf', 'Een giraf');
+assert.equal(game.view('sam').sealed.bluf.mine, undefined);            // de host ziet niets
+assert.ok(!JSON.stringify(game.update()).includes('giraf'));            // en publiceert niets
+game.submit('sam', 'bluf', 'Een walrus');       // de laatste: open, en on.sealed draait
+assert.equal(game.state.fase, 'stemmen');
+assert.throws(() => game.submit('dani', 'bluf', 'Te laat'), { code: 'sealed_not_found' }); // verwerkt, dus gewist
+```
+
+`game.advance(ms)` opent een envelop op zijn deadline, `game.leave(speler)` laat een stoel vertrekken zoals op de server, en `game.reveal(id)` opent hem zoals de knop van de host. Net als `runGame` wist `testGame` een envelop nadat `on.sealed` hem verwerkte, geeft het elke speler een eigen aandeel (`max_bytes`), telt het geweigerde pogingen mee, en krijgt `on.sealed` `reason: 'failed'` als de server de start zou weigeren. `game.view(hostPlayerId)` toont de kant van de hostpagina.
+
 Een hele kamer bespeel je met `scripts/play.mjs` uit de skill `build-mini-engine-game` in de SDK (zie [bouwen met AI](../ai/bouwen-met-ai.md)). Het script maakt een kamer, laat spelleider, spelers en scherm elk in een eigen browsercontext meedoen via Playwright, en maakt schermafbeeldingen in telefoon- en tv-formaat. Kopieer het naar `tests/play.mjs`, vervang het stuk dat bij het stemspel hoort door de stappen van jouw spel, en:
 
 ```sh
