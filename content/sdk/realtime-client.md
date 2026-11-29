@@ -52,6 +52,7 @@ new MiniEngine({ code, token, baseUrl?, reconnectDelay?, requestTimeout?, WebSoc
 | `realtime` | `Realtime` | Sinds 0.5. Events en live waarden; zie [realtime](#realtime) |
 | `timers` | `Timers` | Sinds SDK 0.8.0 (Mini Engine 0.10). Timers die de server bewaakt; zie [timers en klok](#timers-en-klok) |
 | `clock` | `Clock` | Sinds SDK 0.8.0 (Mini Engine 0.10). De klok van de server op dit apparaat |
+| `awake` | `boolean` | Sinds Mini Engine 0.11. `false` zolang het spel dit scherm laat rusten, de engine dat bevestigde en de speler niet meekijkt; zie [rust](#rust) |
 
 `room` en alles erin zijn alleen om te lezen. Bij een klein frame maakt de SDK een nieuw `room`-object, maar de delen die niet veranderden, deelt het met het vorige: `public_state`, `private_state`, `settings`, `config`, `you` en de spelers die gelijk bleven. Twee opeenvolgende events kunnen dus hetzelfde object bevatten. Wijzig je er iets in, dan zit dat ook in de volgende `room`. Kopieer daarom voordat je sorteert, omdraait of weghaalt: `[...room.players].sort(…)`, niet `room.players.sort(…)`.
 
@@ -279,6 +280,35 @@ Alleen bij de host. `{ id, deadline, data }`, direct na de snapshot waarin de ti
 | `synced` | `boolean` | Of er al een meting is |
 
 De klok meet met de `ts` op de bevestiging van een `ping`. Hij begint pas als je spel hem leest of een snapshot een timer heeft: vijf pings direct na elke verbinding, daarna één per 30 seconden. Van de laatste acht metingen telt die met de laagste `rtt`; de fout is hoogstens `rtt / 2`, op wifi of 4G meestal 5 tot 50 ms. De client rekent op de monotone klok van het apparaat, dus een kleine correctie van de apparaatklok verschuift `now()` niet. Lopen de wandklok en de monotone klok sinds de beste meting meer dan een seconde uiteen, meestal omdat het apparaat sliep, dan volgt `now()` de wandklok en meet hij direct opnieuw, net als wanneer de pagina weer zichtbaar wordt. Strookt een nieuwe meting niet met de beste, dan begint hij opnieuw met die meting; een ping die langer dan vijf seconden duurt, telt niet. Tot de eerste meting, en tegen een server ouder dan 0.10, is `now()` gewoon `Date.now()` en `synced` `false`. Klokpings tellen niet als openstaande opdracht (`client.pending`) en geven geen event `error`. Zie [de klok van de server](../concepten/timers.md#de-klok-van-de-server).
+
+## Rust
+
+Sinds Mini Engine 0.11. Een scherm dat wacht, zoals een telefoon tijdens de beurt van een ander, kan rusten. Zie [wachtende telefoons laten rusten](../concepten/rust.md) voor wat er dan gebeurt.
+
+### attention(awake?)
+
+```ts
+attention(awake = true): void
+```
+
+`attention(false)` laat dit scherm rusten, `attention()` of `attention(true)` maakt het wakker. Alleen een verandering doet iets, dus je mag het bij elke snapshot aanroepen. De kamerpagina dimt het spel en laat bij een speler het scherm los; de server stuurt deze verbinding geen realtime voor de hele kamer. Bij wakker worden stuurt de SDK eerst je wachtende `realtime.set()`-waarden, en daarna zijn alle waarden meteen weer actueel: `onValue` hoort elke sleutel opnieuw. Na elke nieuwe verbinding zegt de SDK het opnieuw. `close()` maakt het scherm wakker. Houdt je spel zelf een wake lock vast, laat die dan los zolang `client.awake` `false` is.
+
+```ts
+client.on('snapshot', (room) => {
+  const me = room.you.player_id;
+  if (me) client.attention(room.status !== 'running' || room.public_state.beurt === me);
+});
+```
+
+Roep het alleen aan vanaf een stoel (`room.you.player_id`): de tv en het gedeelde scherm blijven wakker. Roep het aan na `connect()`, bijvoorbeeld bij elke snapshot: pas vanaf dan hoort de SDK de kamerpagina. De host rust op de server nooit, want hij is de scheidsrechter. Een engine of kamerpagina van vóór 0.11 negeert het.
+
+### Het event `attention`
+
+`{ awake, by }`, als dit scherm wakker werd of ging rusten. `by` is `'game'` als je spel `attention()` aanriep, en `'player'` als de speler op het rustende scherm tikte om mee te kijken, of als dat meekijken voorbij is omdat de pagina uit beeld ging. `awake: false` komt pas als de engine de rust bevestigde; een engine van vóór 0.11 doet dat nooit, en dan blijft `client.awake` `true`. Stop je eigen animaties zolang `awake` `false` is.
+
+```ts
+client.on('attention', ({ awake }) => (awake ? bord.start() : bord.stop()));
+```
 
 ## De verbinding
 

@@ -263,6 +263,16 @@ interface Clock {
 
 `client.timers` is een `Timers` en `client.clock` een `Clock`. De fout van de klok is hoogstens `rtt / 2`. Zie [de websocketclient](realtime-client.md#timers-en-klok) en [timers en de klok van de server](../concepten/timers.md).
 
+### Rust
+
+Sinds Mini Engine 0.11.
+
+```ts
+interface AttentionChange { awake: boolean; by: 'game' | 'player' } // de waarde van het event attention
+```
+
+`by` is `'game'` als je spel `client.attention()` aanriep en `'player'` als de speler op het rustende scherm tikte, of weer wegkeek. Zie [rust](realtime-client.md#rust) en [wachtende telefoons laten rusten](../concepten/rust.md).
+
 ### Realtime
 
 Sinds SDK 0.5.0 (Mini Engine 0.5).

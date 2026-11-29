@@ -427,3 +427,31 @@ Een voorbeeld van elke stap staat bij [timers en de klok van de server](concepte
 4. Elke timer heeft in `data` de vraag of beurt waar hij bij hoort, en host en schermen controleren dat.
 5. De host gaat ook verder op `fired: true` in de snapshot. Test dat door de hostpagina te herladen vlak voordat een timer afloopt.
 6. Heb je iets aangepast, dan heeft je spel een nieuwe `version` en is het geüpload met `--activate`.
+
+## Van 0.10 naar 0.11
+
+Mini Engine 0.11 laat [wachtende telefoons rusten](concepten/rust.md). Een spel zegt met `client.attention(false)` dat een telefoon even niets hoeft te doen, bijvoorbeeld tijdens de beurt van een ander. De kamerpagina dimt het spel en laat de telefoon op slot gaan, de server stuurt hem geen realtime voor de hele kamer, en `client.attention()` maakt hem weer wakker, met een korte trilling.
+
+### Wat je moet doen
+
+Niets. Een spel dat `attention` niet aanroept, werkt precies zoals in 0.10: de kamerpagina houdt het scherm aan en de server stuurt alles.
+
+### Nieuw, als je wilt
+
+| Sinds | Wat | Lees verder |
+| --- | --- | --- |
+| 0.11 | `client.attention(awake)`, `client.awake` en het event `attention`: een wachtend scherm laten rusten en weer wekken | [Wachtende telefoons laten rusten](concepten/rust.md) |
+| 0.11 | Het websocketbericht `attention`, en `rt.values` opnieuw bij wakker worden | [Rust](api/websocket.md#rust) |
+| 0.11 | `me dev` dimt rustende stoelen en toont een ring bij een rustende speler | [me dev](publiceren/cli.md#me-dev) |
+
+Heeft je spel beurten, dan stap je zo over:
+
+1. Roep bij elke snapshot `client.attention(...)` aan vanaf een stoel: `true` bij de eigen beurt en buiten een lopend spel, `false` als een ander aan de beurt is. Niet op de tv of het gedeelde scherm.
+2. Stop je eigen animaties en geluiden op het event `attention` met `awake: false`, en start ze weer bij `awake: true`. Houdt je spel zelf een wake lock vast, laat die dan los zolang `client.awake` `false` is; anders gaat de telefoon nooit op slot. Een spel uit `me init` van vóór deze versie doet dat nog niet: neem de regel met `keepScreenOn` uit een nieuw sjabloon over (zie [je eigen wake lock](concepten/rust.md#je-eigen-wake-lock)).
+3. Speel een potje in `me dev` en kijk of de stoelen dimmen en weer oplichten. Tik op een rustende stoel: het spel moet er meteen goed uitzien.
+
+### Geen actie nodig
+
+- Een oudere engine of kamerpagina negeert `attention`; de SDK houdt de foutmelding van die server voor zich.
+- Niemand ziet dat een ander rust: `players` en de snapshot zijn gelijk gebleven.
+- De host rust nooit op de server, dus een scheidsrechter die realtime gebruikt, mist niets.
