@@ -162,9 +162,17 @@ De sjabloonpagina `room.js` toont elke fout van de client, ook `version_conflict
 
 ## Testen zonder server
 
-`testGame` speelt dezelfde regels in een test, met een nepklok en een vaste toevalsreeks. Het staat niet in de SDK die de server aan elke pagina geeft (`/sdk/mini-engine.js`), maar sinds SDK 0.9 in de test-entry: `@casb02/mini-engine-sdk/test`, of in Node ook gewoon `@casb02/mini-engine-sdk`. Het sjabloon `quiz-regels` zet een kopie van beide in `types/`: `mini-engine.js` en `mini-engine-test.js`, dat het eerste importeert en `testGame` erbij heeft. De tests importeren uit `mini-engine-test.js`. `me game upload` laat `types/` thuis.
+`testGame` speelt dezelfde regels in een test, met een nepklok en een vaste toevalsreeks. Het staat niet in de SDK die de server aan elke pagina geeft (`/sdk/mini-engine.js`), maar sinds SDK 0.9 in de test-entry: `@casb02/mini-engine-sdk/test`, of in Node ook gewoon `@casb02/mini-engine-sdk`. Het sjabloon `quiz-regels` zet een kopie in `types/`, in vier bestanden: `mini-engine.js` en `mini-engine.d.ts` (wat de pagina's van de server krijgen), en `mini-engine-test.js` en `mini-engine-test.d.ts` (dat plus `testGame`, alleen voor de tests). Ze horen bij elkaar: `mini-engine-test.js` importeert `mini-engine.js`, en `mini-engine-test.d.ts` haalt types zoals `RoomSealed` uit `mini-engine.d.ts`. De tests importeren uit `mini-engine-test.js`. `me game upload` laat `types/` thuis.
 
-Maakte je het spel met een oudere CLI, dan blijft je kopie werken. Haal je `types/mini-engine.js` opnieuw op, haal dan ook `mini-engine-test.js` en `mini-engine-test.d.ts` op (`me dev` serveert ze op `/sdk/`), en importeer `testGame` in je tests uit `../types/mini-engine-test.js`.
+Gebruik je het pakket zelf in TypeScript, kies dan `moduleResolution` `bundler`, `node16` of `nodenext`. Met `node10` vindt TypeScript `@casb02/mini-engine-sdk/test` niet: `node10` leest `exports` niet, en het pakket heeft geen `typesVersions`.
+
+Maakte je het spel met een oudere CLI, dan blijft je kopie werken. Werk je hem bij, haal dan alle vier de bestanden opnieuw op terwijl `me dev` draait. Gebruik het adres achter `Overzicht:` dat `me dev` toont: de stoelen serveren net als de server alleen `mini-engine.js` en `mini-engine.d.ts`.
+
+```sh
+for f in mini-engine.js mini-engine.d.ts mini-engine-test.js mini-engine-test.d.ts; do curl -so types/$f http://127.0.0.1:3170/sdk/$f; done
+```
+
+Importeer `testGame` daarna in je tests uit `../types/mini-engine-test.js`. Importeert een spel van CLI 0.10 of 0.11 het nog uit `../types/mini-engine.js`, en werk je alleen `mini-engine.js` en `mini-engine.d.ts` bij, dan faalt elke test met `does not provide an export named 'testGame'`. Pas dan de import aan.
 
 ```js
 import test from 'node:test';
