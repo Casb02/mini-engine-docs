@@ -17,7 +17,7 @@ Een spel hoeft er niets voor te doen. Het draait in hetzelfde iframe als op een 
 
 | | In de browser | In Discord |
 | --- | --- | --- |
-| Spelleidermodus | Wat de maker kiest | Altijd `playing`: de kiezer speelt mee en is de scheidsrechter |
+| Spelleidermodus | Wat de maker kiest | Altijd `playing`: de kiezer speelt mee en is de scheidsrechter. Een spel zonder `playing` in `host_modes` staat niet in de kiezer |
 | Gedeeld scherm | Als het spel er een heeft | Uit (`display_enabled: false`): iedereen heeft een eigen scherm |
 | Later instappen | Als het spel het ondersteunt | Uit. Wie later komt, wacht en krijgt een stoel zodra de kamer weer in de lobby staat |
 | Namen | Wat de speler intypt | De Discord-naam, hooguit 24 tekens; bij een dubbele naam komt er een nummer achter (`Ada 2`) |
