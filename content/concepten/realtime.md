@@ -68,7 +68,7 @@ Realtime ruilt zekerheid in voor snelheid. Dat is het contract:
 
 - **Geen bevestiging, geen herhaling.** Een event dat niet aankomt, komt niet meer. De SDK zet realtime nooit in een wachtrij en stuurt na een herverbinding niets opnieuw.
 - **Berichten kunnen wegvallen.** Stuurt een verbinding meer dan zijn budget, dan laat de server de rest stilletjes vallen en meldt dat met het event `throttled`. De verbinding blijft open.
-- **Een trage ontvanger mist berichten.** Loopt een apparaat te ver achter, dan slaat het realtimeberichten over. Zijn snapshots komen gewoon binnen en zijn verbinding blijft staan.
+- **Een trage ontvanger mist berichten.** Loopt een apparaat te ver achter, dan slaat het realtimeberichten over. Zijn snapshots komen gewoon binnen en zijn verbinding blijft staan. Sinds 0.11 krijgt het daarna alle huidige waarden opnieuw; gemiste events niet.
 - **Geen volgorde ten opzichte van snapshots.** Een event kan vóór of na de snapshot van een bijbehorende actie aankomen. Reken daar niet op.
 - **Waarden herstellen zich.** Omdat de laatste waarde wint, maakt een gemiste tussenstand niet uit. Na een herverbinding bouwt de SDK alle waarden opnieuw op uit de lijst die de server bij het verbinden stuurt.
 
@@ -157,6 +157,10 @@ client.realtime.onValue('kart', (value, from) => {
 Opent het scherm later, dan krijgt het alle huidige posities in één keer. Verlaat Kevin de race, dan krijgt iedereen voor zijn sleutel `kart` de waarde `null`.
 
 Wie als eerste over de streep komt, telt voor de uitslag. Leg dat vast met een actie en de spelstand, niet met realtime.
+
+## Rustende schermen
+
+Sinds 0.11 kan een spel een wachtend scherm laten [rusten](rust.md). Zo'n scherm krijgt geen waarden, resets en events voor de hele kamer, wel events die met `to` aan hem gericht zijn. Wordt het wakker, dan krijgt het eerst alle huidige waarden; `onValue` hoort dan elke sleutel opnieuw. Events voor de hele kamer die het tijdens de rust miste, komen niet terug: daarom beslist de state, niet een event.
 
 ## Verder lezen
 

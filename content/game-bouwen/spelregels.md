@@ -120,7 +120,7 @@ Een realtime-bericht kan verloren gaan. De stand blijft de waarheid: een geweige
 | `timer(id, ms, data)`, `clearTimer(id)` | Zet een timer, of zet hem opnieuw. `timer` geeft het tijdstip terug waarop hij afloopt, voor een aftelklok in de stand. |
 | `award(speler, achievement)` | Kent een [achievement](../concepten/achievements.md) toe zodra de stap gepubliceerd is. Gasten slaat de SDK over. |
 | `finish()` | Rondt het spel af (`lifecycle('finished')`) zodra de stap gepubliceerd is. |
-| `seal(id, opties)`, `reveal(id)` | Sinds 0.11. Begint een [verzegelde envelop](../concepten/enveloppen.md) zodra de stap gepubliceerd is, of opent hem eerder. De spelers leveren in met `game.submit`; `on.sealed` krijgt alles als hij opengaat. Opties: `players` (alleen stoelen uit `ctx.players`), `ms`, `data`, `reveal`, `once` en `max_bytes`. |
+| `seal(id, opties)`, `reveal(id)` | Sinds 0.11. Begint een [verzegelde envelop](../concepten/enveloppen.md) zodra de stap gepubliceerd is, of opent hem eerder. De spelers leveren in met `game.submit`; `on.sealed` krijgt alles als hij opengaat. Opties: `players` (alleen stoelen uit `ctx.players`), `ms`, `data`, `reveal`, `once` en `max_bytes`. Met 8 stoelen of meer en het standaardaandeel van 8192 bytes houdt één dichte envelop de hele kamer vast: een tweede kan pas beginnen als de eerste open is en gewist. Heb je er twee tegelijk nodig, vraag dan met `max_bytes` om minder, zoals `{ max_bytes: 2048 }` en `{ max_bytes: 64 }`. |
 
 ## De pagina's
 

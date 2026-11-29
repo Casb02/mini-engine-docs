@@ -53,6 +53,7 @@ new MiniEngine({ code, token, baseUrl?, reconnectDelay?, requestTimeout?, WebSoc
 | `timers` | `Timers` | Sinds SDK 0.8.0 (Mini Engine 0.10). Timers die de server bewaakt; zie [timers en klok](#timers-en-klok) |
 | `clock` | `Clock` | Sinds SDK 0.8.0 (Mini Engine 0.10). De klok van de server op dit apparaat |
 | `sealed` | `SealedRounds` | Sinds Mini Engine 0.11. Verzegelde enveloppen; zie [enveloppen](#enveloppen) |
+| `awake` | `boolean` | Sinds Mini Engine 0.11. `false` zolang het spel dit scherm laat rusten, de engine dat bevestigde en de speler niet meekijkt; zie [rust](#rust) |
 
 `room` en alles erin zijn alleen om te lezen. Bij een klein frame maakt de SDK een nieuw `room`-object, maar de delen die niet veranderden, deelt het met het vorige: `public_state`, `private_state`, `settings`, `config`, `you` en de spelers die gelijk bleven. Twee opeenvolgende events kunnen dus hetzelfde object bevatten. Wijzig je er iets in, dan zit dat ook in de volgende `room`. Kopieer daarom voordat je sorteert, omdraait of weghaalt: `[...room.players].sort(…)`, niet `room.players.sort(…)`.
 
@@ -319,6 +320,35 @@ Alleen de host. `reveal` opent de envelop nu, met wat erin zit; `clear` wist hem
 ### Het event `sealed`
 
 Alleen bij de host. `{ id, started_at, reason, data, entries, players, missing }`, direct na de snapshot waarin de envelop open is, met de inzendingen uit die snapshot. De server stuurt het opnieuw na elke nieuwe verbinding van de host, tot die het bevestigt met `sealed.ack`. De client bevestigt zelf en geeft elk event per envelop hoogstens één keer door. Laat de host ook op `status: 'revealed'` in de snapshot verdergaan; zie [de snapshot is de bron](../concepten/enveloppen.md#de-snapshot-is-de-bron).
+
+## Rust
+
+Sinds Mini Engine 0.11. Een scherm dat wacht, zoals een telefoon tijdens de beurt van een ander, kan rusten. Zie [wachtende telefoons laten rusten](../concepten/rust.md) voor wat er dan gebeurt.
+
+### attention(awake?)
+
+```ts
+attention(awake = true): void
+```
+
+`attention(false)` laat dit scherm rusten, `attention()` of `attention(true)` maakt het wakker. Alleen een verandering doet iets, dus je mag het bij elke snapshot aanroepen. De kamerpagina dimt het spel en laat bij een speler het scherm los; de server stuurt deze verbinding geen realtime voor de hele kamer. Bij wakker worden stuurt de SDK eerst je wachtende `realtime.set()`-waarden, en daarna zijn alle waarden meteen weer actueel: `onValue` hoort elke sleutel opnieuw. Na elke nieuwe verbinding zegt de SDK het opnieuw. `close()` maakt het scherm wakker. Houdt je spel zelf een wake lock vast, laat die dan los zolang `client.awake` `false` is.
+
+```ts
+client.on('snapshot', (room) => {
+  const me = room.you.player_id;
+  if (me) client.attention(room.status !== 'running' || room.public_state.beurt === me);
+});
+```
+
+Roep het alleen aan vanaf een stoel (`room.you.player_id`): de tv en het gedeelde scherm blijven wakker. Roep het aan na `connect()`, bijvoorbeeld bij elke snapshot: pas vanaf dan hoort de SDK de kamerpagina. De host rust op de server nooit, want hij is de scheidsrechter. Een engine of kamerpagina van vóór 0.11 negeert het.
+
+### Het event `attention`
+
+`{ awake, by }`, als dit scherm wakker werd of ging rusten. `by` is `'game'` als je spel `attention()` aanriep, en `'player'` als de speler op het rustende scherm tikte om mee te kijken, of als dat meekijken voorbij is omdat de pagina uit beeld ging. `awake: false` komt pas als de engine de rust bevestigde; een engine van vóór 0.11 doet dat nooit, en dan blijft `client.awake` `true`. Stop je eigen animaties zolang `awake` `false` is.
+
+```ts
+client.on('attention', ({ awake }) => (awake ? bord.start() : bord.stop()));
+```
 
 ## De verbinding
 

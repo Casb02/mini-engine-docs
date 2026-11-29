@@ -60,6 +60,7 @@ Elk bericht is JSON-tekst met een `type`. Een optionele `request_id` (string, ma
 | `sealed.clear` | `id` | Host, hostruntime (sinds 0.11) |
 | `sealed.ack` | `id`, `started_at` | Host, hostruntime: bevestigt een `sealed.revealed` (sinds 0.11) |
 | `ping` | geen. Sinds 0.10 heeft de `ack` de servertijd `ts` | Iedereen |
+| `attention` | `awake`: `true` (wakker) of `false` (rust) | Iedereen; de host rust nooit (sinds 0.11, zie [rust](#rust)) |
 
 Voorbeeld:
 
@@ -148,7 +149,7 @@ Een ongeldig realtimebericht geeft een `error` met `invalid_request` en `request
 | `achievement` | `player_id`, `achievement: { id, title, description }` | Naar de hele kamer: iemand verdiende een achievement voor het eerst (sinds 0.5) |
 | `rt.event` | `channel`, `data`, `from`, `ts` | Een realtime-event voor jou |
 | `rt.value` | `key`, `value`, `from`, `ts` | Een realtimewaarde veranderde; `value: null` betekent gewist |
-| `rt.values` | `values: [{ key, value, from, ts }]` | Eén keer per verbinding, direct na de eerste snapshot: alle huidige waarden |
+| `rt.values` | `values: [{ key, value, from, ts }]` | Direct na de eerste snapshot van een verbinding: alle huidige waarden. Sinds 0.11 ook als een rustend scherm wakker wordt, vóór de `ack`, en nadat een verbinding [achterliep](#achterlopen) |
 | `rt.reset` | `from`, `ts` | De host wiste alle waarden |
 | `rt.throttled` | `dropped` | Er vielen realtimeberichten van jou weg; hoogstens eens per 5 seconden |
 | `closed` | `reason` | De server sluit de verbinding |
@@ -242,6 +243,25 @@ Verder:
 
 De SDK vraagt sinds 0.8 om beide features en verwerkt de frames zelf: je krijgt gewoon het event `snapshot`, met een bijgewerkte `client.room`. Zie [de websocketclient](../sdk/realtime-client.md#snapshots).
 
+## Rust
+
+Sinds 0.11 laat een verbinding weten dat haar scherm even rust, bijvoorbeeld terwijl een ander aan de beurt is. De SDK doet dat met [`client.attention()`](../sdk/realtime-client.md#rust); zie [wachtende telefoons laten rusten](../concepten/rust.md).
+
+```json
+{ "type": "attention", "request_id": "attention-3", "awake": false }
+{ "type": "attention", "request_id": "attention-4", "awake": true }
+```
+
+- Rust een verbinding, dan stuurt de server haar geen `rt.value`, geen `rt.reset` en geen `rt.event` met `to` `"all"` of `"players"`. Een event dat aan haar gericht is (`to` met haar speler-id, `"host"` of `"display"`) komt wel, net als haar eigen event met `"echo": true` en `achievement`. Snapshots, `presence`, `version`, `action`, `timer.fired` en acks komen zoals altijd.
+- Wat een rustende verbinding zelf met `rt.emit` en `rt.set` stuurt, gaat gewoon naar de anderen.
+- Op `awake: true` komt eerst één `rt.values` met alle huidige waarden, dan de `ack`. Een `rt.value` of `rt.reset` die al in dat frame zit maar nog onderweg was, slaat de server over: na `rt.values` komt nooit een oudere waarde. Events die nog onderweg waren, komen alsnog; een event dat aan je gericht was, gaat dus niet verloren.
+- Een rust die binnen 250 ms na het wakker worden komt, begint pas als die tijd om is. Word je intussen weer wakker, dan rustte je niet en komt er geen `rt.values`. Zo komt `rt.values` hoogstens vier keer per seconde.
+- `awake` is verplicht en een boolean, anders `invalid_request`. Twee keer hetzelfde geeft alleen een `ack`.
+- De host rust nooit: hij is de scheidsrechter en krijgt na `awake: false` alleen de `ack`.
+- Rust hoort bij de verbinding. Een nieuwe verbinding begint wakker; stuur het dan opnieuw.
+- Niemand anders ziet dat een verbinding rust: het staat niet in `players` of in een snapshot.
+- Een server van vóór 0.11 antwoordt met `invalid_request` voor die `request_id`. Behandel dat als "kan niet" en ga gewoon door.
+
 ## Heartbeat
 
 De server stuurt elke vijftien seconden een websocket-ping. Hoort hij 45 seconden niets van de client (geen pong, ping of bericht), dan sluit hij met `heartbeat_timeout`. Aangesloten apparaten houden zo ook de kamer levend.
@@ -265,7 +285,7 @@ Daarmee schat een client het verschil tussen zijn eigen klok en die van de serve
 
 Loopt een speler of scherm achter op de events, dan krijgt die een verse snapshot, of met de feature `dedupe` alleen wat hij mist. Loopt de host achter, dan sluit de server diens verbinding met `host_lagged`; de host verbindt opnieuw en krijgt dan de actuele stand.
 
-Realtime heeft een eigen wachtrij per kamer van 1024 berichten. Wie daarop achterloopt, mist de oudste realtimeberichten. Dat sluit de verbinding niet en levert ook geen nieuwe snapshot op.
+Realtime heeft een eigen wachtrij per kamer van 1024 berichten. Wie daarop achterloopt, mist de oudste realtimeberichten. Dat sluit de verbinding niet en levert ook geen nieuwe snapshot op. Sinds 0.11 krijgt zo'n verbinding daarna wel één `rt.values` met alle huidige waarden, zodat ze nooit ongemerkt een waarde mist; een `rt.value` of `rt.reset` die daar al in zit en nog in de rij stond, slaat de server over. Een rustende verbinding krijgt die pas als ze wakker wordt. Gemiste events komen niet terug.
 
 ## Budget voor realtime
 
