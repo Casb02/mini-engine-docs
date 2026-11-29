@@ -1,14 +1,14 @@
 ---
 title: Upgraden
 nav_title: Upgraden
-description: Wat je met een bestaand spel doet bij de overstap van Mini Engine 0.4 naar 0.5, van 0.5 naar 0.6, van 0.6 naar 0.7, van 0.7 naar 0.8, van 0.8 naar 0.9 en van 0.9 naar 0.10, en welke SDK en CLI daarbij horen.
+description: Wat je met een bestaand spel doet bij de overstap van Mini Engine 0.4 naar 0.5, van 0.5 naar 0.6, van 0.6 naar 0.7, van 0.7 naar 0.8, van 0.8 naar 0.9, van 0.9 naar 0.10 en van 0.10 naar 0.11, en welke SDK en CLI daarbij horen.
 section: Start
 order: 2
 ---
 
 # Upgraden
 
-Mini Engine, de SDK en de CLI krijgen af en toe een nieuwe versie. Op deze pagina staat per stap wat je met een bestaand spel moet doen, wat er nieuw is als je het wilt gebruiken, en wat vanzelf goed gaat. Sla je een versie over, loop dan de stappen na elkaar door. Van 0.4 naar 0.10 zijn het er zes.
+Mini Engine, de SDK en de CLI krijgen af en toe een nieuwe versie. Op deze pagina staat per stap wat je met een bestaand spel moet doen, wat er nieuw is als je het wilt gebruiken, en wat vanzelf goed gaat. Sla je een versie over, loop dan de stappen na elkaar door. Van 0.4 naar 0.11 zijn het er zeven.
 
 Een spel dat werkte, blijft werken. Manifests, kamers en sets van een oudere versie blijven geldig, en nieuwe velden zijn optioneel. De meeste stappen gaan over je gereedschap, je links en hoe je spel op een telefoon past.
 
@@ -45,8 +45,9 @@ Deze versies horen bij elkaar:
 | 0.8.1 | 0.7.1 | 0.8.1 |
 | 0.9.0 | 0.7.2 | 0.9.0 |
 | 0.10.0 | 0.8.0 | 0.10.0 |
+| 0.11.0 | 0.9.0 | 0.11.0 |
 
-De client in de SDK bleef van 0.5.0 tot en met 0.6.0 gelijk; die versies brachten types, startsjablonen en skills. SDK 0.7.0 geeft `ApiClient` drie methoden voor afbeeldingen erbij, en SDK 0.7.1 een om ruimte voor afbeeldingen aan te vragen. In SDK 0.7.2 sturen `getGames()` en `getGame(id)` de accountsessie mee, zodat ook [privéspellen](publiceren/overzicht.md#privespellen) meekomen. Mini Engine 0.6 en 0.7 serveren de client van SDK 0.5.2, die verder gelijk is; Mini Engine 0.8 serveert SDK 0.7.0, Mini Engine 0.9 SDK 0.7.2 en Mini Engine 0.10 SDK 0.8.0, ook op `/sdk/mini-engine.d.ts`. SDK 0.8.0 verwerkt de kleine frames van Mini Engine 0.10 zelf in `client.room` en geeft de websocketclient [timers](concepten/timers.md) en de klok van de server: `client.timers` en `client.clock`. Een spelpagina heeft de methoden van SDK 0.7 niet nodig: afbeeldingen uploadt een speler in de set-editor, en privéspellen toont de site zelf. `client.timers` en `client.clock` gebruikt een spelpagina wel; die krijgt ze van een server met 0.10. Haal de types voor je eigen kopie uit SDK 0.8.0, zoals hieronder.
+De client in de SDK bleef van 0.5.0 tot en met 0.6.0 gelijk; die versies brachten types, startsjablonen en skills. SDK 0.7.0 geeft `ApiClient` drie methoden voor afbeeldingen erbij, en SDK 0.7.1 een om ruimte voor afbeeldingen aan te vragen. In SDK 0.7.2 sturen `getGames()` en `getGame(id)` de accountsessie mee, zodat ook [privéspellen](publiceren/overzicht.md#privespellen) meekomen. Mini Engine 0.6 en 0.7 serveren de client van SDK 0.5.2, die verder gelijk is; Mini Engine 0.8 serveert SDK 0.7.0, Mini Engine 0.9 SDK 0.7.2, Mini Engine 0.10 SDK 0.8.0 en Mini Engine 0.11 SDK 0.9.0, ook op `/sdk/mini-engine.d.ts`. SDK 0.8.0 verwerkt de kleine frames van Mini Engine 0.10 zelf in `client.room` en geeft de websocketclient [timers](concepten/timers.md) en de klok van de server: `client.timers` en `client.clock`. Een spelpagina heeft de methoden van SDK 0.7 niet nodig: afbeeldingen uploadt een speler in de set-editor, en privéspellen toont de site zelf. `client.timers` en `client.clock` gebruikt een spelpagina wel; die krijgt ze van een server met 0.10. SDK 0.9.0 geeft de websocketclient [rust](concepten/rust.md) en [verzegelde enveloppen](concepten/enveloppen.md): `client.attention()` en `client.sealed`, die een spelpagina krijgt van een server met 0.11. `testGame` staat sinds SDK 0.9.0 niet meer in de SDK die de server serveert, maar in de test-entry van het pakket. Haal de types voor je eigen kopie uit SDK 0.9.0, zoals hieronder.
 
 Een nieuwere CLI en SDK werken met Mini Engine 0.5 en nieuwer. Wat een nieuwere versie van de server vraagt, staat er in deze documentatie steeds bij, zoals *sinds 0.5.1*. Zie ook [versies](sdk/overzicht.md#versies) bij de SDK.
 
@@ -61,13 +62,15 @@ me skill install --force                        # de AI-skills uit die CLI, over
 
 `--force` overschrijft ook wat je zelf in een skill hebt aangepast. Zonder `--force` blijft een oudere skill staan; `me doctor` meldt dat verschil.
 
-Gebruik je de types in je editor of met `tsc`, vervang dan de kopie in je spel door die van SDK 0.8.0:
+Gebruik je de types in je editor of met `tsc`, vervang dan de kopie in je spel door die van SDK 0.9.0:
 
 ```sh
-curl -o types/mini-engine.d.ts https://raw.githubusercontent.com/Casb02/mini-engine-sdk/v0.8.0/types/mini-engine.d.ts
+curl -o types/mini-engine.d.ts https://raw.githubusercontent.com/Casb02/mini-engine-sdk/v0.9.0/types/mini-engine.d.ts
 ```
 
-Gebruik je het npm-pakket in een eigen project, installeer dan versie 0.8.0; zie [in een eigen project](sdk/overzicht.md#in-een-eigen-project).
+Een spel uit het sjabloon `quiz-regels` heeft in `types/` ook een kopie van de SDK zelf en van de test-entry; die werk je bij zoals bij [testen zonder server](game-bouwen/spelregels.md#testen-zonder-server) staat.
+
+Gebruik je het npm-pakket in een eigen project, installeer dan versie 0.9.0; zie [in een eigen project](sdk/overzicht.md#in-een-eigen-project).
 
 Pas je daarna iets aan je spel aan, verhoog dan `version` in `manifest.json` en upload de nieuwe versie met `--activate`. Nieuwe kamers krijgen die versie; lopende kamers spelen door met de hunne. Zie [versies en kamers](publiceren/versies.md).
 
@@ -430,22 +433,50 @@ Een voorbeeld van elke stap staat bij [timers en de klok van de server](concepte
 
 ## Van 0.10 naar 0.11
 
-Mini Engine 0.11 laat [wachtende telefoons rusten](concepten/rust.md). Een spel zegt met `client.attention(false)` dat een telefoon even niets hoeft te doen, bijvoorbeeld tijdens de beurt van een ander. De kamerpagina dimt het spel en laat de telefoon op slot gaan, de server stuurt hem geen realtime voor de hele kamer, en `client.attention()` maakt hem weer wakker, met een korte trilling. Daarnaast houdt de server met [verzegelde enveloppen](concepten/enveloppen.md) antwoorden vast tot iedereen heeft ingeleverd, zodat ook een meespelende host bij een bluf of een stemming niets vooraf ziet.
+Mini Engine 0.11 laat [wachtende telefoons rusten](concepten/rust.md). Een spel zegt met `client.attention(false)` dat een telefoon even niets hoeft te doen, bijvoorbeeld tijdens de beurt van een ander. De kamerpagina dimt het spel en laat de telefoon op slot gaan, de server stuurt hem geen realtime voor de hele kamer, en `client.attention()` maakt hem weer wakker, met een korte trilling. Daarnaast houdt de server met [verzegelde enveloppen](concepten/enveloppen.md) antwoorden vast tot iedereen heeft ingeleverd, zodat ook een meespelende host bij een bluf of een stemming niets vooraf ziet. En de server maakt de snapshot van een kamer nog maar één keer per wijziging, niet per verbinding, zodat een drukke kamer hem ruim de helft korter bezet houdt. SDK 0.9.0 en CLI 0.11.0 horen erbij. SDK 0.9.0 haalt ook `testGame` uit de SDK die de server aan elke pagina geeft: `/sdk/mini-engine.js` gaat van 22,9 naar 20,0 kB gzip.
 
 ### Wat je moet doen
 
-Niets. Een spel dat `attention` niet aanroept, werkt precies zoals in 0.10: de kamerpagina houdt het scherm aan en de server stuurt alles. Een spel zonder enveloppen merkt er ook niets van: zijn snapshot is byte voor byte wat hij was.
+Voor je spelpagina's meestal niets. Een spel dat `attention` niet aanroept, werkt precies zoals in 0.10: de kamerpagina houdt het scherm aan en de server stuurt alles. Een spel zonder enveloppen merkt er ook niets van: zijn snapshot is byte voor byte wat hij was.
+
+**Werk de CLI bij naar 0.11.0 en installeer de skills opnieuw**, zoals [hierboven](#je-gereedschap-bijwerken):
+
+```sh
+npm install -g github:Casb02/mini-engine-cli
+me skill install --force
+```
+
+Een oudere `me dev` kent `attention` en de `sealed.`-berichten niet. De nieuwe skills kennen rust, enveloppen en de nieuwe plek van `testGame`.
+
+**Haal de types uit SDK 0.9.0**, als je ze gebruikt:
+
+```sh
+curl -o types/mini-engine.d.ts https://raw.githubusercontent.com/Casb02/mini-engine-sdk/v0.9.0/types/mini-engine.d.ts
+```
+
+Daarin staan `client.attention()`, `client.awake` en `client.sealed`, de events `attention` en `sealed`, de nieuwe types `AttentionChange`, `RoomSealed`, `SealedOptions`, `SealedRevealed` en `SealedRounds`, en `sealed` in `Snapshot`. Gebruik je het npm-pakket, installeer dan 0.9.0.
+
+**Haal `testGame` uit de test-entry.** Sinds SDK 0.9 staat `testGame` niet meer in `/sdk/mini-engine.js`, de SDK die elke pagina laadt, maar in de test-entry `@casb02/mini-engine-sdk/test`. Die importeert de gewone SDK en voegt `testGame` toe; de server serveert hem niet.
+
+- Een spel uit het sjabloon `quiz-regels` heeft een eigen kopie in `types/` en blijft werken zolang je die niet bijwerkt. Werk je hem bij, haal dan alle vier de bestanden op (`mini-engine.js`, `mini-engine.d.ts`, `mini-engine-test.js` en `mini-engine-test.d.ts`) en importeer `testGame` in je tests uit `../types/mini-engine-test.js`. Werk je alleen `mini-engine.js` bij, dan faalt elke test met `does not provide an export named 'testGame'`. Zie [testen zonder server](game-bouwen/spelregels.md#testen-zonder-server).
+- Gebruik je het npm-pakket in Node, dan werkt `import { testGame } from '@casb02/mini-engine-sdk'` nog. Met een bundler, of in TypeScript met `moduleResolution` `bundler`, importeer je `testGame`, `GameTest` en `GameTestOptions` uit `@casb02/mini-engine-sdk/test`. Met `node10` vindt TypeScript die niet; kies `bundler`, `node16` of `nodenext`.
+- Importeert een pagina `testGame` uit `/sdk/mini-engine.js`, haal dat dan weg: het hoort alleen in tests.
+
+**Houd een spel met `runGame` binnen de dieptegrenzen.** De server staat 64 niveaus per laag toe, maar `host_state` bewaart je stand één niveau dieper, de data van een timer drie en de `data` van `ctx.seal` vier. Sinds SDK 0.9 houdt `runGame` daar rekening mee: een stand mag hoogstens 63 niveaus diep zijn, een weergave 64, timerdata 61 en envelopdata 60. Dieper is een fout in de regel, die `onError` hoort, en geen weigering van de server; `testGame` geeft dezelfde fout. Een inzending mag 64 niveaus diep zijn, zoals de server toestaat. Een gewoon spel komt hier niet in de buurt. Zie [wat runGame voor je doet](game-bouwen/spelregels.md#wat-rungame-voor-je-doet).
+
+**Schreef je zelf een websocketclient, laat hem dan ook de nieuwe velden en berichten overslaan.** Een kamer met enveloppen heeft het snapshotveld `sealed`, en de host kan `sealed.revealed` krijgen tot hij antwoordt met `sealed.ack`. Een eigen hostclient die enveloppen begint, moet dat dus zelf doen. En `rt.values` kan sinds 0.11 ook midden in een verbinding komen, bij wakker worden en nadat een verbinding achterliep: neem dan alle waarden over. Zie [rust](api/websocket.md#rust) en [enveloppen](api/websocket.md#enveloppen).
 
 ### Nieuw, als je wilt
 
 | Sinds | Wat | Lees verder |
 | --- | --- | --- |
-| 0.11 | `client.attention(awake)`, `client.awake` en het event `attention`: een wachtend scherm laten rusten en weer wekken | [Wachtende telefoons laten rusten](concepten/rust.md) |
-| 0.11 | Het websocketbericht `attention`, en `rt.values` opnieuw bij wakker worden | [Rust](api/websocket.md#rust) |
-| 0.11 | `me dev` dimt rustende stoelen en toont een ring bij een rustende speler | [me dev](publiceren/cli.md#me-dev) |
-| 0.11 | `client.sealed`, het event `sealed`, en in `defineGame` `ctx.seal`, `on.sealed` en `game.submit`: antwoorden die de server vasthoudt tot iedereen inleverde | [Verzegelde enveloppen](concepten/enveloppen.md) |
-| 0.11 | `sealed.start`, `sealed.submit`, `sealed.reveal`, `sealed.clear` en `sealed.ack` over de websocket, de routes onder `/api/v1/rooms/{code}/sealed/{id}` en het snapshotveld `sealed`, met de foutcodes `sealed_not_found`, `sealed_closed`, `sealed_submitted`, `sealed_limit` en `sealed_too_large` | [Enveloppen](api/kamers.md#enveloppen) |
-| 0.11 | `me dev` kent enveloppen en geeft een tip als de kamer vol is | [me dev](publiceren/cli.md#me-dev) |
+| SDK 0.9.0 | `client.attention(awake)`, `client.awake` en het event `attention`: een wachtend scherm laten rusten en weer wekken | [Wachtende telefoons laten rusten](concepten/rust.md) |
+| 0.11.0 | Het websocketbericht `attention`, en `rt.values` opnieuw bij wakker worden | [Rust](api/websocket.md#rust) |
+| CLI 0.11.0 | `me dev` dimt rustende stoelen en toont een ring bij een rustende speler | [me dev](publiceren/cli.md#me-dev) |
+| SDK 0.9.0 | `client.sealed`, het event `sealed`, en in `defineGame` `ctx.seal`, `on.sealed` en `game.submit`: antwoorden die de server vasthoudt tot iedereen inleverde | [Verzegelde enveloppen](concepten/enveloppen.md) |
+| 0.11.0 | `sealed.start`, `sealed.submit`, `sealed.reveal`, `sealed.clear` en `sealed.ack` over de websocket, de routes onder `/api/v1/rooms/{code}/sealed/{id}` en het snapshotveld `sealed`, met de foutcodes `sealed_not_found`, `sealed_closed`, `sealed_submitted`, `sealed_limit` en `sealed_too_large` | [Enveloppen](api/kamers.md#enveloppen) |
+| CLI 0.11.0 | `me dev` kent enveloppen en geeft een tip als de kamer vol is | [me dev](publiceren/cli.md#me-dev) |
+| SDK 0.9.0 | `testGame` in de test-entry `@casb02/mini-engine-sdk/test`, met eigen types in `mini-engine-test.d.ts` | [Testen zonder server](game-bouwen/spelregels.md#testen-zonder-server) |
 
 Heeft je spel beurten, dan stap je zo over:
 
@@ -459,3 +490,16 @@ Heeft je spel beurten, dan stap je zo over:
 - Niemand ziet dat een ander rust: `players` en de snapshot zijn gelijk gebleven.
 - De host rust nooit op de server, dus een scheidsrechter die realtime gebruikt, mist niets.
 - Een eigen websocketclient die `sealed` niet kent, slaat het veld over; het verschijnt alleen in een kamer waarvan het spel enveloppen gebruikt.
+- De server maakt per wijziging één projectie en deelt wat elke rol ziet. Elke verbinding krijgt byte voor byte wat ze in 0.10 kreeg.
+- Je spelpagina's laden de SDK van de server en krijgen `client.attention()` en `client.sealed` vanzelf, in een kleinere `/sdk/mini-engine.js`. Tabbladen die tijdens de update openstonden, blijven werken; ze kennen alleen rust en enveloppen niet.
+- `me dev` doet hetzelfde als de engine. De test-entry serveert hij alleen op het overzicht, zodat je je kopie in `types/` kunt bijwerken; de stoelen serveren hem niet, net als de server.
+- Het manifest, de regels voor uploads, kamers, timers, achievements, eigen sets en privéspellen zijn gelijk gebleven.
+
+### Checklist
+
+1. De CLI is 0.11.0, de skills zijn opnieuw geïnstalleerd met `--force`, en `types/mini-engine.d.ts` komt uit SDK 0.9.0.
+2. Je tests importeren `testGame` uit de test-entry: `../types/mini-engine-test.js` in een spel uit `quiz-regels`, of `@casb02/mini-engine-sdk/test`. Geen pagina importeert `testGame`.
+3. `me doctor` meldt Mini Engine 0.11 op de server voordat je een spel met rust of enveloppen uploadt. Een oudere server dimt niets, en daar faalt `sealed.start`.
+4. Laat je schermen rusten, dan laat je spel zijn eigen wake lock los zolang `client.awake` `false` is, en ziet een rustende stoel er goed uit als de speler tikt om mee te kijken.
+5. Een eigen websocketclient slaat `sealed` en `sealed.revealed` over of verwerkt ze, en neemt `rt.values` ook midden in een verbinding over.
+6. Heb je iets aangepast, dan heeft je spel een nieuwe `version` en is het geüpload met `--activate`.

@@ -150,7 +150,7 @@ Roep naast `runGame` zelf geen `setState` aan: `runGame` beheert `public_state`,
 ## Wat runGame voor je doet
 
 - **Verdelen.** `view.public` wordt `public_state`, `view.player` per speler `player_states`, alleen voor spelers die nu in de kamer zitten. Een vertrokken speler laat `setState` dus niet mislukken.
-- **`host_state`** is van de SDK: `{ me: 1, state, rng, seq, token, seats, settings, timers, effects }`, en `sealed` zolang het spel op een envelop wacht. Daarin staat de hele stand, plus de toevalsreeks, de timers, wie er meedeed en wat er na de laatste stap nog moest gebeuren. Het openbare deel telt dus ongeveer twee keer mee voor de grens van 64 KiB. Zet grote vaste inhoud in `data.json`; die komt via `ctx.gameData` en staat niet in de stand.
+- **`host_state`** is van de SDK: `{ me: 1, state, rng, seq, token, seats, settings, timers, effects }`, en `sealed` zolang het spel op een envelop wacht. Daarin staat de hele stand, plus de toevalsreeks, de timers, wie er meedeed en wat er na de laatste stap nog moest gebeuren. Het openbare deel telt dus ongeveer twee keer mee voor de grens van 64 KiB. Zet grote vaste inhoud in `data.json`; die komt via `ctx.gameData` en staat niet in de stand. Ook de diepte telt. De server staat 64 niveaus per laag toe, en `host_state` bewaart de stand één niveau dieper, de data van een timer drie en de `data` van `ctx.seal` vier. Een stand mag dus hoogstens 63 niveaus diep zijn, timerdata 61, envelopdata 60 en een weergave 64. Dieper is een fout in de regel, net als een stand die geen JSON is, dus de server weigert nooit wat `runGame` publiceert. Een inzending mag 64 niveaus diep zijn, zoals de server toestaat.
 - **Conflicten.** Krijgt `setState` `version_conflict`, vertrok er net een speler (`invalid_request`), of is het onzeker of hij aankwam (`disconnected`, `not_connected`, `request_timeout`, of `closed` als de pagina even weg was), dan wacht `runGame` op een nieuwere snapshot en voert de stap daarop opnieuw uit, hoogstens drie keer. Elke publicatie heeft een eigen `token`: kwam een eerdere publicatie van de stap toch aan, dan telt die, en geen zet telt twee keer.
 - **Achievements en afronden.** `ctx.award` en `ctx.finish` staan in `host_state` bij de stap die ze vroeg, en lopen zodra die gepubliceerd is. Viel de verbinding weg of herlaadt de host, dan doet een volgende pagina ze opnieuw zolang de kamer loopt. Een achievement twee keer toekennen kan geen kwaad: de server antwoordt `already_earned` en meldt het maar één keer.
 - **Herladen.** Een herladen hostpagina gaat verder uit `host_state`: dezelfde stand, dezelfde toevalsreeks en dezelfde timers. Een timer die intussen afliep, gaat meteen af. Dat geldt ook als je `runGame` pas start na de eerste snapshot.
@@ -162,9 +162,17 @@ De sjabloonpagina `room.js` toont elke fout van de client, ook `version_conflict
 
 ## Testen zonder server
 
-`testGame` speelt dezelfde regels in een test, met een nepklok en een vaste toevalsreeks. Het staat niet in de SDK die de server aan elke pagina geeft (`/sdk/mini-engine.js`), maar sinds SDK 0.9 in de test-entry: `@casb02/mini-engine-sdk/test`, of in Node ook gewoon `@casb02/mini-engine-sdk`. Het sjabloon `quiz-regels` zet een kopie van beide in `types/`: `mini-engine.js` en `mini-engine-test.js`, dat het eerste importeert en `testGame` erbij heeft. De tests importeren uit `mini-engine-test.js`. `me game upload` laat `types/` thuis.
+`testGame` speelt dezelfde regels in een test, met een nepklok en een vaste toevalsreeks. Het staat niet in de SDK die de server aan elke pagina geeft (`/sdk/mini-engine.js`), maar sinds SDK 0.9 in de test-entry: `@casb02/mini-engine-sdk/test`, of in Node ook gewoon `@casb02/mini-engine-sdk`. Het sjabloon `quiz-regels` zet een kopie in `types/`, in vier bestanden: `mini-engine.js` en `mini-engine.d.ts` (wat de pagina's van de server krijgen), en `mini-engine-test.js` en `mini-engine-test.d.ts` (dat plus `testGame`, alleen voor de tests). Ze horen bij elkaar: `mini-engine-test.js` importeert `mini-engine.js`, en `mini-engine-test.d.ts` haalt types zoals `RoomSealed` uit `mini-engine.d.ts`. De tests importeren uit `mini-engine-test.js`. `me game upload` laat `types/` thuis.
 
-Maakte je het spel met een oudere CLI, dan blijft je kopie werken. Haal je `types/mini-engine.js` opnieuw op, haal dan ook `mini-engine-test.js` en `mini-engine-test.d.ts` op (`me dev` serveert ze op `/sdk/`), en importeer `testGame` in je tests uit `../types/mini-engine-test.js`.
+Gebruik je het pakket zelf in TypeScript, kies dan `moduleResolution` `bundler`, `node16` of `nodenext`. Met `node10` vindt TypeScript `@casb02/mini-engine-sdk/test` niet: `node10` leest `exports` niet, en het pakket heeft geen `typesVersions`.
+
+Maakte je het spel met een oudere CLI, dan blijft je kopie werken. Werk je hem bij, haal dan alle vier de bestanden opnieuw op terwijl `me dev` draait. Gebruik het adres achter `Overzicht:` dat `me dev` toont: de stoelen serveren net als de server alleen `mini-engine.js` en `mini-engine.d.ts`.
+
+```sh
+for f in mini-engine.js mini-engine.d.ts mini-engine-test.js mini-engine-test.d.ts; do curl -so types/$f http://127.0.0.1:3170/sdk/$f; done
+```
+
+Importeer `testGame` daarna in je tests uit `../types/mini-engine-test.js`. Importeert een spel van CLI 0.10 of 0.11 het nog uit `../types/mini-engine.js`, en werk je alleen `mini-engine.js` en `mini-engine.d.ts` bij, dan faalt elke test met `does not provide an export named 'testGame'`. Pas dan de import aan.
 
 ```js
 import test from 'node:test';

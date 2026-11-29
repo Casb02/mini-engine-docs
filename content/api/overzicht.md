@@ -186,9 +186,9 @@ Deze documentatie hoort bij deze versies:
 
 | Onderdeel | Versie |
 | --- | --- |
-| Mini Engine | 0.10.0 (`GET /api/health` geeft de versie van de server) |
-| Mini Engine SDK | 0.8.0, ook op `/sdk/mini-engine.js` van de server |
-| me-CLI | 0.10.0 |
+| Mini Engine | 0.11.0 (`GET /api/health` geeft de versie van de server) |
+| Mini Engine SDK | 0.9.0, ook op `/sdk/mini-engine.js` van de server (zonder `testGame`) |
+| me-CLI | 0.11.0 |
 | API-referentie (pdf) | Editie 0.6, de openbare editie |
 
 Wat je met een bestaand spel doet bij een nieuwe versie, staat bij [upgraden](../upgraden.md).
