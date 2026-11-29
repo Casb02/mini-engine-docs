@@ -16,7 +16,7 @@ Deze routes zijn openbaar en hebben geen sleutel nodig. Sinds 0.9 mag je bij `GE
 { "status": "ok", "version": "0.10.0", "quarantined_rooms": 0 }
 ```
 
-`version` is de versie van Mini Engine op de server. `me doctor` toont hem ook; zie [upgraden](../upgraden.md#eerst-welke-versie-heb-ik). `quarantined_rooms` (sinds 0.10) telt de kamers die de server bij het starten niet kon lezen en apart zette; meer dan 0 is iets voor wie de server beheert. Het is `null` als de database even niet antwoordt.
+`version` is de versie van Mini Engine op de server. `me doctor` toont hem ook; zie [upgraden](../upgraden.md#eerst-welke-versie-heb-ik). `quarantined_rooms` (sinds 0.10) telt de kamers die de server bij het starten niet kon lezen en apart zette, geteld bij die start; meer dan 0 is iets voor wie de server beheert.
 
 ## GET /api/v1/games
 
