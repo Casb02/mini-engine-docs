@@ -134,7 +134,11 @@ Controleer elke inzending zoals je actiedata controleert: er kan elke JSON-waard
 
 ### Wis wat je verwerkte
 
-Een open envelop blijft staan, met zijn inzendingen, tot de host hem wist of opnieuw begint, of tot er een nieuwe lobby begint. De server laat er nooit zelf een vallen, ook niet als de SDK hem al bevestigde: misschien heeft je spel hem nog niet verwerkt. Wis een verwerkte envelop daarom zelf, met `client.sealed.clear('bluf')`, of begin hem opnieuw voor de volgende ronde. Anders telt hij mee voor de 8 enveloppen per kamer en houdt hij zijn inzendingen vast van de ruimte van de kamer. Met `defineGame` doet de SDK dit zelf.
+Een open envelop blijft staan, met zijn inzendingen, tot de host hem wist of opnieuw begint, of tot er een nieuwe lobby begint. De server laat er nooit zelf een vallen, ook niet als de SDK hem al bevestigde: misschien heeft je spel hem nog niet verwerkt. Wis een verwerkte envelop daarom zelf, met `client.sealed.clear('bluf')`, of begin hem opnieuw voor de volgende ronde. Anders telt hij mee voor de 8 enveloppen per kamer en houdt hij zijn inzendingen vast van de ruimte van de kamer.
+
+Vooral een envelop met `reveal: 'all'` wis je zodra het spel heeft gepubliceerd wat het ervan nodig heeft. Zolang hij open is, gaan zijn `entries` met elke projectie mee naar elke telefoon: in elke snapshot, en bij elke wijziging opnieuw.
+
+Met `defineGame` doet de SDK dit zelf, zodra `on.sealed` de envelop verwerkte en die stap gepubliceerd is.
 
 ## Vertrekken en later aansluiten
 

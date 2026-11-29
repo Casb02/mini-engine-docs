@@ -196,7 +196,7 @@ node --test tests/*.test.mjs             # spelregels, als pure functies in asse
 
 Zet je tests in `tests/`: `me game upload` laat die map thuis.
 
-Schrijf je de regels als [één definitie](spelregels.md), test ze dan met `testGame`: zetten, weigeringen, timers op een nepklok en wat elke speler te zien krijgt, zonder server.
+Schrijf je de regels als [één definitie](spelregels.md), test ze dan met `testGame`: zetten, weigeringen, timers op een nepklok en wat elke speler te zien krijgt, zonder server. Importeer het in je tests uit de test-entry van de SDK (`@casb02/mini-engine-sdk/test`, of in een spel uit `quiz-regels` `../types/mini-engine-test.js`), niet uit `/sdk/mini-engine.js`: daar zit het sinds SDK 0.9 niet meer in.
 
 ### Enveloppen
 

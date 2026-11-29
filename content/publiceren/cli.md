@@ -104,7 +104,7 @@ Elk sjabloon is een werkend spel dat je meteen kunt spelen, met `host_modes: ["p
 | `buzzer` | Wie drukt het snelst nadat de knop groen wordt? Te vroeg telt niet. | [Realtime](../concepten/realtime.md) met de `ts` van de server; de host wacht 150 ms, sorteert en beslist |
 | `beurten` | Om de beurt dobbelen; een 1 kost je de punten van die beurt. | Beurten, een dobbelsteen die de host gooit, spelers die weggaan, overslaan na 30 seconden offline |
 | `leeg` | Een kaal begin: lobby, start, één voorbeeldzet en een einde. | Het kleinste rondje: actie, scheidsrechter, state |
-| `quiz-regels` | De quiz, met de spelregels als één definitie (vanaf Mini Engine 0.10; `me game upload` en `me doctor` waarschuwen bij een oudere server). | [Spelregels als functie](../game-bouwen/spelregels.md): `defineGame`, `runGame` als scheidsrechter en `testGame` in de tests, met een kopie van de SDK in `types/mini-engine.js` |
+| `quiz-regels` | De quiz, met de spelregels als één definitie (vanaf Mini Engine 0.10; `me game upload` en `me doctor` waarschuwen bij een oudere server). | [Spelregels als functie](../game-bouwen/spelregels.md): `defineGame`, `runGame` als scheidsrechter en `testGame` in de tests, met een kopie van de SDK in `types/`: `mini-engine.js`, en `mini-engine-test.js` met `testGame` |
 
 In elk spel staan dezelfde onderdelen: `assets/logic.js` met de spelregels en `tests/logic.test.mjs`, `assets/app.js` met de weergave en de scheidsrechter, `assets/room.js` met verbinding, kamercode en lobby, `assets/texts.js` met alle woorden, `assets/icon.svg`, een README in de taal van het spel, `jsconfig.json` met `types/`, en `.meignore`. Met MiniEngineUI staat de kit in `assets/ui/`.
 

@@ -162,12 +162,14 @@ De sjabloonpagina `room.js` toont elke fout van de client, ook `version_conflict
 
 ## Testen zonder server
 
-`testGame` speelt dezelfde regels in een test, met een nepklok en een vaste toevalsreeks. Het sjabloon `quiz-regels` zet een kopie van de SDK in `types/mini-engine.js`, zodat de tests `testGame` daaruit importeren. `me game upload` laat `types/` thuis.
+`testGame` speelt dezelfde regels in een test, met een nepklok en een vaste toevalsreeks. Het staat niet in de SDK die de server aan elke pagina geeft (`/sdk/mini-engine.js`), maar sinds SDK 0.9 in de test-entry: `@casb02/mini-engine-sdk/test`, of in Node ook gewoon `@casb02/mini-engine-sdk`. Het sjabloon `quiz-regels` zet een kopie van beide in `types/`: `mini-engine.js` en `mini-engine-test.js`, dat het eerste importeert en `testGame` erbij heeft. De tests importeren uit `mini-engine-test.js`. `me game upload` laat `types/` thuis.
+
+Maakte je het spel met een oudere CLI, dan blijft je kopie werken. Haal je `types/mini-engine.js` opnieuw op, haal dan ook `mini-engine-test.js` en `mini-engine-test.d.ts` op (`me dev` serveert ze op `/sdk/`), en importeer `testGame` in je tests uit `../types/mini-engine-test.js`.
 
 ```js
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { testGame } from '../types/mini-engine.js';
+import { testGame } from '../types/mini-engine-test.js';
 import regels from '../assets/logic.js';
 
 test('iedereen stemt, dan sluit de stemming', () => {
