@@ -46,7 +46,7 @@ De server stuurt het event `timer` minstens één keer: bij het afgaan, en opnie
 | `connecting` | Eerste verbinding wordt opgezet |
 | `connected` | Geauthenticeerd en eerste snapshot ontvangen |
 | `reconnecting` | Verbinding weggevallen, nieuwe poging volgt |
-| `disconnected` | Gestopt na `close()` of een definitieve sluiting |
+| `disconnected` | Gestopt na `close()`, een definitieve sluiting of een definitieve weigering |
 
 ### Sluitredenen
 
@@ -62,6 +62,10 @@ De server stuurt het event `timer` minstens één keer: bij het afgaan, en opnie
 | `server_shutdown` | tijdelijk | De server stopt of herstart |
 
 Bij een tijdelijke reden verbindt de SDK vanzelf opnieuw. Na `session_replaced` blijft de sleutel bewaard, zodat je bewust kunt hervatten met `client.resume()`.
+
+### Weigeringen
+
+Vóór de eerste snapshot kan de server een verbinding ook weigeren, met een `error` zonder `request_id`. Twee weigeringen zijn tijdelijk: `auth_timeout` (de pagina stuurde haar sleutel na de vijf seconden, bijvoorbeeld omdat een trage telefoon nog een zwaar script laadde) en `internal_error`. Daarna verbindt de SDK opnieuw, met dezelfde oplopende wachttijd als na een tijdelijke sluiting en zonder event `error`. Na vijf tijdelijke weigeringen op rij krijg je één keer het event `error`, met de code, zodat je de speler kunt zeggen dat verbinden nog niet lukt, bijvoorbeeld op een verbinding waarop een bericht heen en terug meer dan vijf seconden duurt. De SDK blijft het daarna proberen; een verbinding die haar snapshot krijgt, zet de telling terug. Elke andere weigering, zoals `unauthorized` of `room_not_found`, is definitief: je krijgt het event `error` en de status `disconnected`, en de SDK probeert het niet opnieuw. Tot en met SDK 0.7 was ook `auth_timeout` definitief.
 
 ## MiniEngineError
 
