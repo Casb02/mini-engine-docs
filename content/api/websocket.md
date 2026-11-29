@@ -1,7 +1,7 @@
 ---
 title: Websocketprotocol
 nav_title: Websocket
-description: Verbinden, authenticeren, alle client- en serverberichten, realtime-events en -waarden, timers, de klok van de server, bevestigingen, heartbeats, sluitredenen en grenzen van de websocket per kamer.
+description: Verbinden, authenticeren, alle client- en serverberichten, realtime-events en -waarden, timers, verzegelde enveloppen, de klok van de server, bevestigingen, heartbeats, sluitredenen en grenzen van de websocket per kamer.
 section: API
 order: 6
 toc_depth: 3
@@ -54,7 +54,13 @@ Elk bericht is JSON-tekst met een `type`. Een optionele `request_id` (string, ma
 | `timer.set` | `id`, `ms`, optioneel `data` | Host, hostruntime (sinds 0.10) |
 | `timer.clear` | `id` | Host, hostruntime (sinds 0.10) |
 | `timer.ack` | `id`, `deadline` | Host, hostruntime: bevestigt een `timer.fired` (sinds 0.10) |
+| `sealed.start` | `id`, optioneel `players`, `ms`, `data`, `reveal`, `once`, `key`, `max_bytes` | Host, hostruntime (sinds 0.11) |
+| `sealed.submit` | `id`, `value` | Een stoel die de envelop noemt, ook de eigen stoel van een meespelende host (sinds 0.11) |
+| `sealed.reveal` | `id` | Host, hostruntime (sinds 0.11) |
+| `sealed.clear` | `id` | Host, hostruntime (sinds 0.11) |
+| `sealed.ack` | `id`, `started_at` | Host, hostruntime: bevestigt een `sealed.revealed` (sinds 0.11) |
 | `ping` | geen. Sinds 0.10 heeft de `ack` de servertijd `ts` | Iedereen |
+| `attention` | `awake`: `true` (wakker) of `false` (rust) | Iedereen; de host rust nooit (sinds 0.11, zie [rust](#rust)) |
 
 Voorbeeld:
 
@@ -83,6 +89,25 @@ Sinds 0.10. De host van een hostspel zet en wist [timers](../concepten/timers.md
 - De regels en fouten zijn dezelfde als bij [`PUT /api/v1/rooms/{code}/timers/{id}`](kamers.md#put-api-v1-rooms-code-timers-id), met één verschil: een bericht van de verkeerde vorm, zoals een `ms` die geen heel getal is of ontbreekt, geeft `invalid_request` (*Ongeldig websocketbericht.*). Spelers, het scherm en een serverspel krijgen `forbidden`.
 - `timer.ack` bevestigt een [`timer.fired`](#een-timer-loopt-af) met dezelfde `id` en `deadline`. Het bestaat alleen over de websocket, verandert de snapshot niet en krijgt alleen een `ack`. Een bevestiging met een andere `id` of `deadline`, bijvoorbeeld voor een timer die intussen opnieuw gezet is, verandert niets en krijgt toch een `ack`.
 - `timer.set`, `timer.clear` en `timer.ack` tellen mee voor het budget van opdrachten.
+
+### Enveloppen
+
+Sinds 0.11. De host begint een [verzegelde envelop](../concepten/enveloppen.md), de stoelen die hij noemt leveren in, en tot de envelop opengaat ziet niemand een inzending van een ander, ook de host niet:
+
+```json
+{ "type": "sealed.start", "request_id": "20", "id": "bluf", "ms": 60000, "data": { "ronde": 2 } }
+{ "type": "sealed.submit", "request_id": "21", "id": "bluf", "value": "Een giraf met hoogtevrees" }
+{ "type": "sealed.reveal", "request_id": "22", "id": "bluf" }
+{ "type": "sealed.ack", "request_id": "23", "id": "bluf", "started_at": 1792656439123 }
+{ "type": "sealed.clear", "request_id": "24", "id": "bluf" }
+```
+
+- `sealed.start` begint envelop `id`, of begint hem opnieuw, leeg. `players` noemt wie inlevert (standaard alle stoelen nu), `ms` opent hem vanzelf op de klok van de server, `reveal` is `"host"` (standaard) of `"all"`, met `once: true` kan niemand zijn inzending vervangen, met dezelfde `key` verandert een tweede start niets, en met `max_bytes` vraag je een kleiner aandeel per speler. Elke speler krijgt bij de start een eigen aandeel van de 64 KiB van de kamer, `max_bytes` in de snapshot.
+- `sealed.submit` levert `value` in: elke JSON-waarde behalve `null`, tot `max_bytes` en hoogstens 64 niveaus diep. Elke poging telt mee voor de 20, ook een geweigerde. De laatste die inlevert, opent de envelop. Een inzending gaat niet naar de host: die hoeft er niet voor verbonden te zijn.
+- `sealed.reveal` opent de envelop nu, met wat erin zit. `sealed.clear` verwijdert hem. De server laat een open envelop nooit zelf vallen: wis wat je verwerkte. Allebei geven ze ook een `ack` voor een envelop die al open of onbekend is.
+- Zoals bij andere mutaties komt de snapshot vóór de `ack`. De envelop staat in de snapshot onder [`sealed`](kamers.md#enveloppen-in-de-snapshot). Enveloppen verhogen `version` nooit.
+- `sealed.ack` bevestigt een [`sealed.revealed`](#een-envelop-gaat-open) met dezelfde `id` en `started_at`. Het bestaat alleen over de websocket en krijgt alleen een `ack`.
+- De regels en fouten zijn dezelfde als bij [de HTTP-routes](kamers.md#enveloppen). Een bericht van de verkeerde vorm, zoals een ontbrekende `value` of een `reveal` die geen `"host"` of `"all"` is, geeft `400 invalid_request`. Alle vijf tellen mee voor het budget van opdrachten.
 
 ### Realtime
 
@@ -120,10 +145,11 @@ Een ongeldig realtimebericht geeft een `error` met `invalid_request` en `request
 | `error` | `request_id`, `error: { code, message }` | Je opdracht is mislukt, of een verbindingsfout |
 | `action` | `player_id`, `name`, `data`, `request_id` | Alleen naar de host van een hostspel: een speleractie |
 | `timer.fired` | `id`, `deadline`, `data` | Alleen naar de host van een hostspel: een timer liep af (sinds 0.10) |
+| `sealed.revealed` | `id`, `started_at`, `reason`, `data` | Alleen naar de host van een hostspel: een envelop ging open (sinds 0.11) |
 | `achievement` | `player_id`, `achievement: { id, title, description }` | Naar de hele kamer: iemand verdiende een achievement voor het eerst (sinds 0.5) |
 | `rt.event` | `channel`, `data`, `from`, `ts` | Een realtime-event voor jou |
 | `rt.value` | `key`, `value`, `from`, `ts` | Een realtimewaarde veranderde; `value: null` betekent gewist |
-| `rt.values` | `values: [{ key, value, from, ts }]` | Eén keer per verbinding, direct na de eerste snapshot: alle huidige waarden |
+| `rt.values` | `values: [{ key, value, from, ts }]` | Direct na de eerste snapshot van een verbinding: alle huidige waarden. Sinds 0.11 ook als een rustend scherm wakker wordt, vóór de `ack`, en nadat een verbinding [achterliep](#achterlopen) |
 | `rt.reset` | `from`, `ts` | De host wiste alle waarden |
 | `rt.throttled` | `dropped` | Er vielen realtimeberichten van jou weg; hoogstens eens per 5 seconden |
 | `closed` | `reason` | De server sluit de verbinding |
@@ -155,6 +181,16 @@ Sinds 0.10. Loopt een timer af, dan zet de server `fired: true`, slaat dat op en
 - **De snapshot is de bron.** Of de host een timer bevestigde, staat niet in de snapshot; `fired: true` wel. Een host die `fired: true` ziet in een fase die nog op die timer wacht, kan ook daarop verdergaan. Zie [als de tijd op is](../concepten/timers.md#als-de-tijd-op-is).
 - Tijdens het afsluiten van de server gaat geen timer af; zo'n timer gaat direct na de herstart af. Timers die in één ronde afgaan, slaat de server in één keer op: mislukt dat, dan gaat er geen af en probeert hij het een seconde later opnieuw.
 
+### Een envelop gaat open
+
+Sinds 0.11. Gaat een envelop open, omdat de laatste inleverde, de deadline verstreek of de host hem opende, dan slaat de server dat op en stuurt hij iedereen de nieuwe snapshot. Die van de host heeft alle inzendingen onder `entries`. Direct daarna krijgt alleen de host:
+
+```json
+{ "type": "sealed.revealed", "id": "bluf", "started_at": 1792656439123, "reason": "complete", "data": { "ronde": 2 } }
+```
+
+De inzendingen staan niet in dit bericht, maar in de snapshot ervoor. Het werkt verder als [`timer.fired`](#een-timer-loopt-af): **minstens één keer**, opnieuw na de eerste snapshot van elke nieuwe verbinding van de host, tot die het bevestigt met [`sealed.ack`](#enveloppen) met dezelfde `id` en `started_at`. Een nieuwe start krijgt altijd een latere `started_at`, dus een oude bevestiging bevestigt hem nooit. De SDK bevestigt zelf en geeft het per pagina één keer door als event `sealed`.
+
 ## Volgorde en bevestiging
 
 Bij een geslaagde mutatie stuurt de server eerst de bijgewerkte snapshot voor jouw rol en daarna de `ack`. De `ack` bevat zelf geen state. Met de feature `dedupe` komt vóór de `ack` wat je nog mist: een snapshot, een klein frame, of niets als je projectie niet veranderde.
@@ -164,8 +200,9 @@ Bij een geslaagde mutatie stuurt de server eerst de bijgewerkte snapshot voor jo
 - **`award`:** de `ack` bevestigt dat de achievement is opgeslagen, of dat de speler hem al had. Er komt geen snapshot bij, want de spelstand verandert niet.
 - **`timer.set` en `timer.clear`:** de `ack` bevestigt dat de wijziging is opgeslagen. De snapshot ervoor houdt dezelfde `version`.
 - **`timer.ack`:** alleen een `ack`, geen snapshot.
+- **`sealed.start`, `sealed.submit`, `sealed.reveal` en `sealed.clear`:** de `ack` bevestigt dat de wijziging is opgeslagen. De snapshot ervoor houdt dezelfde `version`. **`sealed.ack`:** alleen een `ack`.
 
-Snapshots komen ook zonder eigen verzoek binnen: als iemand meedoet, zich klaarzet, verbindt of wegvalt, en sinds 0.10 als een timer afloopt. Die veranderen de versie niet altijd. Met de feature `presence` komen klaarzetten, verbinden en wegvallen als `presence`-frame; een timer geeft altijd een snapshot, want `timers` staat in de projectie.
+Snapshots komen ook zonder eigen verzoek binnen: als iemand meedoet, zich klaarzet, verbindt of wegvalt, sinds 0.10 als een timer afloopt, en sinds 0.11 als iemand inlevert of een envelop opengaat. Die veranderen de versie niet altijd. Met de feature `presence` komen klaarzetten, verbinden en wegvallen als `presence`-frame; een timer geeft altijd een snapshot, want `timers` staat in de projectie.
 
 Realtimeberichten staan buiten deze volgorde. Ze hebben geen `ack`, geen versie en geen vaste plek ten opzichte van snapshots: een event kan vóór of na de snapshot van een bijbehorende actie aankomen. Ook het bericht `achievement` hoort niet bij de spelstand.
 
@@ -206,6 +243,25 @@ Verder:
 
 De SDK vraagt sinds 0.8 om beide features en verwerkt de frames zelf: je krijgt gewoon het event `snapshot`, met een bijgewerkte `client.room`. Zie [de websocketclient](../sdk/realtime-client.md#snapshots).
 
+## Rust
+
+Sinds 0.11 laat een verbinding weten dat haar scherm even rust, bijvoorbeeld terwijl een ander aan de beurt is. De SDK doet dat met [`client.attention()`](../sdk/realtime-client.md#rust); zie [wachtende telefoons laten rusten](../concepten/rust.md).
+
+```json
+{ "type": "attention", "request_id": "attention-3", "awake": false }
+{ "type": "attention", "request_id": "attention-4", "awake": true }
+```
+
+- Rust een verbinding, dan stuurt de server haar geen `rt.value`, geen `rt.reset` en geen `rt.event` met `to` `"all"` of `"players"`. Een event dat aan haar gericht is (`to` met haar speler-id, `"host"` of `"display"`) komt wel, net als haar eigen event met `"echo": true` en `achievement`. Snapshots, `presence`, `version`, `action`, `timer.fired` en acks komen zoals altijd.
+- Wat een rustende verbinding zelf met `rt.emit` en `rt.set` stuurt, gaat gewoon naar de anderen.
+- Op `awake: true` komt eerst één `rt.values` met alle huidige waarden, dan de `ack`. Een `rt.value` of `rt.reset` die al in dat frame zit maar nog onderweg was, slaat de server over: na `rt.values` komt nooit een oudere waarde. Events die nog onderweg waren, komen alsnog; een event dat aan je gericht was, gaat dus niet verloren.
+- Een rust die binnen 250 ms na het wakker worden komt, begint pas als die tijd om is. Word je intussen weer wakker, dan rustte je niet en komt er geen `rt.values`. Zo komt `rt.values` hoogstens vier keer per seconde.
+- `awake` is verplicht en een boolean, anders `invalid_request`. Twee keer hetzelfde geeft alleen een `ack`.
+- De host rust nooit: hij is de scheidsrechter en krijgt na `awake: false` alleen de `ack`.
+- Rust hoort bij de verbinding. Een nieuwe verbinding begint wakker; stuur het dan opnieuw.
+- Niemand anders ziet dat een verbinding rust: het staat niet in `players` of in een snapshot.
+- Een server van vóór 0.11 antwoordt met `invalid_request` voor die `request_id`. Behandel dat als "kan niet" en ga gewoon door.
+
 ## Heartbeat
 
 De server stuurt elke vijftien seconden een websocket-ping. Hoort hij 45 seconden niets van de client (geen pong, ping of bericht), dan sluit hij met `heartbeat_timeout`. Aangesloten apparaten houden zo ook de kamer levend.
@@ -229,7 +285,7 @@ Daarmee schat een client het verschil tussen zijn eigen klok en die van de serve
 
 Loopt een speler of scherm achter op de events, dan krijgt die een verse snapshot, of met de feature `dedupe` alleen wat hij mist. Loopt de host achter, dan sluit de server diens verbinding met `host_lagged`; de host verbindt opnieuw en krijgt dan de actuele stand.
 
-Realtime heeft een eigen wachtrij per kamer van 1024 berichten. Wie daarop achterloopt, mist de oudste realtimeberichten. Dat sluit de verbinding niet en levert ook geen nieuwe snapshot op.
+Realtime heeft een eigen wachtrij per kamer van 1024 berichten. Wie daarop achterloopt, mist de oudste realtimeberichten. Dat sluit de verbinding niet en levert ook geen nieuwe snapshot op. Sinds 0.11 krijgt zo'n verbinding daarna wel één `rt.values` met alle huidige waarden, zodat ze nooit ongemerkt een waarde mist; een `rt.value` of `rt.reset` die daar al in zit en nog in de rij stond, slaat de server over. Een rustende verbinding krijgt die pas als ze wakker wordt. Gemiste events komen niet terug.
 
 ## Budget voor realtime
 

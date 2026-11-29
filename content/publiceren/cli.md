@@ -104,7 +104,7 @@ Elk sjabloon is een werkend spel dat je meteen kunt spelen, met `host_modes: ["p
 | `buzzer` | Wie drukt het snelst nadat de knop groen wordt? Te vroeg telt niet. | [Realtime](../concepten/realtime.md) met de `ts` van de server; de host wacht 150 ms, sorteert en beslist |
 | `beurten` | Om de beurt dobbelen; een 1 kost je de punten van die beurt. | Beurten, een dobbelsteen die de host gooit, spelers die weggaan, overslaan na 30 seconden offline |
 | `leeg` | Een kaal begin: lobby, start, één voorbeeldzet en een einde. | Het kleinste rondje: actie, scheidsrechter, state |
-| `quiz-regels` | De quiz, met de spelregels als één definitie (vanaf Mini Engine 0.10; `me game upload` en `me doctor` waarschuwen bij een oudere server). | [Spelregels als functie](../game-bouwen/spelregels.md): `defineGame`, `runGame` als scheidsrechter en `testGame` in de tests, met een kopie van de SDK in `types/mini-engine.js` |
+| `quiz-regels` | De quiz, met de spelregels als één definitie (vanaf Mini Engine 0.10; `me game upload` en `me doctor` waarschuwen bij een oudere server). | [Spelregels als functie](../game-bouwen/spelregels.md): `defineGame`, `runGame` als scheidsrechter en `testGame` in de tests, met een kopie van de SDK in `types/`: `mini-engine.js`, en `mini-engine-test.js` met `testGame` |
 
 In elk spel staan dezelfde onderdelen: `assets/logic.js` met de spelregels en `tests/logic.test.mjs`, `assets/app.js` met de weergave en de scheidsrechter, `assets/room.js` met verbinding, kamercode en lobby, `assets/texts.js` met alle woorden, `assets/icon.svg`, een README in de taal van het spel, `jsconfig.json` met `types/`, en `.meignore`. Met MiniEngineUI staat de kit in `assets/ui/`.
 
@@ -236,7 +236,7 @@ cd mijn-spel
 me dev
 ```
 
-`me dev` controleert eerst `manifest.json` zoals `me game upload` dat doet en start dan een kleine server die Mini Engine nabootst: kamers, spelers en klaar zijn, state met versies, acties naar de spelleider, realtime, timers, achievements en game-data. In de browser zie je de spelleider, het gedeelde scherm en de spelers naast elkaar. Elke stoel draait op een eigen poort, dus elke speler heeft een eigen sessie, net als op een eigen telefoon. Met **Speler toevoegen** komt er iemand bij, met **Nieuwe kamer** begin je opnieuw.
+`me dev` controleert eerst `manifest.json` zoals `me game upload` dat doet en start dan een kleine server die Mini Engine nabootst: kamers, spelers en klaar zijn, state met versies, acties naar de spelleider, realtime, timers, enveloppen, achievements en game-data. In de browser zie je de spelleider, het gedeelde scherm en de spelers naast elkaar. Elke stoel draait op een eigen poort, dus elke speler heeft een eigen sessie, net als op een eigen telefoon. Met **Speler toevoegen** komt er iemand bij, met **Nieuwe kamer** begin je opnieuw.
 
 | Optie | Wat het doet |
 | --- | --- |
@@ -255,9 +255,11 @@ me dev --set sets/filmavond.json --no-open
 - Pas je iets aan in de map, dan laden de stoelen opnieuw en blijft de kamer bestaan. Een fout in het manifest zie je in het overzicht en in de terminal.
 - Iedere speler telt als speler met een account, zodat je achievements kunt testen. Gekregen achievements verschijnen in de terminal.
 - Sinds CLI 0.10.0 kent `me dev` [timers](../concepten/timers.md) en de servertijd in de bevestiging van een ping, met dezelfde regels en grenzen als Mini Engine 0.10: van 1 seconde tot 7 dagen, en `timer.fired` opnieuw tot de host het bevestigt met `timer.ack`. Loopt een timer af, dan staat in de terminal *Timer answer liep af.* Was de spelleider toen niet verbonden, dan staat erachter dat hij de melding krijgt als hij terug is.
+- `me dev` kent ook [verzegelde enveloppen](../concepten/enveloppen.md), met dezelfde regels en grenzen als Mini Engine 0.11: wie wat ziet, de deadline op zijn eigen klok, vertrekkende spelers, en `sealed.revealed` opnieuw tot de host het bevestigt. De terminal meldt als een envelop opengaat, en waarom. Kan een envelop niet beginnen omdat de kamer vol is (`sealed_limit` of `sealed_too_large`), dan zegt hij dat ook, met de tip om verwerkte enveloppen te wissen met `sealed.clear`.
 - `me dev` let op geheimen die uitlekken: staat een tekst uit een veld met een geheime naam, zoals `antwoord` of `oplossing`, in `host_state`, `player_states` of `data.json` al in `public_state` of bij een andere speler op het moment dat hij geheim wordt, dan meldt de terminal dat en kleurt de plek die het ziet rood. Met `.meleaks` in de map van je spel sta je een lek toe of maak je meer velden geheim. Zie [geheimen die uitlekken](../game-bouwen/testen.md#geheimen-die-uitlekken).
 - Met de schakelaar **Chaos** in het overzicht test je een slechte wifi-avond: per plek op slot (20 seconden offline, daarna vanzelf terug), stil (20 seconden geen verkeer over een open verbinding), 800 ms vertraging per richting, een dubbele actie, de spelleider die ververst en een speler die vertrekt, met budgetmeters voor de state (64 KiB) en realtime (60 berichten per seconde). Zie [slechte wifi nabootsen](../game-bouwen/testen.md#slechte-wifi-nabootsen).
 - Sinds CLI 0.5.1 controleert `me dev` ook het [icoon](../game-bouwen/package-en-manifest.md#icon) en volgt hij de regels voor een [meespelende maker](../concepten/spelleidermodi.md#meespelen-in-een-eigen-spel): diens plek staat klaar en de snapshot heeft `host_player_id`. Sinds CLI 0.5.2 kent `me dev` ook [TV](../concepten/spelleidermodi.md#tv): de host zonder plek die het spel toont.
+- `me dev` laat [wachtende telefoons rusten](../concepten/rust.md) zoals Mini Engine 0.11: roept je spel `client.attention(false)` aan, dan dimt de stoel, een tik kijkt mee, en naast de naam van een rustende speler staat een ring in plaats van een stip. De stoelen houden het scherm niet aan, dus je laptop mag slapen.
 - Alles staat alleen in het geheugen. Stoppen doe je met Ctrl+C.
 - Standaard luistert `me dev` alleen op je eigen computer (`127.0.0.1`). Met `--lan` toont hij ook een adres zoals `http://192.168.1.20:3171/join`, met een QR-code in het overzicht. Een telefoon op hetzelfde wifi opent dat adres, kiest een naam en krijgt een eigen plek; het overzicht toont die plek zonder scherm. Alleen die aanmeldpagina en de plekken van de telefoons staan op het netwerk, en een telefoon kan daar alleen wat een speler nodig heeft. Het overzicht en de andere plekken blijven op je eigen computer. Er doen hoogstens 8 telefoons tegelijk mee; na **Nieuwe kamer** doen ze opnieuw mee via hetzelfde adres. Iedereen op het netwerk kan de aanmeldpagina openen, dus gebruik `--lan` alleen op een netwerk dat je vertrouwt.
 - Het overzicht en elke stoel serveren dezelfde adressen als Mini Engine, zoals `/api/v1/rooms` en `/room/CODE/ROL`. Zo kan een script als `scripts/play.mjs` uit de bouwskill er een kamer mee bespelen; zie [testen](../game-bouwen/testen.md#geautomatiseerde-controles).
@@ -314,8 +316,8 @@ Sinds CLI 0.6.0. Loopt alles langs wat je nodig hebt, als lijst met ✓ en ✗. 
 
 ```text
 ✓ Node.js 22.12.0
-✓ CLI 0.10.0 is de nieuwste versie
-✓ Server https://miniengine.nl (standaard) is bereikbaar, Mini Engine 0.10.0
+✓ CLI 0.11.0 is de nieuwste versie
+✓ Server https://miniengine.nl (standaard) is bereikbaar, Mini Engine 0.11.0
 ✗ Geen dev key voor https://miniengine.nl; uploaden kan nog niet. Spelen met me dev lukt wel.
     Vraag een dev key aan wie de server beheert en log in met: me auth
 ✓ AI-skills staan in ~/.claude/skills
