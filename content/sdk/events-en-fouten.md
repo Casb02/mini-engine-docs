@@ -27,6 +27,7 @@ off(); // afmelden
 | `closed` | `string` | De verbinding is definitief gesloten, met de reden |
 | `achievement` | `{ player_id, achievement: { id, title, description } }` | Sinds 0.5. Iemand in de kamer verdiende een [achievement](../concepten/achievements.md#vieren-in-het-spel) voor het eerst |
 | `throttled` | `{ dropped }` | Sinds 0.5. Er vielen realtimeberichten van jou weg omdat je te veel stuurde; hoogstens eens per 5 seconden |
+| `attention` | `{ awake, by }` | Sinds 0.11. Dit scherm werd wakker of ging [rusten](../concepten/rust.md); `awake: false` pas als de engine de rust bevestigde. `by` is `'game'` (je spel riep `attention()` aan) of `'player'` (de speler tikte om mee te kijken, of keek weer weg) |
 | `timer` | `{ id, deadline, data }` | Sinds 0.10, alleen bij de host van een eigen spel. Een [timer](../concepten/timers.md#als-de-tijd-op-is) liep af; komt direct na de snapshot waarin hij `fired: true` heeft. De SDK bevestigt het zelf |
 
 Realtime-events en -waarden hebben hun eigen handlers: `client.realtime.on` en `client.realtime.onValue`. Zie [realtime](realtime-client.md#realtime).
