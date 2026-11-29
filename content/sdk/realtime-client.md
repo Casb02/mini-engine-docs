@@ -300,7 +300,7 @@ client.on('snapshot', (room) => {
 });
 ```
 
-Roep het alleen aan vanaf een stoel (`room.you.player_id`): de tv en het gedeelde scherm blijven wakker. De host rust op de server nooit, want hij is de scheidsrechter. Een engine of kamerpagina van vóór 0.11 negeert het.
+Roep het alleen aan vanaf een stoel (`room.you.player_id`): de tv en het gedeelde scherm blijven wakker. Roep het aan na `connect()`, bijvoorbeeld bij elke snapshot: pas vanaf dan hoort de SDK de kamerpagina. De host rust op de server nooit, want hij is de scheidsrechter. Een engine of kamerpagina van vóór 0.11 negeert het.
 
 ### Het event `attention`
 

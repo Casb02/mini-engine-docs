@@ -52,6 +52,8 @@ client.on('attention', ({ awake }) => (awake ? bord.start() : bord.stop()));
 client.connect();
 ```
 
+Roep `attention()` aan na het verbinden, zoals hier bij elke snapshot. De SDK hoort de kamerpagina pas na `connect()`: laat een spel het scherm al eerder rusten, dan gaat een tik om mee te kijken in dat gat verloren.
+
 Dezelfde code werkt op de hostpagina als de maker meespeelt (`playing`): zijn stoel staat in `room.you.player_id`. In een `tv`-kamer is `player_id` van de host `null`, en blijft de tv dus wakker. Het sjabloon `beurten` van `me init` doet het zo.
 
 Het event `attention` met `awake: false` komt pas als de engine de rust bevestigde. Tegen een engine van vóór 0.11 dimt er niets, en dan stopt je spel zijn animaties ook niet; `client.awake` blijft daar `true`.
