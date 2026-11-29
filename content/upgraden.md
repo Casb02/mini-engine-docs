@@ -430,11 +430,11 @@ Een voorbeeld van elke stap staat bij [timers en de klok van de server](concepte
 
 ## Van 0.10 naar 0.11
 
-Mini Engine 0.11 laat [wachtende telefoons rusten](concepten/rust.md). Een spel zegt met `client.attention(false)` dat een telefoon even niets hoeft te doen, bijvoorbeeld tijdens de beurt van een ander. De kamerpagina dimt het spel en laat de telefoon op slot gaan, de server stuurt hem geen realtime voor de hele kamer, en `client.attention()` maakt hem weer wakker, met een korte trilling.
+Mini Engine 0.11 laat [wachtende telefoons rusten](concepten/rust.md). Een spel zegt met `client.attention(false)` dat een telefoon even niets hoeft te doen, bijvoorbeeld tijdens de beurt van een ander. De kamerpagina dimt het spel en laat de telefoon op slot gaan, de server stuurt hem geen realtime voor de hele kamer, en `client.attention()` maakt hem weer wakker, met een korte trilling. Daarnaast houdt de server met [verzegelde enveloppen](concepten/enveloppen.md) antwoorden vast tot iedereen heeft ingeleverd, zodat ook een meespelende host bij een bluf of een stemming niets vooraf ziet.
 
 ### Wat je moet doen
 
-Niets. Een spel dat `attention` niet aanroept, werkt precies zoals in 0.10: de kamerpagina houdt het scherm aan en de server stuurt alles.
+Niets. Een spel dat `attention` niet aanroept, werkt precies zoals in 0.10: de kamerpagina houdt het scherm aan en de server stuurt alles. Een spel zonder enveloppen merkt er ook niets van: zijn snapshot is byte voor byte wat hij was.
 
 ### Nieuw, als je wilt
 
@@ -443,6 +443,9 @@ Niets. Een spel dat `attention` niet aanroept, werkt precies zoals in 0.10: de k
 | 0.11 | `client.attention(awake)`, `client.awake` en het event `attention`: een wachtend scherm laten rusten en weer wekken | [Wachtende telefoons laten rusten](concepten/rust.md) |
 | 0.11 | Het websocketbericht `attention`, en `rt.values` opnieuw bij wakker worden | [Rust](api/websocket.md#rust) |
 | 0.11 | `me dev` dimt rustende stoelen en toont een ring bij een rustende speler | [me dev](publiceren/cli.md#me-dev) |
+| 0.11 | `client.sealed`, het event `sealed`, en in `defineGame` `ctx.seal`, `on.sealed` en `game.submit`: antwoorden die de server vasthoudt tot iedereen inleverde | [Verzegelde enveloppen](concepten/enveloppen.md) |
+| 0.11 | `sealed.start`, `sealed.submit`, `sealed.reveal`, `sealed.clear` en `sealed.ack` over de websocket, de routes onder `/api/v1/rooms/{code}/sealed/{id}` en het snapshotveld `sealed`, met de foutcodes `sealed_not_found`, `sealed_closed`, `sealed_submitted`, `sealed_limit` en `sealed_too_large` | [Enveloppen](api/kamers.md#enveloppen) |
+| 0.11 | `me dev` kent enveloppen en geeft een tip als de kamer vol is | [me dev](publiceren/cli.md#me-dev) |
 
 Heeft je spel beurten, dan stap je zo over:
 
@@ -455,3 +458,4 @@ Heeft je spel beurten, dan stap je zo over:
 - Een oudere engine of kamerpagina negeert `attention`; de SDK houdt de foutmelding van die server voor zich.
 - Niemand ziet dat een ander rust: `players` en de snapshot zijn gelijk gebleven.
 - De host rust nooit op de server, dus een scheidsrechter die realtime gebruikt, mist niets.
+- Een eigen websocketclient die `sealed` niet kent, slaat het veld over; het verschijnt alleen in een kamer waarvan het spel enveloppen gebruikt.

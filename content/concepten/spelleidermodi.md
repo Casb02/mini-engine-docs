@@ -53,6 +53,7 @@ Sinds 0.5.1 kan de maker ook in een eigen browserspel meespelen, als het manifes
 - **Plekken.** De plek van de maker telt mee voor `min_players` en `max_players`.
 - **Blijven.** De maker kan niet verwijderd worden en kan de kamer niet verlaten.
 - **Achievements.** De maker verdient op zijn eigen spelersplek achievements zoals elke speler; zie [achievements](achievements.md#eigen-spellen).
+- **Geheimen.** De hostpagina krijgt alle acties en alle `player_states`, dus een meespelende maker kan in zijn ontwikkelaarstools zien wat spelers als actie sturen. Voor antwoorden die iedereen tegelijk inlevert, zoals een bluf of een stem, is er sinds 0.11 de [verzegelde envelop](enveloppen.md): die ziet niemand voordat hij opengaat, de maker ook niet.
 
 Hoe je de hostpagina daarvoor schrijft, staat bij [de browserhost schrijven](../game-bouwen/browserhost.md#als-de-maker-meespeelt).
 
