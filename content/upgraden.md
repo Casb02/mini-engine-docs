@@ -1,14 +1,14 @@
 ---
 title: Upgraden
 nav_title: Upgraden
-description: Wat je met een bestaand spel doet bij de overstap van Mini Engine 0.4 naar 0.5, van 0.5 naar 0.6, van 0.6 naar 0.7, van 0.7 naar 0.8, van 0.8 naar 0.9, van 0.9 naar 0.10 en van 0.10 naar 0.11, en welke SDK en CLI daarbij horen.
+description: Wat je met een bestaand spel doet bij de overstap van Mini Engine 0.4 naar 0.5, van 0.5 naar 0.6, van 0.6 naar 0.7, van 0.7 naar 0.8, van 0.8 naar 0.9, van 0.9 naar 0.10, van 0.10 naar 0.11 en van 0.11 naar 0.12, en welke SDK en CLI daarbij horen.
 section: Start
 order: 2
 ---
 
 # Upgraden
 
-Mini Engine, de SDK en de CLI krijgen af en toe een nieuwe versie. Op deze pagina staat per stap wat je met een bestaand spel moet doen, wat er nieuw is als je het wilt gebruiken, en wat vanzelf goed gaat. Sla je een versie over, loop dan de stappen na elkaar door. Van 0.4 naar 0.11 zijn het er zeven.
+Mini Engine, de SDK en de CLI krijgen af en toe een nieuwe versie. Op deze pagina staat per stap wat je met een bestaand spel moet doen, wat er nieuw is als je het wilt gebruiken, en wat vanzelf goed gaat. Sla je een versie over, loop dan de stappen na elkaar door. Van 0.4 naar 0.12 zijn het er acht.
 
 Een spel dat werkte, blijft werken. Manifests, kamers en sets van een oudere versie blijven geldig, en nieuwe velden zijn optioneel. De meeste stappen gaan over je gereedschap, je links en hoe je spel op een telefoon past.
 
@@ -46,8 +46,9 @@ Deze versies horen bij elkaar:
 | 0.9.0 | 0.7.2 | 0.9.0 |
 | 0.10.0 | 0.8.0 | 0.10.0 |
 | 0.11.0 | 0.9.0 | 0.11.0 |
+| 0.12.0 | 0.9.0 | 0.11.0 |
 
-De client in de SDK bleef van 0.5.0 tot en met 0.6.0 gelijk; die versies brachten types, startsjablonen en skills. SDK 0.7.0 geeft `ApiClient` drie methoden voor afbeeldingen erbij, en SDK 0.7.1 een om ruimte voor afbeeldingen aan te vragen. In SDK 0.7.2 sturen `getGames()` en `getGame(id)` de accountsessie mee, zodat ook [privéspellen](publiceren/overzicht.md#privespellen) meekomen. Mini Engine 0.6 en 0.7 serveren de client van SDK 0.5.2, die verder gelijk is; Mini Engine 0.8 serveert SDK 0.7.0, Mini Engine 0.9 SDK 0.7.2, Mini Engine 0.10 SDK 0.8.0 en Mini Engine 0.11 SDK 0.9.0, ook op `/sdk/mini-engine.d.ts`. SDK 0.8.0 verwerkt de kleine frames van Mini Engine 0.10 zelf in `client.room` en geeft de websocketclient [timers](concepten/timers.md) en de klok van de server: `client.timers` en `client.clock`. Een spelpagina heeft de methoden van SDK 0.7 niet nodig: afbeeldingen uploadt een speler in de set-editor, en privéspellen toont de site zelf. `client.timers` en `client.clock` gebruikt een spelpagina wel; die krijgt ze van een server met 0.10. SDK 0.9.0 geeft de websocketclient [rust](concepten/rust.md) en [verzegelde enveloppen](concepten/enveloppen.md): `client.attention()` en `client.sealed`, die een spelpagina krijgt van een server met 0.11. `testGame` staat sinds SDK 0.9.0 niet meer in de SDK die de server serveert, maar in de test-entry van het pakket. Haal de types voor je eigen kopie uit SDK 0.9.0, zoals hieronder.
+De client in de SDK bleef van 0.5.0 tot en met 0.6.0 gelijk; die versies brachten types, startsjablonen en skills. SDK 0.7.0 geeft `ApiClient` drie methoden voor afbeeldingen erbij, en SDK 0.7.1 een om ruimte voor afbeeldingen aan te vragen. In SDK 0.7.2 sturen `getGames()` en `getGame(id)` de accountsessie mee, zodat ook [privéspellen](publiceren/overzicht.md#privespellen) meekomen. Mini Engine 0.6 en 0.7 serveren de client van SDK 0.5.2, die verder gelijk is; Mini Engine 0.8 serveert SDK 0.7.0, Mini Engine 0.9 SDK 0.7.2, Mini Engine 0.10 SDK 0.8.0, en Mini Engine 0.11 en 0.12 SDK 0.9.0, ook op `/sdk/mini-engine.d.ts`. SDK 0.8.0 verwerkt de kleine frames van Mini Engine 0.10 zelf in `client.room` en geeft de websocketclient [timers](concepten/timers.md) en de klok van de server: `client.timers` en `client.clock`. Een spelpagina heeft de methoden van SDK 0.7 niet nodig: afbeeldingen uploadt een speler in de set-editor, en privéspellen toont de site zelf. `client.timers` en `client.clock` gebruikt een spelpagina wel; die krijgt ze van een server met 0.10. SDK 0.9.0 geeft de websocketclient [rust](concepten/rust.md) en [verzegelde enveloppen](concepten/enveloppen.md): `client.attention()` en `client.sealed`, die een spelpagina krijgt van een server met 0.11. `testGame` staat sinds SDK 0.9.0 niet meer in de SDK die de server serveert, maar in de test-entry van het pakket. Haal de types voor je eigen kopie uit SDK 0.9.0, zoals hieronder.
 
 Een nieuwere CLI en SDK werken met Mini Engine 0.5 en nieuwer. Wat een nieuwere versie van de server vraagt, staat er in deze documentatie steeds bij, zoals *sinds 0.5.1*. Zie ook [versies](sdk/overzicht.md#versies) bij de SDK.
 
@@ -503,3 +504,37 @@ Heeft je spel beurten, dan stap je zo over:
 4. Laat je schermen rusten, dan laat je spel zijn eigen wake lock los zolang `client.awake` `false` is, en ziet een rustende stoel er goed uit als de speler tikt om mee te kijken.
 5. Een eigen websocketclient slaat `sealed` en `sealed.revealed` over of verwerkt ze, en neemt `rt.values` ook midden in een verbinding over.
 6. Heb je iets aangepast, dan heeft je spel een nieuwe `version` en is het geüpload met `--activate`.
+
+## Van 0.11 naar 0.12
+
+Mini Engine 0.12 is ook een [Discord-activiteit](concepten/discord.md). Vrienden in een voicekanaal openen Mini Engine via de App Launcher van Discord. Wie als eerste binnen is, kiest een spel en wordt spelleider; wie daarna komt, krijgt vanzelf een stoel met zijn Discord-naam, zonder kamercode. Na herladen of op een ander apparaat zit je weer op dezelfde stoel. Er kwam geen nieuwe SDK en geen nieuwe CLI: bij 0.12 horen SDK 0.9.0 en CLI 0.11.0, en de server serveert dezelfde `/sdk/mini-engine.js` als 0.11.
+
+### Wat je moet doen
+
+Niets. Je spel, je gereedschap en je types blijven zoals bij 0.11. In Discord draait een spel in hetzelfde iframe als op een kamerpagina, en het vindt zijn stoel op dezelfde manier: `loadSession(code, role)` met de code uit `?room=`.
+
+**Wil je je spel in Discord?** De kiezer toont alleen openbare spellen met `playing` in `host_modes`, want de kiezer speelt mee en is de scheidsrechter. Welke spellen erin staan, bepaalt de beheerder van de server. Loop daarna [waar je op let](concepten/discord.md#waar-je-op-let) na: de formaten van het venster, een spelleider die even weg is, en rechten die Discord kan weigeren.
+
+### Nieuw, als je wilt
+
+| Sinds | Wat | Lees verder |
+| --- | --- | --- |
+| 0.12.0 | Mini Engine als Discord-activiteit: spelen in een voicekanaal met je Discord-account, zonder kamercode, en na herladen dezelfde stoel | [Spelen in Discord](concepten/discord.md) |
+| 0.12.0 | Een openbaar spel met `playing` in `host_modes` kan in de kiezer van de activiteit staan | [Wat er anders is](concepten/discord.md#wat-er-anders-is) |
+
+### Geen actie nodig
+
+- Op miniengine.nl verandert niets: de startpagina, de kamerpagina, meedoen met een code en de websocket werken zoals in 0.11. De activiteit draait op een eigen adres en staat pas aan als de beheerder van de server hem instelt.
+- Een kamer uit Discord is een gewone kamer in `playing`, zonder gedeeld scherm en zonder later instappen. Je spel ziet dezelfde snapshot als anders, met de stoel van de kiezer in `host_player_id`.
+- Herlaadt iemand in Discord, dan krijgt hij dezelfde stoel met een nieuw token, en het oude token stopt meteen. Voor je spel is dat een speler die opnieuw verbindt.
+- Discord-spelers zijn gasten. Ze krijgen geen achievements, en hun potjes staan niet bij "laatst gespeeld".
+- De SDK op `/sdk/mini-engine.js` is dezelfde SDK 0.9.0 als in 0.11. Het manifest, de regels voor uploads, snapshots, realtime, timers, rust, enveloppen, achievements, eigen sets en privéspellen zijn gelijk gebleven.
+- `me dev` heeft geen Discord-modus. CLI 0.11.0 blijft de nieuwste, dus `me doctor` meldt geen nieuwere CLI.
+
+### Checklist
+
+1. De CLI is 0.11.0 en `types/mini-engine.d.ts` komt uit SDK 0.9.0, zoals bij 0.11. Er is niets nieuws te installeren.
+2. `me doctor` meldt Mini Engine 0.12.0 op de server.
+3. Wil je je spel in Discord, dan is het openbaar, heeft het `playing` in `host_modes`, en staat het in de kiezer van de server.
+4. Je spel vangt een geweigerd fullscreen, klembord, wake lock of autoplay op, en past in een groot liggend venster en op een telefoon.
+5. Heb je iets aangepast, dan heeft je spel een nieuwe `version` en is het geüpload met `--activate`.
