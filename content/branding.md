@@ -8,7 +8,7 @@ order: 1
 # Branding
 
 <div class="downloads">
-  <a class="download" href="{{root}}downloads/MiniEngine-Brandbook.pdf" download><strong>Brandbook</strong><span>pdf, 26 pagina's, 3,5 MB</span></a>
+  <a class="download" href="{{root}}downloads/MiniEngine-Brandbook.pdf" download><strong>Brandbook</strong><span>pdf, 26 pagina's, 3,6 MB</span></a>
   <a class="download" href="{{root}}downloads/MiniEngine-logos.zip" download><strong>Logobestanden</strong><span>zip met woordmerken, productmerken, app-iconen en tokens</span></a>
 </div>
 
@@ -77,7 +77,7 @@ Het extra teken staat in Steen op licht en in Nevel op donker, net als het produ
 
 **Vonk is schaars.** Alleen voor het symbool op donker en voor signalen die iets *nu* betekenen: live, klaar, jij bent aan de beurt, de focusring. Nooit als vlakvulling van grote delen, nooit als tekstkleur op licht. Op een scherm staat Vonk op één plek: je stoel, de nieuwste sticker, de winnaar of de rand om de startknop.
 
-Elk spel heeft een doos in een eigen kleur; dezelfde kleur gebruik je voor de pion van een speler en voor stickers en stempels. Er zijn acht doos-kleuren, van Kobalt (`#2456D6`) tot Bes (`#56607E`). Kalk-tekst haalt op elk AA. Alle waarden staan in `tokens.css` in de logobestanden.
+Elk spel staat op de site als een doos in een van twintig doos-kleuren, van Kers (`#AC2B4D`) via Goud, Varen, Zee en Kobalt (`#2456D6`) tot Pruim (`#A3327C`). Sinds engine 0.13 kiest de engine de kleur zelf uit het icoon van het spel (`box_color`). Bes (`#56607E`) is de enige grijze doos en alleen voor een icoon zonder tint. Stickers en stempels nemen de kleur van hun doos; pionnen houden de acht kleuren van v1.2. Kalk-tekst haalt op elke doos AA, en Vonk is nooit een doos-kleur. Alle waarden staan in `tokens.css` in de logobestanden.
 
 ## Type
 
