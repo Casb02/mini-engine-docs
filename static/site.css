@@ -1172,9 +1172,29 @@ blockquote > :last-child {
     border-radius: var(--me-r-vlak);
   }
   .toc-inline summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     cursor: pointer;
     font-family: var(--me-display);
     font-weight: 500;
+    list-style: none;
+  }
+  .toc-inline summary::-webkit-details-marker {
+    display: none;
+  }
+  .toc-inline summary::after {
+    content: "";
+    width: 0.45em;
+    height: 0.45em;
+    margin-right: 4px;
+    border-right: 2px solid var(--muted);
+    border-bottom: 2px solid var(--muted);
+    transform: translateY(-0.15em) rotate(45deg);
+    transition: transform 0.15s var(--me-ease);
+  }
+  .toc-inline[open] summary::after {
+    transform: translateY(0.1em) rotate(-135deg);
   }
   .toc-inline[open] summary {
     margin-bottom: var(--me-s2);
@@ -1286,6 +1306,18 @@ blockquote > :last-child {
   }
   .productmerken {
     grid-template-columns: 1fr 1fr;
+  }
+  /* Smalle tabellen: minder binnenruimte, en een lang pad breekt na een schuine streep. */
+  th,
+  td {
+    padding: 10px 12px;
+  }
+  td code {
+    white-space: normal;
+    overflow-wrap: normal;
+  }
+  td:first-child {
+    min-width: 7rem;
   }
   .tv-code span {
     padding-bottom: 5px;
