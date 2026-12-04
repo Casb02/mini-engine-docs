@@ -8,11 +8,11 @@ order: 1
 # Branding
 
 <div class="downloads">
-  <a class="download" href="{{root}}downloads/MiniEngine-Brandbook.pdf" download><strong>Brandbook</strong><span>pdf, 16 pagina's, 1,6 MB</span></a>
+  <a class="download" href="{{root}}downloads/MiniEngine-Brandbook.pdf" download><strong>Brandbook</strong><span>pdf, 26 pagina's, 3,5 MB</span></a>
   <a class="download" href="{{root}}downloads/MiniEngine-logos.zip" download><strong>Logobestanden</strong><span>zip met woordmerken, productmerken, app-iconen en tokens</span></a>
 </div>
 
-Mini Engine heeft een rustige schil en laat elk spel zijn eigen sfeer meebrengen. Deze pagina vat de merkregels samen voor wie een spel, een scherm of een presentatie maakt.
+Mini Engine heeft een rustige schil en laat elk spel zijn eigen sfeer meebrengen. Sinds versie 1.2 (december 2026) is het merk blauw: donker is diep blauw met één zachte gloed, licht is koel wit. Deze pagina vat de merkregels samen voor wie een spel, een scherm of een presentatie maakt.
 
 ## Naam
 
@@ -29,10 +29,10 @@ Mini Engine heeft een rustige schil en laat elk spel zijn eigen sfeer meebrengen
 
 Het woordmerk zet *mini* in Space Grotesk SemiBold en *engine* in een lichtere toon, gevolgd door het symbool: acht afgeronde spaken die in het midden samenkomen. Eén middelpunt, acht stoelen eromheen.
 
-- Op licht: *mini* in Inkt, *engine* in Steen, het symbool in Inkt.
+- Op licht: *mini* in Inkt, *engine* in Steen, het symbool in Blauw.
 - Op donker: *mini* in Kalk, *engine* in Nevel, het symbool in Vonk.
 - Houd rondom minstens de x-hoogte vrij. Het woordmerk is minimaal 96 pixels breed.
-- Niet doen: het symbool vervangen door een tekstteken, de kleuren omdraaien, het woordmerk in hoofdletters zetten, schaduwen of verlopen toevoegen.
+- Niet doen: het symbool vervangen door een tekstteken, de letters geel of blauw maken, Vonk op een lichte grond zetten, het woordmerk in hoofdletters zetten, schaduwen of verlopen toevoegen.
 
 Deze site gebruikt het woordmerk en het symbool voor licht en donker: [woordmerk licht]({{root}}brand/woordmerk-licht.svg), [woordmerk donker]({{root}}brand/woordmerk-donker.svg), [symbool licht]({{root}}brand/symbool-licht.svg) en [symbool donker]({{root}}brand/symbool-donker.svg). De [logobestanden]({{root}}downloads/MiniEngine-logos.zip) bevatten ook de `currentColor`-varianten, de lockups en productmerken voor SDK, CLI en Docs, de app-iconen, de avatars en de design tokens (`tokens.css`).
 
@@ -52,32 +52,44 @@ Mini Engine bestaat uit vier producten. Elk product heeft een eigen merk: het sy
 - **CLI**: een prompt voor het symbool, zoals in de terminal.
 - **Docs**: het symbool als voetnoot bij een paar regels tekst.
 
-Het extra teken staat in Steen op licht en in Nevel op donker, net als het productwoord in de lockup (*miniengine✳ sdk*). Het symbool zelf blijft Inkt op licht en Vonk op donker. Onder 48 pixels, zoals in een favicon, staat bij elk product alleen het symbool.
+Het extra teken staat in Steen op licht en in Nevel op donker, net als het productwoord in de lockup (*miniengine✳ sdk*). Het symbool zelf blijft Blauw op licht en Vonk op donker. Onder 48 pixels, zoals in een favicon, staat bij elk product alleen het symbool.
 
 ## Kleur
 
 <ul class="swatches">
-  <li><span class="chip" style="background:#EEF0EC"></span><b>Kalk</b><code>#EEF0EC</code> paginagrond</li>
-  <li><span class="chip" style="background:#FAFBF9"></span><b>Wit</b><code>#FAFBF9</code> vlakken en invoervelden</li>
-  <li><span class="chip" style="background:#1E2823"></span><b>Inkt</b><code>#1E2823</code> tekst, primaire knop, donkere grond</li>
-  <li><span class="chip" style="background:#141B17"></span><b>Nacht</b><code>#141B17</code> diepste grond, tv-scherm</li>
-  <li><span class="chip" style="background:#6F7A72"></span><b>Steen</b><code>#6F7A72</code> secundaire tekst</li>
-  <li><span class="chip" style="background:#9DA79F"></span><b>Nevel</b><code>#9DA79F</code> secundaire tekst op donker</li>
-  <li><span class="chip" style="background:#D5DAD4"></span><b>Lijn</b><code>#D5DAD4</code> haarlijnen en randen</li>
+  <li><span class="chip" style="background:#F0F4FB"></span><b>Dag</b><code>#F0F4FB</code> paginagrond in licht</li>
+  <li><span class="chip" style="background:#EEF2FA"></span><b>Kalk</b><code>#EEF2FA</code> tekst op donker en op dozen</li>
+  <li><span class="chip" style="background:#FBFCFF"></span><b>Wit</b><code>#FBFCFF</code> vlakken en invoervelden</li>
+  <li><span class="chip" style="background:#F7F9FD"></span><b>Papier</b><code>#F7F9FD</code> kaartjes en vellen, ook in donker licht</li>
+  <li><span class="chip" style="background:#D3DAEA"></span><b>Lijn</b><code>#D3DAEA</code> haarlijnen en randen</li>
+  <li><span class="chip" style="background:#9AA6C0"></span><b>Nevel</b><code>#9AA6C0</code> secundaire tekst op donker</li>
+  <li><span class="chip" style="background:#68738C"></span><b>Steen</b><code>#68738C</code> engine in het woordmerk, grote secundaire tekst</li>
+  <li><span class="chip" style="background:#55607A"></span><b>Grafiet</b><code>#55607A</code> kleine secundaire tekst op licht</li>
+  <li><span class="chip" style="background:#131C33"></span><b>Inkt</b><code>#131C33</code> tekst, donkere grond van iconen</li>
+  <li><span class="chip" style="background:#0D1530"></span><b>Avond</b><code>#0D1530</code> paginagrond in donker</li>
+  <li><span class="chip" style="background:#0B1226"></span><b>Nacht</b><code>#0B1226</code> diepste grond, tv-scherm, het spel</li>
+  <li><span class="chip" style="background:#2458E6"></span><b>Blauw</b><code>#2458E6</code> het symbool op licht, actie en focus op licht</li>
+  <li><span class="chip" style="background:#5D8DFF"></span><b>Gloed</b><code>#5D8DFF</code> actie op donker, de gloed</li>
   <li><span class="chip" style="background:#F2C230"></span><b>Vonk</b><code>#F2C230</code> accent</li>
-  <li><span class="chip" style="background:#2F7A4F"></span><b>Goed</b><code>#2F7A4F</code> bevestiging</li>
-  <li><span class="chip" style="background:#B23A2B"></span><b>Fout</b><code>#B23A2B</code> fouten</li>
+  <li><span class="chip" style="background:#1F7A4A"></span><b>Goed</b><code>#1F7A4A</code> bevestiging (op donker <code>#6FCF8F</code>)</li>
+  <li><span class="chip" style="background:#B23A2B"></span><b>Fout</b><code>#B23A2B</code> fouten (op donker <code>#F09A8E</code>)</li>
 </ul>
 
-**Vonk is schaars.** Alleen voor het symbool op donker en voor signalen die iets *nu* betekenen: live, klaar, jij bent aan de beurt, de focusring. Nooit als vlakvulling van grote delen, nooit als tekstkleur op licht.
+**Vonk is schaars.** Alleen voor het symbool op donker en voor signalen die iets *nu* betekenen: live, klaar, jij bent aan de beurt, de focusring. Nooit als vlakvulling van grote delen, nooit als tekstkleur op licht. Op een scherm staat Vonk op één plek: je stoel, de nieuwste sticker, de winnaar of de rand om de startknop.
+
+Elk spel heeft een doos in een eigen kleur; dezelfde kleur gebruik je voor de pion van een speler en voor stickers en stempels. Er zijn acht doos-kleuren, van Kobalt (`#2456D6`) tot Bes (`#56607E`). Kalk-tekst haalt op elk AA. Alle waarden staan in `tokens.css` in de logobestanden.
 
 ## Type
 
-- **Space Grotesk** (500 en 600): het woordmerk, koppen, kamercodes, scores en andere cijfers.
+- **Space Grotesk** (500, 600 en 700): het woordmerk, koppen, kamercodes, scores en andere cijfers.
 - **DM Sans** (400, 500 en 600): lopende tekst en interface.
 - **Code**: de systeem-monospace (`ui-monospace`, SF Mono, Menlo).
 
 Beide lettertypes vallen onder de SIL Open Font License en worden zelf gehost; de engine laadt niets van Google Fonts of een andere CDN. Schrijf in zinnen: sentence case, geen labels in hoofdletters boven koppen.
+
+## Interface
+
+De interface heet Speeltafel: de site is de tafel waaraan je speelt. Spellen zijn dozen, de kamercode leg je met letterblokjes, je pion en je naamkaartje staan aan tafel, en achievements zijn stickers en stempels in je album. Knoppen hebben een lip die indrukt. Er is één zachte gloed, geen glas en geen blur, en niets beweegt eindeloos. Het brandbook laat alle onderdelen zien.
 
 ## Principes
 
