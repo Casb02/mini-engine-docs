@@ -1,3 +1,12 @@
+/* Mini Engine Docs, huisstijl v1.2 (blauw).
+   Toon: de docs zijn stil. Een Dag- of Avond-grond zonder gloed, vlakken met een haarlijn, koppen in
+   Space Grotesk 500 en knoppen met een lip, verder geen voorwerpen. Alleen de startpagina (layout-home)
+   is een Speeltafel: één zachte gloed van rechtsboven, koppen in 700 en het tv-scherm met letterblokjes
+   en naamkaartjes.
+   Rust: geen backdrop-filter, geen blur en geen eindeloze animaties. Beweging alleen bij hover, focus
+   en indrukken; bij prefers-reduced-motion staat alles stil.
+   Licht en donker volgen het systeem (prefers-color-scheme), net als de rest van de site. */
+
 @font-face {
   font-family: "DM Sans";
   font-style: normal;
@@ -13,16 +22,25 @@
   src: url("fonts/space-grotesk.ttf") format("truetype");
 }
 
+/* ---------- tokens ----------
+   Merkkleuren (--me-*) zijn vast. Componenten gebruiken alleen de rollen eronder; donker zet alleen
+   rollen opnieuw. */
 :root {
-  --me-kalk: #eef0ec;
-  --me-wit: #fafbf9;
-  --me-inkt: #1e2823;
-  --me-nacht: #141b17;
-  --me-steen: #6f7a72;
-  --me-nevel: #9da79f;
-  --me-lijn: #d5dad4;
+  --me-dag: #f0f4fb;
+  --me-kalk: #eef2fa;
+  --me-wit: #fbfcff;
+  --me-papier: #f7f9fd;
+  --me-lijn: #d3daea;
+  --me-nevel: #9aa6c0;
+  --me-steen: #68738c;
+  --me-grafiet: #55607a;
+  --me-inkt: #131c33;
+  --me-avond: #0d1530;
+  --me-nacht: #0b1226;
+  --me-blauw: #2458e6;
+  --me-gloed: #5d8dff;
   --me-vonk: #f2c230;
-  --me-goed: #2f7a4f;
+  --me-goed: #1f7a4a;
   --me-fout: #b23a2b;
 
   --me-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
@@ -46,62 +64,124 @@
   --me-s7: 48px;
   --me-s8: 72px;
 
-  --me-r-klein: 6px;
+  /* Vorm: rond */
+  --me-r-klein: 10px;
+  --me-r-knop: 12px;
   --me-r-vlak: 14px;
+  --me-r-doos: 18px;
   --me-r-pil: 999px;
+  --me-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
-  --bg: var(--me-kalk);
+  /* Papier blijft in beide thema's licht */
+  --paper: var(--me-papier);
+  --paper-2: #e3e9f5;
+  --paper-ink: var(--me-inkt);
+
+  /* Rollen, licht */
+  --bg: var(--me-dag);
+  --gloed: radial-gradient(1000px 560px at 78% -120px, rgb(36 88 230 / 0.1), transparent 70%);
+  --rand: var(--me-wit);
+  --rand-edge: #dde4f1;
   --surface: var(--me-wit);
+  --raised: #ffffff;
   --text: var(--me-inkt);
-  --muted: #5d6860;
-  --line: var(--me-lijn);
-  --code-bg: #e3e7e2;
-  --code-text: #1e2823;
-  --syn-comment: #66716a;
-  --syn-keyword: #8b3a1a;
-  --syn-string: #2a6b45;
-  --syn-number: #7a5a00;
-  --syn-title: #23558a;
-  --syn-attr: #5b3d86;
-  --syn-type: #1d6767;
+  --muted: var(--me-grafiet);
+  --line: rgb(19 28 51 / 0.12);
+  --line-2: rgb(19 28 51 / 0.28);
+  --sunk: rgb(19 28 51 / 0.06);
+  --sunk-shade: inset 0 1px 2px rgb(19 28 51 / 0.12);
+  --table-head: rgb(19 28 51 / 0.035);
+  --primary: var(--me-blauw);
+  --primary-ink: #ffffff;
+  --primary-lip: #173a9e;
+  --quiet-lip: rgb(19 28 51 / 0.16);
+  --focus: var(--me-blauw);
+  --good: var(--me-goed);
+  --bad: var(--me-fout);
   --link: var(--me-inkt);
-  --link-line: #9da79f;
+  --link-line: rgb(36 88 230 / 0.45);
+  --link-hover: var(--me-blauw);
+  --selection: rgb(36 88 230 / 0.18);
+  --drop: 0 1px 2px rgb(19 28 51 / 0.08), 0 10px 22px -12px rgb(19 28 51 / 0.3);
+  --drop-hi: 0 2px 4px rgb(19 28 51 / 0.08), 0 24px 40px -18px rgb(19 28 51 / 0.36);
+
+  /* Code: een vlak dat in de tafel ligt. Elke syntaxkleur haalt AA (4,5:1) op --code-bg. */
+  --code-bg: #eaeff8;
+  --code-edge: transparent;
+  --code-text: var(--me-inkt);
+  --inline-code-bg: rgb(19 28 51 / 0.07);
+  --syn-comment: #55607a; /* Grafiet */
+  --syn-keyword: #6a45c9; /* Violet */
+  --syn-string: #0c6e53; /* Mos, een tint dieper */
+  --syn-number: #8a500f; /* Hout, een tint dieper */
+  --syn-title: #2456d6; /* Kobalt */
+  --syn-attr: #a3327c; /* Pruim */
+  --syn-type: #0a6677; /* Zee, een tint dieper */
+  --syn-deletion: #a63b28; /* Klei, een tint dieper */
+
+  /* Het tv-scherm op de startpagina: in beide thema's Nacht */
   --tv: var(--me-nacht);
   --tv-text: var(--me-kalk);
   --tv-muted: var(--me-nevel);
-  --focus-outer: var(--me-inkt);
+  --tv-edge: transparent;
 
   --measure: 42rem;
   --sidebar: 15rem;
   --tocw: 15rem;
   --header-h: 64px;
 
-  color-scheme: light dark;
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: var(--me-nacht);
-    --surface: var(--me-inkt);
+    --bg: var(--me-avond);
+    --gloed: radial-gradient(1100px 640px at 72% -140px, rgb(93 141 255 / 0.2), transparent 70%);
+    --rand: #0a1126;
+    --rand-edge: #1a2444;
+    --surface: #151f3f;
+    --raised: #1c2850;
     --text: var(--me-kalk);
     --muted: var(--me-nevel);
-    --line: #2c3731;
-    --code-bg: #1c2520;
-    --code-text: #e4e8e2;
-    --syn-comment: #8a958d;
-    --syn-keyword: #f0a07a;
-    --syn-string: #93d4a8;
-    --syn-number: #f2c230;
-    --syn-title: #8fbbe8;
-    --syn-attr: #c9aef0;
-    --syn-type: #7fd0c8;
+    --line: rgb(238 242 250 / 0.1);
+    --line-2: rgb(238 242 250 / 0.26);
+    --sunk: rgb(0 0 0 / 0.26);
+    --sunk-shade: inset 0 1px 3px rgb(0 0 0 / 0.4);
+    --table-head: rgb(238 242 250 / 0.04);
+    --primary: var(--me-gloed);
+    --primary-ink: #081026;
+    --primary-lip: #2f55c0;
+    --quiet-lip: rgb(0 0 0 / 0.45);
+    --focus: var(--me-vonk);
+    --good: #6fcf8f;
+    --bad: #f09a8e;
     --link: var(--me-kalk);
-    --link-line: #6f7a72;
-    --tv: #0d1310;
-    --focus-outer: var(--me-nacht);
+    --link-line: rgb(93 141 255 / 0.6);
+    --link-hover: #8fb0ff;
+    --selection: rgb(93 141 255 / 0.35);
+    --drop: 0 1px 0 rgb(0 0 0 / 0.25), 0 12px 24px -10px rgb(0 0 0 / 0.6);
+    --drop-hi: 0 2px 0 rgb(0 0 0 / 0.25), 0 28px 44px -16px rgb(0 0 0 / 0.7);
+
+    --code-bg: #0a1126;
+    --code-edge: rgb(238 242 250 / 0.1);
+    --code-text: #e4e9f5;
+    --inline-code-bg: rgb(238 242 250 / 0.08);
+    --syn-comment: #9aa6c0; /* Nevel */
+    --syn-keyword: #b9a4f7;
+    --syn-string: #7fd6b0;
+    --syn-number: #e8b074;
+    --syn-title: #8fb0ff;
+    --syn-attr: #ee9acb;
+    --syn-type: #6fcfdc;
+    --syn-deletion: #f09a8e;
+
+    --tv-edge: rgb(238 242 250 / 0.1);
+
+    color-scheme: dark;
   }
 }
 
+/* ---------- basis ---------- */
 *,
 *::before,
 *::after {
@@ -112,6 +192,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--header-h) + var(--me-s4));
+  background-color: var(--bg);
 }
 
 body {
@@ -125,6 +206,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+::selection {
+  background: var(--selection);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -132,10 +217,8 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid var(--me-vonk);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 5px var(--focus-outer);
-  border-radius: 3px;
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
 }
 
 .skip {
@@ -143,16 +226,20 @@ body {
   left: var(--me-s4);
   top: -100px;
   z-index: 20;
-  padding: var(--me-s2) var(--me-s4);
-  background: var(--me-inkt);
-  color: var(--me-kalk);
+  padding: 10px 18px;
+  background: var(--primary);
+  color: var(--primary-ink);
   border-radius: var(--me-r-klein);
+  box-shadow: 0 3px 0 var(--primary-lip);
+  font-weight: 600;
   text-decoration: none;
 }
 .skip:focus {
   top: var(--me-s3);
 }
 
+/* ---------- kopbalk: de tafelrand ----------
+   Effen, zonder glas: een vlak in Wit (licht) of de diepe rand (donker) met één haarlijn. */
 .site-header {
   position: sticky;
   top: 0;
@@ -163,51 +250,57 @@ body {
   gap: var(--me-s4);
   height: var(--header-h);
   padding: 0 clamp(var(--me-s4), 3vw, var(--me-s6));
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--line);
+  background: var(--rand);
+  border-bottom: 1px solid var(--rand-edge);
 }
 
 .brand {
   display: inline-flex;
-  align-items: baseline;
-  gap: 10px;
-  text-decoration: none;
-  color: var(--muted);
+  align-items: center;
+  flex: none;
   padding: var(--me-s1) 0;
+  border-radius: 6px;
+  line-height: 0;
+  text-decoration: none;
 }
 .brand img {
   display: block;
-  width: 132px;
+  width: 183px;
   height: auto;
-  align-self: center;
-}
-.brand-docs {
-  font-family: var(--me-display);
-  font-weight: 500;
-  font-size: 1rem;
-  letter-spacing: -0.01em;
-  padding-left: 10px;
-  border-left: 1px solid var(--line);
-  line-height: 1.1;
-  align-self: center;
 }
 
+/* Een stille knop met een lip, zoals .knop.stil.klein op de site */
 .header-pdf {
-  font-size: 0.9375rem;
-  color: var(--text);
-  text-decoration: none;
-  padding: 6px 12px;
-  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
   border-radius: var(--me-r-klein);
+  background: var(--raised);
+  color: var(--text);
+  box-shadow:
+    inset 0 0 0 1px var(--line-2),
+    0 3px 0 var(--quiet-lip);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
   white-space: nowrap;
+  transition:
+    translate 0.12s var(--me-ease),
+    box-shadow 0.12s var(--me-ease);
 }
 .header-pdf:hover {
-  border-color: var(--muted);
+  box-shadow:
+    inset 0 0 0 1px var(--text),
+    0 3px 0 var(--quiet-lip);
+}
+.header-pdf:active {
+  translate: 0 3px;
+  box-shadow: inset 0 0 0 1px var(--line-2);
 }
 
-
+/* ---------- indeling ---------- */
 .shell {
   display: grid;
   grid-template-columns: var(--sidebar) minmax(0, 1fr);
@@ -229,13 +322,14 @@ body {
   max-width: 48rem;
 }
 
+/* ---------- zijbalk ---------- */
 .sidebar {
   position: sticky;
   top: var(--header-h);
   align-self: start;
   max-height: calc(100vh - var(--header-h));
   overflow-y: auto;
-  padding: var(--me-s7) var(--me-s2) var(--me-s7) 0;
+  padding: var(--me-s7) var(--me-s1) var(--me-s7) 0;
   scrollbar-width: thin;
 }
 
@@ -243,7 +337,8 @@ body {
   margin-top: var(--me-s5);
 }
 .nav-heading {
-  margin: 0 0 var(--me-s2);
+  margin: 0 0 var(--me-s1);
+  padding-left: 10px;
   font-family: var(--me-display);
   font-weight: 600;
   font-size: 0.9375rem;
@@ -252,6 +347,7 @@ body {
 }
 .nav-subheading {
   margin: var(--me-s4) 0 var(--me-s1);
+  padding-left: 10px;
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--muted);
@@ -265,39 +361,34 @@ body {
   padding: 0;
 }
 .nav li a {
-  position: relative;
   display: block;
-  padding: 3px 0 3px var(--me-s4);
+  padding: 4px 10px;
+  border-radius: 8px;
   font-size: 0.9375rem;
   line-height: 1.45;
   color: var(--muted);
   text-decoration: none;
-  border-left: 1px solid var(--line);
+  transition:
+    background-color 0.15s,
+    color 0.15s;
 }
 .nav li a:hover {
   color: var(--text);
-  border-left-color: var(--muted);
+  background: var(--sunk);
 }
+/* De pagina waar je bent ligt in de tafel, net als het actieve menu-item op de site. */
 .nav li a[aria-current="page"] {
   color: var(--text);
-  font-weight: 500;
-  border-left-color: transparent;
-}
-.nav li a[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  left: -1px;
-  top: 4px;
-  bottom: 4px;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--me-vonk);
+  font-weight: 600;
+  background: var(--sunk);
+  box-shadow: var(--sunk-shade);
 }
 
 .menu {
   display: none;
 }
 
+/* ---------- inhoud ---------- */
 .crumb {
   margin: 0 0 var(--me-s2);
   font-size: 0.9375rem;
@@ -310,22 +401,23 @@ body {
 .article h4 {
   font-family: var(--me-display);
   color: var(--text);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 .article h1 {
   margin: 0 0 var(--me-s5);
   font-size: clamp(2rem, 4.4vw, var(--me-t4));
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.035em;
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
 }
 .article h2 {
   margin: var(--me-s8) 0 var(--me-s4);
   font-size: var(--me-t2);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
+  letter-spacing: -0.03em;
 }
 .article h3 {
   margin: var(--me-s7) 0 var(--me-s3);
@@ -337,6 +429,7 @@ body {
   margin: var(--me-s6) 0 var(--me-s2);
   font-size: var(--me-t0);
   font-weight: 600;
+  letter-spacing: -0.01em;
 }
 .article h2 + h3 {
   margin-top: var(--me-s5);
@@ -348,6 +441,7 @@ body {
   text-decoration: none;
   font-weight: 400;
   opacity: 0;
+  transition: opacity 0.15s;
 }
 h2:hover .anchor,
 h3:hover .anchor,
@@ -399,7 +493,8 @@ a {
   text-underline-offset: 0.18em;
 }
 a:hover {
-  text-decoration-color: currentColor;
+  text-decoration-color: var(--link-hover);
+  text-decoration-thickness: 2px;
 }
 
 strong {
@@ -412,15 +507,16 @@ hr {
   margin: var(--me-s7) 0;
 }
 
+/* ---------- code ---------- */
 code,
 pre {
   font-family: var(--me-code);
   font-size: 0.875em;
 }
 :not(pre) > code {
-  padding: 0.1em 0.35em;
-  border-radius: 4px;
-  background: var(--code-bg);
+  padding: 0.12em 0.4em;
+  border-radius: 6px;
+  background: var(--inline-code-bg);
   color: var(--code-text);
   overflow-wrap: anywhere;
 }
@@ -429,9 +525,10 @@ pre.code {
   padding: var(--me-s4) var(--me-s5);
   background: var(--code-bg);
   color: var(--code-text);
-  border-radius: var(--me-r-klein);
+  border: 1px solid var(--code-edge);
+  border-radius: var(--me-r-vlak);
   overflow-x: auto;
-  line-height: 1.6;
+  line-height: 1.65;
   tab-size: 2;
 }
 pre.code code {
@@ -445,46 +542,60 @@ pre.code code {
 }
 .codeblock pre.code {
   margin: 0;
-  padding-top: 2.5rem;
+  padding-top: 2.6rem;
 }
 .code-lang {
   position: absolute;
-  top: 0.7rem;
+  top: 0.8rem;
   left: var(--me-s5);
   color: var(--muted);
   font-size: 0.75rem;
+  font-weight: 500;
   line-height: 1;
   pointer-events: none;
 }
+/* De kopieerknop: een kleine stille knop met een lip */
 .copy {
   position: absolute;
-  top: 0.45rem;
-  right: 0.5rem;
-  padding: 0.3rem 0.65rem;
-  border: 1px solid var(--line);
-  border-radius: var(--me-r-klein);
-  background: var(--bg);
+  top: 0.5rem;
+  right: 0.55rem;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--raised);
   color: var(--text);
-  font: 500 0.75rem/1 var(--me-body);
+  box-shadow:
+    inset 0 0 0 1px var(--line-2),
+    0 2px 0 var(--quiet-lip);
+  font: 600 0.75rem/1 var(--me-body);
   cursor: pointer;
+  transition:
+    translate 0.12s var(--me-ease),
+    box-shadow 0.12s var(--me-ease);
 }
 .copy:hover {
-  border-color: var(--muted);
+  box-shadow:
+    inset 0 0 0 1px var(--text),
+    0 2px 0 var(--quiet-lip);
 }
-.copy:focus-visible {
-  outline: 2px solid var(--focus-outer);
-  outline-offset: 2px;
+.copy:active {
+  translate: 0 2px;
+  box-shadow: inset 0 0 0 1px var(--line-2);
 }
 .copy[data-state="done"] {
-  border-color: var(--me-goed);
-  color: var(--me-goed);
+  color: var(--good);
+  box-shadow:
+    inset 0 0 0 1px var(--good),
+    0 2px 0 var(--quiet-lip);
 }
-@media (prefers-color-scheme: dark) {
-  .copy[data-state="done"] {
-    border-color: #6fcf8f;
-    color: #6fcf8f;
-  }
+.copy[data-state="failed"] {
+  color: var(--bad);
+  box-shadow:
+    inset 0 0 0 1px var(--bad),
+    0 2px 0 var(--quiet-lip);
 }
+
 .hljs-comment,
 .hljs-quote {
   color: var(--syn-comment);
@@ -529,7 +640,7 @@ pre.code code {
   color: var(--syn-type);
 }
 .hljs-deletion {
-  color: var(--syn-keyword);
+  color: var(--syn-deletion);
 }
 .hljs-emphasis {
   font-style: italic;
@@ -538,10 +649,13 @@ pre.code code {
   font-weight: 600;
 }
 
+/* ---------- tabellen: een vlak met een haarlijn ---------- */
 .table-wrap {
   margin: 0 0 var(--me-s5);
   overflow-x: auto;
-  border-top: 1px solid var(--line);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--me-r-vlak);
 }
 table {
   width: 100%;
@@ -551,14 +665,19 @@ table {
 }
 th,
 td {
-  padding: 10px var(--me-s4) 10px 0;
+  padding: 10px var(--me-s4);
   text-align: left;
   vertical-align: top;
   border-bottom: 1px solid var(--line);
 }
+tr:last-child td {
+  border-bottom: 0;
+}
 th {
+  background: var(--table-head);
   font-weight: 600;
   white-space: nowrap;
+  border-bottom-color: var(--line-2);
 }
 td code {
   white-space: nowrap;
@@ -567,17 +686,19 @@ td:first-child {
   min-width: 9rem;
 }
 
+/* ---------- callouts ---------- */
 blockquote {
   margin: 0 0 var(--me-s5);
   padding: var(--me-s4) var(--me-s5);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--me-r-klein);
+  border-radius: var(--me-r-vlak);
 }
 blockquote > :last-child {
   margin-bottom: 0;
 }
 
+/* ---------- op deze pagina ---------- */
 .toc {
   font-size: 0.875rem;
   line-height: 1.45;
@@ -618,24 +739,34 @@ blockquote > :last-child {
   overflow-y: auto;
   padding: var(--me-s7) 0;
 }
+.toc-wide > ul {
+  padding-left: var(--me-s3);
+  border-left: 1px solid var(--line);
+}
 .toc-inline {
   display: none;
 }
 
+/* ---------- vorige en volgende ---------- */
 .pager {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--me-s4);
+  gap: var(--me-s3);
   margin-top: var(--me-s8);
-  padding-top: var(--me-s5);
-  border-top: 1px solid var(--line);
 }
 .pager a {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: var(--me-s3) 0;
+  padding: var(--me-s3) var(--me-s4);
+  border: 1px solid var(--line);
+  border-radius: var(--me-r-vlak);
+  background: var(--surface);
   text-decoration: none;
+  transition: border-color 0.15s;
+}
+.pager a:hover {
+  border-color: var(--line-2);
 }
 .pager-next {
   text-align: right;
@@ -648,61 +779,95 @@ blockquote > :last-child {
 .pager-title {
   font-family: var(--me-display);
   font-weight: 500;
-  font-size: var(--me-t1);
-  letter-spacing: -0.015em;
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
   line-height: 1.25;
 }
 .pager a:hover .pager-title {
   text-decoration: underline;
-  text-decoration-thickness: 1px;
+  text-decoration-color: var(--link-hover);
+  text-decoration-thickness: 2px;
   text-underline-offset: 0.18em;
 }
 
+/* ---------- voet ---------- */
 .site-footer {
   margin-top: var(--me-s7);
+  padding-top: var(--me-s5);
+  border-top: 1px solid var(--line);
   font-size: 0.875rem;
   color: var(--muted);
 }
 .site-footer a {
   color: var(--muted);
 }
+.site-footer a:hover {
+  color: var(--text);
+}
 
+/* ---------- knop: de hoofdactie, met een lip die indrukt ---------- */
 .button {
-  display: inline-block;
-  padding: 10px 18px;
-  background: var(--me-inkt);
-  color: var(--me-kalk);
-  border-radius: var(--me-r-klein);
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: var(--me-r-knop);
+  background: var(--primary);
+  color: var(--primary-ink);
+  box-shadow:
+    0 4px 0 var(--primary-lip),
+    0 14px 22px -14px rgb(0 0 0 / 0.6);
+  font-weight: 600;
   text-decoration: none;
-  font-weight: 500;
+  transition:
+    translate 0.12s var(--me-ease),
+    box-shadow 0.12s var(--me-ease),
+    filter 0.15s;
 }
-@media (prefers-color-scheme: dark) {
-  .button {
-    background: var(--me-kalk);
-    color: var(--me-inkt);
-  }
+.button:hover {
+  filter: brightness(1.08);
+}
+.button:active {
+  translate: 0 4px;
+  box-shadow:
+    0 0 0 var(--primary-lip),
+    0 4px 10px -6px rgb(0 0 0 / 0.4);
 }
 
+/* ---------- startpagina: de Speeltafel ---------- */
+.layout-home {
+  background: var(--gloed), var(--bg);
+  background-repeat: no-repeat;
+}
 .layout-home .article > h1 {
-  font-size: clamp(2.25rem, 6vw, var(--me-t5));
+  font-size: clamp(2.4rem, 6vw, var(--me-t5));
+  font-weight: 700;
   line-height: 1.02;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.052em;
   max-width: 14ch;
 }
+.layout-home .article h2 {
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
 
+/* Het gedeelde scherm: Nacht, de code als zes letterblokjes, wie er zit als naamkaartjes. */
 .tv {
   margin: var(--me-s7) 0 var(--me-s4);
   padding: clamp(var(--me-s5), 5vw, var(--me-s7));
   background: var(--tv);
   color: var(--tv-text);
-  border-radius: var(--me-r-vlak);
+  border-radius: var(--me-r-doos);
+  box-shadow:
+    inset 0 0 0 1px var(--tv-edge),
+    var(--drop-hi);
 }
 .tv-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: var(--me-s4);
-  margin: 0 0 var(--me-s5);
+  margin: 0 0 var(--me-s6);
   font-size: 0.9375rem;
   color: var(--tv-muted);
 }
@@ -711,45 +876,64 @@ blockquote > :last-child {
   height: auto;
 }
 .tv-label {
-  margin: 0;
+  margin: 0 0 var(--me-s3);
   font-size: 1rem;
   color: var(--tv-muted);
 }
 .tv-code {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(6px, 1.4vw, 12px);
+  max-width: 520px;
   margin: 0;
-  font-family: var(--me-display);
-  font-weight: 500;
-  font-size: clamp(3.25rem, 15vw, 7.5rem);
-  line-height: 1;
-  letter-spacing: 0.08em;
-  font-variant-numeric: tabular-nums;
+}
+.tv-code span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding-bottom: 7px;
+  border-radius: var(--me-r-knop);
+  background: linear-gradient(#f3f5fb, #dfe4f1);
+  color: var(--me-inkt);
+  box-shadow:
+    inset 0 -7px 0 #b7c1d9,
+    inset 0 1px 0 #fff,
+    0 1px 0 rgb(0 0 0 / 0.25),
+    0 12px 24px -10px rgb(0 0 0 / 0.6);
+  font: 700 clamp(1.6rem, 5.4vw, 2.6rem) / 1 var(--me-display);
+  letter-spacing: -0.02em;
 }
 .tv-seats {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--me-s2) var(--me-s5);
+  gap: var(--me-s3);
   list-style: none;
-  margin: var(--me-s6) 0 0;
-  padding: var(--me-s4) 0 0;
-  border-top: 1px solid rgba(157, 167, 159, 0.25);
-  font-size: 0.9375rem;
-  color: var(--tv-muted);
+  margin: var(--me-s6) 0 0 !important;
+  padding: 0 !important;
 }
+/* Een naamkaartje: een tentkaartje van papier met de vouw bovenaan; een vinkje is klaar. */
 .tv-seats li {
-  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 !important;
+  padding: 11px 12px 6px;
+  border-radius: 4px;
+  background: linear-gradient(var(--paper-2) 0 6px, rgb(19 28 51 / 0.16) 6px 7px, var(--paper) 7px);
+  color: var(--paper-ink);
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.25),
+    0 12px 24px -10px rgb(0 0 0 / 0.6);
+  font: 600 0.9375rem/1.15 var(--me-display);
 }
-.tv-seats .klaar {
-  color: var(--tv-text);
-}
-.tv-seats .klaar::before {
+.tv-seats .klaar::after {
   content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-right: 8px;
-  border-radius: 50%;
-  background: var(--me-vonk);
-  vertical-align: 0.1em;
+  width: 5px;
+  height: 10px;
+  margin: -3px 2px 0 0;
+  border-right: 2px solid var(--me-goed);
+  border-bottom: 2px solid var(--me-goed);
+  rotate: 45deg;
 }
 .tv-caption {
   margin: 0 0 var(--me-s7);
@@ -778,17 +962,18 @@ blockquote > :last-child {
 .steps li::before {
   content: counter(stap);
   font-family: var(--me-display);
-  font-weight: 600;
+  font-weight: 700;
   font-size: var(--me-t1);
   line-height: 1.3;
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 .steps strong {
   display: block;
   font-family: var(--me-display);
-  font-weight: 500;
+  font-weight: 600;
   font-size: var(--me-t1);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   line-height: 1.3;
 }
 
@@ -812,9 +997,24 @@ blockquote > :last-child {
 .routes a strong {
   display: block;
   font-family: var(--me-display);
-  font-weight: 500;
+  font-weight: 600;
   font-size: var(--me-t1);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
+}
+/* Een pijl achter de titel schuift 3px bij hover. */
+.routes a strong::after {
+  content: "";
+  display: inline-block;
+  width: 0.42em;
+  height: 0.42em;
+  margin-left: 0.45em;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: translateY(-0.12em) rotate(45deg);
+  transition: translate 0.15s var(--me-ease);
+}
+.routes a:hover strong::after {
+  translate: 3px 0;
 }
 .routes a span {
   display: block;
@@ -822,10 +1022,12 @@ blockquote > :last-child {
 }
 .routes a:hover strong {
   text-decoration: underline;
-  text-decoration-thickness: 1px;
+  text-decoration-color: var(--link-hover);
+  text-decoration-thickness: 2px;
   text-underline-offset: 0.18em;
 }
 
+/* ---------- branding: stalen, logo's en downloads ---------- */
 .swatches {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
@@ -844,13 +1046,18 @@ blockquote > :last-child {
   height: 4.5rem;
   margin-bottom: var(--me-s2);
   border-radius: var(--me-r-klein);
-  border: 1px solid var(--line);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 .swatches b {
   display: block;
   font-family: var(--me-display);
   font-weight: 600;
   font-size: 1rem;
+}
+.swatches code {
+  display: block;
+  width: fit-content;
+  margin: 2px 0;
 }
 .logo-samples {
   display: grid;
@@ -866,12 +1073,14 @@ blockquote > :last-child {
   display: grid;
   place-items: center;
 }
+/* De vlakken tonen het logo op de echte gronden: Dag voor licht, Avond voor donker. */
 .logo-samples .op-licht {
-  background: var(--me-kalk);
+  background: var(--me-dag);
+  border-color: var(--me-lijn);
 }
 .logo-samples .op-donker {
-  background: var(--me-nacht);
-  border-color: var(--me-nacht);
+  background: var(--me-avond);
+  border-color: var(--me-avond);
 }
 .logo-samples img {
   width: min(100%, 220px);
@@ -890,9 +1099,63 @@ blockquote > :last-child {
 }
 .productmerken figcaption {
   font-size: 0.875rem;
-  color: var(--me-steen);
+  color: var(--me-grafiet);
 }
 
+.downloads {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--me-s3);
+  margin: var(--me-s5) 0 var(--me-s7);
+}
+/* Een download is een knop: een vlak met een lip die indrukt. */
+.download {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: var(--me-s4) var(--me-s5);
+  border-radius: var(--me-r-vlak);
+  background: var(--raised);
+  color: var(--text);
+  box-shadow:
+    inset 0 0 0 1px var(--line-2),
+    0 3px 0 var(--quiet-lip);
+  text-decoration: none;
+  transition:
+    translate 0.12s var(--me-ease),
+    box-shadow 0.12s var(--me-ease);
+}
+.download:hover {
+  box-shadow:
+    inset 0 0 0 1px var(--text),
+    0 3px 0 var(--quiet-lip);
+}
+.download:active {
+  translate: 0 3px;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.download strong {
+  font-family: var(--me-display);
+  font-weight: 600;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+.download strong::after {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin-left: 0.5em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-0.15em) rotate(45deg);
+}
+.download span {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* ---------- smallere schermen ---------- */
 @media (max-width: 1180px) {
   .with-toc .shell {
     grid-template-columns: var(--sidebar) minmax(0, 1fr);
@@ -904,8 +1167,9 @@ blockquote > :last-child {
     display: block;
     margin: 0 0 var(--me-s6);
     padding: var(--me-s3) var(--me-s4);
+    background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: var(--me-r-klein);
+    border-radius: var(--me-r-vlak);
   }
   .toc-inline summary {
     cursor: pointer;
@@ -935,8 +1199,9 @@ blockquote > :last-child {
     display: none;
   }
   .header-pdf {
+    min-height: 36px;
+    padding: 0 12px;
     font-size: 0.875rem;
-    padding: 5px 10px;
   }
   .menu {
     display: block;
@@ -947,18 +1212,38 @@ blockquote > :last-child {
     border-bottom: 1px solid var(--line);
   }
   .menu summary {
-    cursor: pointer;
-    padding: var(--me-s3) var(--me-s4);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 0 var(--me-s4);
     font-family: var(--me-display);
-    font-weight: 500;
-    list-style-position: inside;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu summary::after {
+    content: "";
+    width: 0.5em;
+    height: 0.5em;
+    margin-right: 4px;
+    border-right: 2px solid var(--muted);
+    border-bottom: 2px solid var(--muted);
+    transform: translateY(-0.15em) rotate(45deg);
+    transition: transform 0.15s var(--me-ease);
+  }
+  .menu[open] summary::after {
+    transform: translateY(0.1em) rotate(-135deg);
   }
   .menu[open] {
     max-height: calc(100vh - var(--header-h));
     overflow-y: auto;
   }
   .menu .nav {
-    padding: 0 var(--me-s4) var(--me-s6);
+    padding: 0 var(--me-s3) var(--me-s6);
   }
   .main {
     padding-top: var(--me-s6);
@@ -973,10 +1258,12 @@ blockquote > :last-child {
   }
   pre.code {
     border-radius: 0;
+    border-left: 0;
+    border-right: 0;
     padding: var(--me-s4);
   }
   .codeblock pre.code {
-    padding-top: 2.5rem;
+    padding-top: 2.6rem;
   }
   .code-lang {
     left: var(--me-s4);
@@ -985,10 +1272,7 @@ blockquote > :last-child {
 
 @media (max-width: 520px) {
   .brand img {
-    width: 112px;
-  }
-  .brand-docs {
-    display: none;
+    width: 156px;
   }
   .pager {
     grid-template-columns: 1fr;
@@ -1003,11 +1287,18 @@ blockquote > :last-child {
   .productmerken {
     grid-template-columns: 1fr 1fr;
   }
-  .tv-code {
-    letter-spacing: 0.04em;
+  .tv-code span {
+    padding-bottom: 5px;
+    border-radius: var(--me-r-klein);
+    box-shadow:
+      inset 0 -5px 0 #b7c1d9,
+      inset 0 1px 0 #fff,
+      0 1px 0 rgb(0 0 0 / 0.25),
+      0 10px 18px -10px rgb(0 0 0 / 0.6);
   }
 }
 
+/* ---------- rust ---------- */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1015,6 +1306,13 @@ blockquote > :last-child {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+  .header-pdf:active,
+  .copy:active,
+  .button:active,
+  .download:active,
+  .routes a:hover strong::after {
+    translate: none;
   }
 }
 
@@ -1027,6 +1325,10 @@ blockquote > :last-child {
   .skip {
     display: none !important;
   }
+  body,
+  .layout-home {
+    background: #fff;
+  }
   .shell {
     display: block;
   }
@@ -1036,50 +1338,4 @@ blockquote > :last-child {
   .copy {
     display: none;
   }
-}
-.swatches code {
-  display: block;
-  width: fit-content;
-  margin: 2px 0;
-}
-
-.downloads {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: var(--me-s3);
-  margin: var(--me-s5) 0 var(--me-s7);
-}
-.download {
-  display: grid;
-  align-content: start;
-  gap: 4px;
-  padding: var(--me-s4) var(--me-s5);
-  border: 1px solid var(--line);
-  border-radius: var(--me-r-vlak);
-  background: var(--surface);
-  color: var(--text);
-  text-decoration: none;
-}
-.download strong {
-  font-family: var(--me-display);
-  font-weight: 500;
-  font-size: 1.15rem;
-  letter-spacing: -0.02em;
-}
-.download strong::after {
-  content: "";
-  display: inline-block;
-  width: 0.55em;
-  height: 0.55em;
-  margin-left: 0.5em;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: translateY(-0.15em) rotate(45deg);
-}
-.download span {
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-.download:hover {
-  border-color: var(--muted);
 }

@@ -20,7 +20,7 @@ Deze documentatie is voor wie er zelf een spel voor maakt. Je bouwt het spel met
     <span>Common Dice</span>
   </div>
   <p class="tv-label">Doe mee met code</p>
-  <p class="tv-code">HWKRTZ</p>
+  <p class="tv-code"><span>H</span><span>W</span><span>K</span><span>R</span><span>T</span><span>Z</span></p>
   <ul class="tv-seats">
     <li class="klaar">Dani</li>
     <li class="klaar">Sander</li>
