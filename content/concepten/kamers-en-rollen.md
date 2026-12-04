@@ -30,13 +30,16 @@ De pagina's onder `/home` zijn de speelomgeving van Mini Engine. Als je je spel 
 
 | Pagina | Wat je er doet |
 | --- | --- |
-| `/home` | Een kamercode invullen, of een spel kiezen om zelf te beginnen. Sinds 0.7 staan de uitgelichte spellen eerst |
-| `/home/games` | Alle spellen als kaarten. Sinds 0.7 staan de uitgelichte bovenaan, en zoek je op titel, beschrijving, maker en id. Sinds 0.9 staan je eigen privéspellen en die waarvoor je bent uitgenodigd erbij, met het label **Privé**, als je bent ingelogd. Tot 0.6.1 heette deze pagina `/home/spellen` |
-| `/home/new/<spel>` | Een kamer maken voor dat spel: naam, spelleidermodus, de instellingen uit je `settings_schema`, een eigen set, en onder **Meer opties** het aantal spelers, het gedeelde scherm en later aansluiten. Bij een privéspel alleen als je bent ingelogd als maker of genodigde |
-| `/home/join?room=CODE` | Een naam invullen en meedoen |
-| `/room/CODE/ROL` | De kamer zelf: deze pagina laadt je spelpagina in een iframe; zie [pagina's per rol](../game-bouwen/rolpaginas.md) |
-| `/home/account` | Inloggen, een account maken, resultaten en achievements bekijken, en je eigen geüploade spellen aan- of uitzetten |
-| `/home/sets` | Eigen sets bekijken en maken, zoals een eigen vragenlijst voor een quiz |
+| `/home` | **Doe mee** met een kamercode in zes letterblokjes, of pak zelf een doos om een kamer te maken. Sinds 0.7 staan de uitgelichte spellen eerst |
+| `/home/games` | **Alle spellen**, als dozen met het icoon van het spel als deksel. Sinds 0.7 staan de uitgelichte bovenaan, en zoek je op titel, beschrijving, maker en id. Sinds 0.9 staan je eigen privéspellen en die waarvoor je bent uitgenodigd erbij, met het label **Privé**, als je bent ingelogd. Tot 0.6.1 heette deze pagina `/home/spellen` |
+| `/home/new/<spel>` | De doos ligt open en je dekt de tafel: onder **Dek de tafel** je naam, wie het spel leidt, een eigen set, de spelregels uit je `settings_schema`, en onder **Meer opties** het aantal spelers, het gedeelde scherm en later meedoen. **Maak kamer** geeft je de code. Bij een privéspel alleen als je bent ingelogd als maker of genodigde |
+| `/home/join?room=CODE` | **Doe mee**: de code in letterblokjes, je naam op het naamkaartje (*Hoe heet je?*), en de tafel van de kamer met wie er al zit |
+| `/room/CODE/ROL` | De kamer zelf: deze pagina laadt je spelpagina in een iframe; zie [pagina's per rol](../game-bouwen/rolpaginas.md). Zolang het spel laadt, staat er *Even de tafel dekken…* |
+| `/home/account` | Inloggen, een account maken, wat je speelde en je stickers bekijken, en je eigen geüploade spellen aan- of uitzetten onder **Mijn dozen** |
+| `/home/account/achievements` | Het **Album**: je stickers en stempels per spel; zie [achievements](achievements.md#op-de-site-stickers-stempels-en-het-album) |
+| `/home/sets` | **Mijn stapels**: eigen sets bekijken en maken, zoals een eigen vragenlijst voor een quiz |
+
+Sinds 0.13 is dit de Speeltafel: spellen zijn dozen, de kamercode leg je met letterblokjes en je naam staat op een naamkaartje. Op de site heten achievements stickers en stempels en eigen sets stapels; de adressen, de API en de SDK houden hun namen.
 
 De maker opent het gedeelde scherm via **Kamer** → **Open het gedeelde scherm**, bijvoorbeeld op een laptop aan de tv. Spelers doen mee met de code, met de uitnodigingslink of door de QR-code te scannen. Een klik op de kamercode kopieert de uitnodigingslink; **Toon QR** opent een grote QR-code.
 

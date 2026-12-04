@@ -101,11 +101,19 @@ Elke verdiende achievement heeft een `source`:
 | `server` | De server, bij een ingebouwd spel | Ja |
 | `game` | De host van een eigen spel | Nee |
 
-De accountpagina op `/home/account` toont ze in twee groepen. Onder **Achievements** staan die van de server, per spel. Onder **Toegekend door eigen spellen** staan die van eigen spellen, met de uitleg dat het spel ze zelf gaf en de server ze niet heeft gecontroleerd. Die tweede groep verschijnt alleen als er iets in staat.
-
-Sinds 0.6.0 staan ze er als badges. Heb je in een spel minstens één achievement, dan staan de andere van dat spel er gedimd bij, met hun titel en beschrijving, en zie je hoeveel je er hebt, zoals *2 van 5*. Schrijf een beschrijving dus als een doel dat spelers kunnen lezen voordat ze het halen, en verklap er niets mee.
-
 Lees ze met [`api.achievements()`](../sdk/api-client.md#achievements-accounttoken) in de SDK.
+
+## Op de site: stickers, stempels en het album
+
+Sinds 0.13 heten achievements op de site **stickers** en **stempels**. Een sticker komt uit een ingebouwd spel (`source: "server"`), een stempel uit een eigen spel (`source: "game"`). In de API, de SDK en de adressen blijven het achievements.
+
+- **Het Album** op `/home/account/achievements` heeft twee bladen; wie is ingelogd, vindt het in de kopbalk. Links staan de stickers van ingebouwde spellen, die de server zelf controleerde. Rechts, onder **Toegekend door eigen spellen**, staan de stempels, met de uitleg dat het spel ze zelf gaf en de server ze niet heeft gecontroleerd.
+- **Per spel** staan je nieuwste bovenaan, met een rij stippen en hoeveel je er hebt, zoals *2 van 5*, of *Alles verdiend*. De andere achievements van dat spel staan er leeg bij, met hun titel en beschrijving. Een lange lijst toont er eerst vier, met **Toon alle**.
+- **Op de accountpagina** liggen je drie nieuwste stickers of stempels, en per spel hoeveel je er hebt. **Open je album** brengt je naar het album.
+- **Bij een nieuwe kamer** (`/home/new/{id}`) toont de doos onder **Stickers in deze doos** of **Stempels in deze doos** alle achievements van het spel, en wanneer je ze verdiende als je bent ingelogd.
+- **Op de doos** van een spel staat in een hoekje hoeveel stickers erin zitten.
+
+Een achievement die je nog niet hebt, staat er dus met titel en beschrijving bij. Schrijf een beschrijving als een doel dat spelers kunnen lezen voordat ze het halen, en verklap er niets mee.
 
 ## Vieren in het spel
 

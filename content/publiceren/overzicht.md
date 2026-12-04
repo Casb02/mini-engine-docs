@@ -50,7 +50,7 @@ Alle commando's staan bij [privé en uitnodigen](cli.md#prive-en-uitnodigen). Ze
 
 ### Wie het ziet en start
 
-- **Jij en je genodigden, ingelogd op de site.** Het spel staat dan op `/home` en `/home/games` met het label **Privé**, en `/home/new/<id>` toont het formulier om een kamer te maken. Op de kaart staat zoals altijd *door* met jouw naam, dus een genodigde ziet van wie het spel is.
+- **Jij en je genodigden, ingelogd op de site.** Het spel staat dan op `/home` en `/home/games` met het label **Privé**, en `/home/new/<id>` toont **Dek de tafel**, het formulier om een kamer te maken. Op de doos staat zoals altijd *door* met jouw naam, dus een genodigde ziet van wie het spel is.
 - **Voor ieder ander bestaat het spel niet.** Het staat niet op de startpagina, niet bij het zoeken en niet in `GET /api/v1/games`, en `/home/new/<id>` zegt *Dit spel bestaat niet.*, net als bij een id dat niemand gebruikt. Dat geldt voor wie niet is ingelogd, voor andere accounts en ook voor beheerders op de gewone pagina's.
 - **Meedoen kan iedereen met de code**, de link of de QR-code, ook zonder account. Daar verandert niets aan.
 - **De link `/home/new/<id>` werkt alleen voor wie is ingelogd en het spel mag zien.** Wie meedoet, krijgt van jou de kamercode of de uitnodigingslink van de kamer.
@@ -71,7 +71,7 @@ Alle commando's staan bij [privé en uitnodigen](cli.md#prive-en-uitnodigen). Ze
 - `me game upload --private` maakt het spel privé voordat de nieuwe versie live kan gaan. Een nieuw spel is zo nooit, ook niet even, voor iedereen te zien.
 - Kamers die al lopen, spelen door als je een spel privé maakt of een uitnodiging intrekt.
 - Een privéspel kan niet uitgelicht worden. Was het uitgelicht, dan gaat het eruit zodra je het privé maakt.
-- Wie de server beheert, ziet privéspellen in het beheer, met het label, en kan ze blokkeren zoals elk spel. Privé maken, openbaar maken, uitnodigen en intrekken komen in het logboek van de server.
+- Wie de server beheert, ziet privéspellen in **Beheer**, met het label, en kan ze blokkeren zoals elk spel. Privé maken, openbaar maken, uitnodigen en intrekken komen in het logboek van de server.
 
 ### Wat wel zichtbaar blijft
 
@@ -83,17 +83,17 @@ Alle commando's staan bij [privé en uitnodigen](cli.md#prive-en-uitnodigen). Ze
 
 ## Aan of uit vanaf de accountpagina
 
-Sinds 0.5.1 zet je je eigen spellen ook aan of uit zonder CLI. Log in op `/home/account`. Heeft je account minstens één geüpload spel, dan staat daar het onderdeel **Mijn spellen**: per spel de titel, de actieve versie, de stand (*Aan*, *Uit* of *Geblokkeerd door de beheerder*) en een knop *Zet uit* of *Zet aan*. Een geblokkeerd spel heeft geen knop. Een privéspel heeft sinds 0.9 het label **Privé**; privé maken en uitnodigen gaat met de CLI.
+Sinds 0.5.1 zet je je eigen spellen ook aan of uit zonder CLI. Log in op `/home/account`. Heeft je account minstens één geüpload spel, dan staat daar het vak **Mijn dozen** (tot 0.13 heette dat **Mijn spellen**). Bovenaan staat hoeveel spellen je hebt en hoeveel er aan staan, zoals *3 spellen, 2 aan*. Per spel zie je de doos, de titel en de actieve versie, *Uit* of *Geblokkeerd door de beheerder* als dat zo is, en een schakelaar om het spel aan of uit te zetten. Een geblokkeerd spel heeft geen schakelaar. Een privéspel heeft sinds 0.9 het label **Privé**, en sinds 0.13 staat erbij hoeveel accounts je uitnodigde; privé maken en uitnodigen gaat met de CLI.
 
 Het werkt hetzelfde als `me game disable <id>` en `me game enable <id>` uit de [CLI](cli.md#games): een spel dat uit staat, verdwijnt van de startpagina en er kunnen geen nieuwe kamers mee worden gemaakt. Kamers die al spelen, lopen door. Je hebt er geen dev-key voor nodig, alleen je account. Uploaden, versies en verwijderen blijven via de CLI gaan.
 
 ## Op de site
 
-Je spel staat als [spelkaart](../game-bouwen/package-en-manifest.md#op-de-spelkaart) op `/home/games`, met je icoon, je titel, *door* met de weergavenaam van je account, en de eerste zin van je `description`. Sinds 0.7 kunnen mensen daar zoeken, op titel, beschrijving, maker en id. Een zoekopdracht staat in de link, zoals `/home/games?q=quiz`.
+Je spel staat als [doos](../game-bouwen/package-en-manifest.md#op-de-doos) op `/home/games`, onder **Alle spellen**: met je icoon als deksel, je titel, *door* met de weergavenaam van je account, en de eerste zin van je `description`. Sinds 0.7 kunnen mensen daar zoeken, op titel, beschrijving, maker en id. Een zoekopdracht staat in de link, zoals `/home/games?q=quiz`. Een klik op de doos opent `/home/new/<id>`: de doos ligt open, en naast de beschrijving staat **Dek de tafel**, waar iemand een kamer maakt met jouw spel.
 
 Wie de site beheert, kan sinds 0.7 tot vier spellen uitlichten. Die staan eerst op de startpagina en bovenaan op `/home/games`. Zelf stel je dat niet in.
 
-Een [privéspel](#privespellen) staat er sinds 0.9 alleen voor jou en je genodigden, als jullie zijn ingelogd: met het label **Privé** op de kaart en op de pagina voor een nieuwe kamer. Op de startpagina komt het na de uitgelichte spellen. Uitlichten kan niet.
+Een [privéspel](#privespellen) staat er sinds 0.9 alleen voor jou en je genodigden, als jullie zijn ingelogd: met het label **Privé** op de doos en op de pagina voor een nieuwe kamer. Op de startpagina komt het na de uitgelichte spellen. Uitlichten kan niet.
 
 ## Linkvoorbeelden
 

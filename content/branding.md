@@ -34,7 +34,7 @@ Het woordmerk zet *mini* in Space Grotesk SemiBold en *engine* in een lichtere t
 - Houd rondom minstens de x-hoogte vrij. Het woordmerk is minimaal 96 pixels breed.
 - Niet doen: het symbool vervangen door een tekstteken, de letters geel of blauw maken, Vonk op een lichte grond zetten, het woordmerk in hoofdletters zetten, schaduwen of verlopen toevoegen.
 
-Deze site gebruikt het woordmerk en het symbool voor licht en donker: [woordmerk licht]({{root}}brand/woordmerk-licht.svg), [woordmerk donker]({{root}}brand/woordmerk-donker.svg), [symbool licht]({{root}}brand/symbool-licht.svg) en [symbool donker]({{root}}brand/symbool-donker.svg). De [logobestanden]({{root}}downloads/MiniEngine-logos.zip) bevatten ook de `currentColor`-varianten, de lockups en productmerken voor SDK, CLI en Docs, de app-iconen, de avatars en de design tokens (`tokens.css`).
+Deze site gebruikt het woordmerk, de lockup met *docs* en het symbool voor licht en donker: [woordmerk licht]({{root}}brand/woordmerk-licht.svg), [woordmerk donker]({{root}}brand/woordmerk-donker.svg), [lockup docs licht]({{root}}brand/woordmerk-docs-licht.svg), [lockup docs donker]({{root}}brand/woordmerk-docs-donker.svg), [symbool licht]({{root}}brand/symbool-licht.svg) en [symbool donker]({{root}}brand/symbool-donker.svg). De [logobestanden]({{root}}downloads/MiniEngine-logos.zip) bevatten ook de `currentColor`-varianten, de lockups en productmerken voor SDK, CLI en Docs, de app-iconen, de avatars en de design tokens (`tokens.css`).
 
 ## Producten
 
