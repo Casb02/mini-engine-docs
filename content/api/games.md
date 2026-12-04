@@ -101,15 +101,16 @@ Sinds 0.6.1 heeft een geüpload spel ook `author`: de weergavenaam van het accou
 
 ### De kleur van de doos
 
-Op de site staat elk spel als een doos in een van acht doos-kleuren. Sinds 0.13 kiest Mini Engine die kleur zelf, uit de achtergrond van het icoon, en geeft hem mee als `box_color`:
+Op de site staat elk spel als een doos in een van twintig doos-kleuren. Sinds 0.13 kiest Mini Engine die kleur zelf, uit de achtergrond van het icoon, en geeft hem mee als `box_color`:
 
 ```json
 { "id": "zeeslag", "title": "Zeeslag", "icon": "assets/icon.svg", "box_color": "zee", "…": "…" }
 ```
 
-- De waarde is een van de acht namen uit het merk: `kobalt`, `violet`, `klei`, `pruim`, `mos`, `hout`, `zee` of `bes`.
-- De server neemt de vulling van de eerste `<rect>` die de hele viewBox van het icoon vult (op 5% per kant na), en kiest de doos-kleur die daar het dichtst bij ligt, op tint en kleurrijkheid. Een donkerblauwe tegel geeft `zee` of `kobalt`, een diep paarse `violet`; een neutrale tegel (zwart, wit, grijs of crème) geeft `bes`.
-- Zonder icoon, of met een icoon zonder tegel die de viewBox vult, ontbreekt het veld. De site kiest dan zelf een kleur uit het id. Common Dice heeft geen icoon en is altijd `kobalt`.
+- De waarde is een van twintig namen uit het merk: `kobalt`, `violet`, `klei`, `pruim`, `mos`, `hout`, `zee`, `bes`, `kers`, `kastanje`, `zand`, `goud`, `olijf`, `varen`, `spar`, `hemel`, `denim`, `indigo`, `druif` of `heide`. Er kunnen later namen bij komen; toon een onbekende naam zoals een spel zonder `box_color`.
+- De server neemt de vulling van de eerste `<rect>` die de hele viewBox van het icoon vult (op 5% per kant na), en kiest de doos met de tint die daar het dichtst bij ligt. Tint telt zwaarder dan kleurrijkheid, en lichtheid telt niet mee. Een donker marineblauwe tegel geeft `denim`, een donker grijspaarse `indigo`, een diep paarse `violet`, een crème tegel `zand` en een gele `goud`.
+- Alleen een tegel zonder tint (grijs, zwart of wit) geeft `bes`, de enige grijze doos.
+- Zonder icoon, of met een icoon zonder tegel die de viewBox vult, ontbreekt het veld. De site kiest dan zelf een kleur uit het id, nooit `bes`. Common Dice heeft geen icoon en is altijd `kobalt`.
 - De server zet het veld, nooit het manifest: een `box_color` in het manifest wordt genegeerd. Het staat ook in `GET /api/v1/games/{id}` en in het [DevGame-object](ontwikkelaars.md#objecten), daar ook voor een spel dat uit staat.
 - De types van de SDK kennen `box_color` nog niet.
 
