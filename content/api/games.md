@@ -99,6 +99,22 @@ Sinds 0.6.1 heeft een geüpload spel ook `author`: de weergavenaam van het accou
 
 `achievements` en `set_kinds` zijn er sinds 0.5. Ze komen uit de actieve versie van het spel. Een kamer die een oudere versie speelt, gebruikt de achievements en soorten sets van die versie.
 
+### De kleur van de doos
+
+Op de site staat elk spel als een doos in een van acht doos-kleuren. Sinds 0.13 kiest Mini Engine die kleur zelf, uit de achtergrond van het icoon, en geeft hem mee als `box_color`:
+
+```json
+{ "id": "zeeslag", "title": "Zeeslag", "icon": "assets/icon.svg", "box_color": "zee", "…": "…" }
+```
+
+- De waarde is een van de acht namen uit het merk: `kobalt`, `violet`, `klei`, `pruim`, `mos`, `hout`, `zee` of `bes`.
+- De server neemt de vulling van de eerste `<rect>` die de hele viewBox van het icoon vult (op 5% per kant na), en kiest de doos-kleur die daar het dichtst bij ligt, op tint en kleurrijkheid. Een donkerblauwe tegel geeft `zee` of `kobalt`, een diep paarse `violet`; een neutrale tegel (zwart, wit, grijs of crème) geeft `bes`.
+- Zonder icoon, of met een icoon zonder tegel die de viewBox vult, ontbreekt het veld. De site kiest dan zelf een kleur uit het id. Common Dice heeft geen icoon en is altijd `kobalt`.
+- De server zet het veld, nooit het manifest: een `box_color` in het manifest wordt genegeerd. Het staat ook in `GET /api/v1/games/{id}` en in het [DevGame-object](ontwikkelaars.md#objecten), daar ook voor een spel dat uit staat.
+- De types van de SDK kennen `box_color` nog niet.
+
+Hoe je een icoon maakt dat een goede doos-kleur geeft, staat bij [package en manifest](../game-bouwen/package-en-manifest.md#icon).
+
 ### Privéspellen in de lijst
 
 Sinds 0.9 heeft deze route een optionele accountsessie: `Authorization: Bearer <accountsleutel>`. Zonder sessie staan alleen openbare spellen in `games`, zoals voorheen. Met de sessie van de eigenaar of van een genodigde staan ook diens [privéspellen](../publiceren/overzicht.md#privespellen) erin, op id tussen de rest, met twee velden erbij:
