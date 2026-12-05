@@ -113,6 +113,7 @@ Een spel dat uit staat of privé is, heeft geen deelafbeelding. De link `/home/n
 | Runtime | Alleen `host`. Zie [runtimes](../concepten/runtimes.md) |
 | Spelleidermodi | `playing`, `tv` en `moderator`, in elke combinatie; `playing` sinds 0.5.1, `tv` sinds 0.5.2. Geen `hostless`. Zie [host_modes](../game-bouwen/package-en-manifest.md#host-modes) |
 | Icoon | Optioneel, sinds 0.5.1: een SVG in `assets/` van hoogstens 64 KiB, zonder scripts. Zie [icon](../game-bouwen/package-en-manifest.md#icon) |
+| Wat er in de doos zit | Optioneel, sinds 0.13.2: `contents`, 1 tot 6 onderdelen uit tien namen. Zie [contents](../game-bouwen/package-en-manifest.md#contents) |
 | Bestanden | Hoogstens 4096, elk ≤ 2 MiB, samen ≤ 10 MiB; paden tot 255 bytes en 32 niveaus |
 | Upload | Hoogstens 16 MiB per keer, en 20 uploads per 10 minuten |
 | Versienaam | 1–64 tekens `0-9 A-Z a-z . + _ -`, beginnend met een letter of cijfer |

@@ -8,9 +8,9 @@ order: 1
 
 # HTTP API-overzicht
 
-Mini Engine heeft een JSON-API onder `/api/v1` en een websocket per kamer. `v1` is de routeversie; deze pagina's horen bij Mini Engine 0.10. Een spel praat er meestal via de [SDK](../sdk/overzicht.md) mee, en de [CLI](../publiceren/cli.md) gebruikt de routes voor ontwikkelaars. Deze sectie beschrijft wat er over de lijn gaat, voor wie zelf een client schrijft of wil weten wat de SDK doet.
+Mini Engine heeft een JSON-API onder `/api/v1` en een websocket per kamer. `v1` is de routeversie; deze pagina's horen bij Mini Engine 0.13.2. Een spel praat er meestal via de [SDK](../sdk/overzicht.md) mee, en de [CLI](../publiceren/cli.md) gebruikt de routes voor ontwikkelaars. Deze sectie beschrijft wat er over de lijn gaat, voor wie zelf een client schrijft of wil weten wat de SDK doet.
 
-[Download de API-referentie (pdf)]({{root}}downloads/MiniEngine-API-v0.6.pdf) voor een afdrukbare versie: editie 0.6, de openbare editie, met alles wat een client, een game of de CLI gebruikt. De wijzigingen van 0.7 tot en met 0.13 staan nog niet in de pdf, wel op deze pagina's.
+[Download de API-referentie (pdf)]({{root}}downloads/MiniEngine-API-v0.13.pdf) voor een afdrukbare versie: editie 0.13, de openbare editie, met alles wat een client, een game of de CLI gebruikt. De pdf volgt Mini Engine 0.13.2, SDK 0.9.1 en CLI 0.11.1.
 
 ## Basis
 
@@ -180,18 +180,34 @@ connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; o
 
 Details per groep: [spellen](games.md), [kamers](kamers.md), [accounts](accounts.md), [ontwikkelaars](ontwikkelaars.md), [websocket](websocket.md) en [limieten](limieten.md).
 
+## OpenAPI-specificatie
+
+De openbare routes staan ook in een [OpenAPI-specificatie]({{root}}openapi.json): met parameters, bodies, antwoorden, foutcodes, de sleutels per route en schema's voor onder meer het manifest, de snapshot en `DevGame`. Open hem in een tool als Swagger UI, Redoc of Postman, of genereer er een client mee.
+
+- Het adres blijft gelijk: `https://docs.miniengine.nl/openapi.json` volgt altijd de nieuwste versie van de server, nu Mini Engine 0.13.2.
+- Het is OpenAPI 3.2.0, als JSON.
+- De websocket staat er alleen als upgrade in; de berichten staan bij [websocket](websocket.md).
+- De pagina's van de site, het beheer en de routes van de [Discord-activiteit](../concepten/discord.md) staan er niet in.
+
 ## Versies
 
 Deze documentatie hoort bij deze versies:
 
 | Onderdeel | Versie |
 | --- | --- |
-| Mini Engine | 0.13.1 (`GET /api/health` geeft de versie van de server) |
-| Mini Engine SDK | 0.9.0, ook op `/sdk/mini-engine.js` van de server (zonder `testGame`) |
-| me-CLI | 0.11.0 |
-| API-referentie (pdf) | Editie 0.6, de openbare editie |
+| Mini Engine | 0.13.2 (`GET /api/health` geeft de versie van de server) |
+| Mini Engine SDK | 0.9.1; op `/sdk/mini-engine.js` van de server dezelfde client als 0.9.0 (zonder `testGame`) |
+| me-CLI | 0.11.1 |
+| API-referentie (pdf) | Editie 0.13, de openbare editie; volgt 0.13.2 |
 
 Wat je met een bestaand spel doet bij een nieuwe versie, staat bij [upgraden](../upgraden.md).
+
+Nieuw in 0.13.2:
+
+- `contents` in `GET /api/v1/games` en `GET /api/v1/games/{id}`: wat er volgens het manifest in de doos zit, als lijst van 1 tot 6 objecten met `kind` en eventueel `count` en `label`. Zonder `contents` in het manifest ontbreekt het veld. Zie [wat er in de doos zit](games.md#wat-er-in-de-doos-zit).
+- Een upload met een ongeldige `contents` geeft `400 invalid_request`. Een versie die al op de server stond, blijft laden, zonder het veld.
+
+Alles uit 0.13.1 werkt nog: een manifest zonder `contents` is geldig, en clients die het veld niet kennen, slaan het over.
 
 Nieuw in 0.13.1:
 

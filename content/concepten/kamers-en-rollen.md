@@ -84,7 +84,7 @@ Elke rol krijgt een eigen projectie van de kamer, de *snapshot*.
 | `timers` (sinds 0.10, als de kamer [timers](timers.md) heeft) | ja | ja | ja |
 | `settings` en `config` | ja | ja | ja |
 
-`api.roomInfo(code)` geeft zonder sleutel alleen code, spel, status, aantallen, capaciteit, runtime en config. Geen namen en geen spelstand.
+`api.roomInfo(code)` geeft zonder sleutel alleen code, spel en versie, status, aantallen, capaciteit, runtime, config en welke eigen set de kamer speelt. Geen namen van spelers en geen spelstand.
 
 ## Een snapshot
 

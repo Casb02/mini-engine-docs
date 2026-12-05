@@ -1,14 +1,14 @@
 ---
 title: Upgraden
 nav_title: Upgraden
-description: Wat je met een bestaand spel doet bij de overstap van Mini Engine 0.4 naar 0.5, van 0.5 naar 0.6, van 0.6 naar 0.7, van 0.7 naar 0.8, van 0.8 naar 0.9, van 0.9 naar 0.10, van 0.10 naar 0.11, van 0.11 naar 0.12, van 0.12 naar 0.13 en van 0.13.0 naar 0.13.1, en welke SDK en CLI daarbij horen.
+description: Wat je met een bestaand spel doet bij de overstap van Mini Engine 0.4 naar 0.5, van 0.5 naar 0.6, van 0.6 naar 0.7, van 0.7 naar 0.8, van 0.8 naar 0.9, van 0.9 naar 0.10, van 0.10 naar 0.11, van 0.11 naar 0.12, van 0.12 naar 0.13, van 0.13.0 naar 0.13.1 en van 0.13.1 naar 0.13.2, en welke SDK en CLI daarbij horen.
 section: Start
 order: 2
 ---
 
 # Upgraden
 
-Mini Engine, de SDK en de CLI krijgen af en toe een nieuwe versie. Op deze pagina staat per stap wat je met een bestaand spel moet doen, wat er nieuw is als je het wilt gebruiken, en wat vanzelf goed gaat. Sla je een versie over, loop dan de stappen na elkaar door. Van 0.4 naar 0.13.1 zijn het er tien.
+Mini Engine, de SDK en de CLI krijgen af en toe een nieuwe versie. Op deze pagina staat per stap wat je met een bestaand spel moet doen, wat er nieuw is als je het wilt gebruiken, en wat vanzelf goed gaat. Sla je een versie over, loop dan de stappen na elkaar door. Van 0.4 naar 0.13.2 zijn het er elf.
 
 Een spel dat werkte, blijft werken. Manifests, kamers en sets van een oudere versie blijven geldig, en nieuwe velden zijn optioneel. De meeste stappen gaan over je gereedschap, je links en hoe je spel op een telefoon past.
 
@@ -48,8 +48,9 @@ Deze versies horen bij elkaar:
 | 0.11.0 | 0.9.0 | 0.11.0 |
 | 0.12.0 | 0.9.0 | 0.11.0 |
 | 0.13.0 en 0.13.1 | 0.9.0 | 0.11.0 |
+| 0.13.2 | 0.9.1 | 0.11.1 |
 
-De client in de SDK bleef van 0.5.0 tot en met 0.6.0 gelijk; die versies brachten types, startsjablonen en skills. SDK 0.7.0 geeft `ApiClient` drie methoden voor afbeeldingen erbij, en SDK 0.7.1 een om ruimte voor afbeeldingen aan te vragen. In SDK 0.7.2 sturen `getGames()` en `getGame(id)` de accountsessie mee, zodat ook [privéspellen](publiceren/overzicht.md#privespellen) meekomen. Mini Engine 0.6 en 0.7 serveren de client van SDK 0.5.2, die verder gelijk is; Mini Engine 0.8 serveert SDK 0.7.0, Mini Engine 0.9 SDK 0.7.2, Mini Engine 0.10 SDK 0.8.0, en Mini Engine 0.11, 0.12 en 0.13 SDK 0.9.0, ook op `/sdk/mini-engine.d.ts`. SDK 0.8.0 verwerkt de kleine frames van Mini Engine 0.10 zelf in `client.room` en geeft de websocketclient [timers](concepten/timers.md) en de klok van de server: `client.timers` en `client.clock`. Een spelpagina heeft de methoden van SDK 0.7 niet nodig: afbeeldingen uploadt een speler in de set-editor, en privéspellen toont de site zelf. `client.timers` en `client.clock` gebruikt een spelpagina wel; die krijgt ze van een server met 0.10. SDK 0.9.0 geeft de websocketclient [rust](concepten/rust.md) en [verzegelde enveloppen](concepten/enveloppen.md): `client.attention()` en `client.sealed`, die een spelpagina krijgt van een server met 0.11. `testGame` staat sinds SDK 0.9.0 niet meer in de SDK die de server serveert, maar in de test-entry van het pakket. Haal de types voor je eigen kopie uit SDK 0.9.0, zoals hieronder.
+De client in de SDK bleef van 0.5.0 tot en met 0.6.0 gelijk; die versies brachten types, startsjablonen en skills. SDK 0.7.0 geeft `ApiClient` drie methoden voor afbeeldingen erbij, en SDK 0.7.1 een om ruimte voor afbeeldingen aan te vragen. In SDK 0.7.2 sturen `getGames()` en `getGame(id)` de accountsessie mee, zodat ook [privéspellen](publiceren/overzicht.md#privespellen) meekomen. Mini Engine 0.6 en 0.7 serveren de client van SDK 0.5.2, die verder gelijk is; Mini Engine 0.8 serveert SDK 0.7.0, Mini Engine 0.9 SDK 0.7.2, Mini Engine 0.10 SDK 0.8.0, en Mini Engine 0.11, 0.12 en 0.13 SDK 0.9.0, ook op `/sdk/mini-engine.d.ts`. SDK 0.8.0 verwerkt de kleine frames van Mini Engine 0.10 zelf in `client.room` en geeft de websocketclient [timers](concepten/timers.md) en de klok van de server: `client.timers` en `client.clock`. Een spelpagina heeft de methoden van SDK 0.7 niet nodig: afbeeldingen uploadt een speler in de set-editor, en privéspellen toont de site zelf. `client.timers` en `client.clock` gebruikt een spelpagina wel; die krijgt ze van een server met 0.10. SDK 0.9.0 geeft de websocketclient [rust](concepten/rust.md) en [verzegelde enveloppen](concepten/enveloppen.md): `client.attention()` en `client.sealed`, die een spelpagina krijgt van een server met 0.11. `testGame` staat sinds SDK 0.9.0 niet meer in de SDK die de server serveert, maar in de test-entry van het pakket. SDK 0.9.1 brengt alleen types en sjablonen voor [`contents`](game-bouwen/package-en-manifest.md#contents); de client is byte voor byte die van 0.9.0, dus Mini Engine 0.13.2 serveert dezelfde `/sdk/mini-engine.js`. Haal de types voor je eigen kopie uit SDK 0.9.1, zoals hieronder.
 
 Een nieuwere CLI en SDK werken met Mini Engine 0.5 en nieuwer. Wat een nieuwere versie van de server vraagt, staat er in deze documentatie steeds bij, zoals *sinds 0.5.1*. Zie ook [versies](sdk/overzicht.md#versies) bij de SDK.
 
@@ -64,15 +65,15 @@ me skill install --force                        # de AI-skills uit die CLI, over
 
 `--force` overschrijft ook wat je zelf in een skill hebt aangepast. Zonder `--force` blijft een oudere skill staan; `me doctor` meldt dat verschil.
 
-Gebruik je de types in je editor of met `tsc`, vervang dan de kopie in je spel door die van SDK 0.9.0:
+Gebruik je de types in je editor of met `tsc`, vervang dan de kopie in je spel door die van SDK 0.9.1:
 
 ```sh
-curl -o types/mini-engine.d.ts https://raw.githubusercontent.com/Casb02/mini-engine-sdk/v0.9.0/types/mini-engine.d.ts
+curl -o types/mini-engine.d.ts https://raw.githubusercontent.com/Casb02/mini-engine-sdk/v0.9.1/types/mini-engine.d.ts
 ```
 
 Een spel uit het sjabloon `quiz-regels` heeft in `types/` ook een kopie van de SDK zelf en van de test-entry; die werk je bij zoals bij [testen zonder server](game-bouwen/spelregels.md#testen-zonder-server) staat.
 
-Gebruik je het npm-pakket in een eigen project, installeer dan versie 0.9.0; zie [in een eigen project](sdk/overzicht.md#in-een-eigen-project).
+Gebruik je het npm-pakket in een eigen project, installeer dan versie 0.9.1; zie [in een eigen project](sdk/overzicht.md#in-een-eigen-project).
 
 Pas je daarna iets aan je spel aan, verhoog dan `version` in `manifest.json` en upload de nieuwe versie met `--activate`. Nieuwe kamers krijgen die versie; lopende kamers spelen door met de hunne. Zie [versies en kamers](publiceren/versies.md).
 
@@ -557,7 +558,7 @@ settings_schema, instelling "aantal rondes": een sleutel bestaat uit 1–64 lett
 set-soort vragen, veld "twee woorden": een sleutel bestaat uit 1–64 letters, cijfers, _ of -.
 ```
 
-Hernoem zo'n sleutel, bijvoorbeeld `aantal rondes` naar `aantal_rondes`, en pas `required`, `default_settings` en je spelcode mee aan. Wat mensen in het formulier lezen, zet je in `title`; daar mogen spaties en accenten wel. CLI 0.11.0 kent deze regel nog niet: `me dev` en de controle vooraf van `me game upload` laten zo'n sleutel door, en pas de server weigert hem. Een versie die al op de server staat, houdt haar sleutels en blijft spelen; de server noteert er alleen een waarschuwing over in zijn eigen log.
+Hernoem zo'n sleutel, bijvoorbeeld `aantal rondes` naar `aantal_rondes`, en pas `required`, `default_settings` en je spelcode mee aan. Wat mensen in het formulier lezen, zet je in `title`; daar mogen spaties en accenten wel. CLI 0.11.0 kent deze regel nog niet: `me dev` en de controle vooraf van `me game upload` laten zo'n sleutel door, en pas de server weigert hem. Sinds CLI 0.11.1 melden ze het al op je eigen computer. Een versie die al op de server staat, houdt haar sleutels en blijft spelen; de server noteert er alleen een waarschuwing over in zijn eigen log.
 
 ### Nieuw, als je wilt
 
@@ -615,3 +616,43 @@ Voor een bestaand spel niets.
 1. De CLI is 0.11.0 en `types/mini-engine.d.ts` komt uit SDK 0.9.0, zoals bij 0.13.0. Er is niets nieuws te installeren.
 2. `me doctor` meldt Mini Engine 0.13.1 op de server.
 3. Toont je eigen app iets bij een mislukte login, dan kijkt die naar `code` (`unauthorized`), niet naar de tekst van de melding.
+
+## Van 0.13.1 naar 0.13.2
+
+Mini Engine 0.13.2 is een patch op 0.13.1: een spel kan zeggen wat er in zijn doos zit. Dat doe je met het nieuwe, optionele manifestveld [`contents`](game-bouwen/package-en-manifest.md#contents). Op de pagina voor een nieuwe kamer ligt de doos open, met de eerste vier onderdelen erin en de regel *In de doos: …* eronder. Bij 0.13.2 horen SDK 0.9.1 en CLI 0.11.1. De SDK brengt de types en sjablonen met `contents`; de CLI controleert het veld, en ook de sleutelregel uit 0.13. De server serveert dezelfde `/sdk/mini-engine.js` als 0.13.1.
+
+```json
+"contents": ["board", { "kind": "dice", "count": 2 }, { "kind": "pawns", "label": "huizen en hotels" }]
+```
+
+### Wat je moet doen
+
+Voor een bestaand spel niets. Zonder `contents` zitten er kaarten in je doos, en staat er geen regel onder.
+
+Wil je `contents` gebruiken, **werk dan de CLI bij naar 0.11.1 en de types naar SDK 0.9.1**, zoals [hierboven](#je-gereedschap-bijwerken). CLI 0.11.0 negeert het veld, dus een fout zie je daar pas bij de upload.
+
+CLI 0.11.1 controleert ook de [sleutelregel uit 0.13](#van-0-12-naar-0-13): een naam in `properties` van `settings_schema` of van het schema van een soort set heeft 1 tot 64 letters, cijfers, `_` of `-`. Een spel dat die regel breekt, start niet meer in `me dev`. De server weigerde de upload sinds 0.13 al. Hernoem de sleutel, zoals in die stap staat.
+
+### Nieuw, als je wilt
+
+| Sinds | Wat | Lees verder |
+| --- | --- | --- |
+| 0.13.2 | `contents`: wat er in de doos zit, 1 tot 6 onderdelen uit tien namen (telefoons, controllers, kaarten, dobbelstenen, speelbord, pionnen, tegels, speelgeld, tekenvel en zandloper), met een vast aantal in `count` en een eigen woord in `label` | [contents](game-bouwen/package-en-manifest.md#contents) |
+| 0.13.2 | `contents` in `GET /api/v1/games` en `GET /api/v1/games/{id}`, elk onderdeel als object | [Wat er in de doos zit](api/games.md#wat-er-in-de-doos-zit) |
+| SDK 0.9.1 | De types `ContentKind`, `ContentItem` en `ContentEntry`, en `Manifest.contents`. Elk startsjabloon heeft een `contents` | [Manifest](sdk/types.md#manifest) |
+| CLI 0.11.1 | `me dev`, `me game upload` en `me doctor` controleren `contents`, met een fout die de plek en de keuzes noemt. `me dev` geeft het veld in de spellenlijst terug zoals de server | [contents](game-bouwen/package-en-manifest.md#contents) |
+| CLI 0.11.1 | `me dev`, `me game upload` en `me doctor` controleren de sleutelregel uit 0.13 | [Controle](game-bouwen/package-en-manifest.md#controle) |
+
+### Geen actie nodig
+
+- `contents` is optioneel. Een manifest zonder het veld blijft geldig, en de API laat het veld dan weg.
+- Een server ouder dan 0.13.2 negeert `contents` zonder fout. Je kunt het veld dus al toevoegen voordat je server bijgewerkt is.
+- Een upload met een ongeldige lijst weigert de server met `400 invalid_request`. Een versie die al op de server stond, blijft laden, ook met een ongeldige lijst. Die lijst valt dan weg, en de server noteert een waarschuwing in zijn eigen log.
+- De client op `/sdk/mini-engine.js` is dezelfde als in 0.13.1. SDK 0.9.1 verandert alleen de types; `GameInfo` blijft passen waar je een `Manifest` gebruikte.
+
+### Checklist
+
+1. De CLI is 0.11.1 en `types/mini-engine.d.ts` komt uit SDK 0.9.1.
+2. `me doctor` meldt Mini Engine 0.13.2 op de server.
+3. Wil je laten zien wat er in je doos zit: je manifest heeft een `contents` met wat er echt in je spel zit, en `me dev` accepteert het. Geef `count` alleen als het aantal vast is.
+4. Heb je iets aangepast, dan heeft je spel een nieuwe `version` en is het geüpload met `--activate`.

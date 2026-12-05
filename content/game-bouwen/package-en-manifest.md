@@ -1,6 +1,6 @@
 ---
 title: Package en manifest
-description: De mapstructuur van een gamepackage, alle velden van manifest.json met icon, host_modes, achievements en set_kinds, het settings_schema en de grenzen die gecontroleerd worden.
+description: De mapstructuur van een gamepackage, alle velden van manifest.json met icon, contents, host_modes, achievements en set_kinds, het settings_schema en de grenzen die gecontroleerd worden.
 section: SDK
 group: Een game bouwen
 order: 1
@@ -85,6 +85,7 @@ Het manifest van het stemspel uit de scaffolder:
 | `host_modes` | lijst | Standaard `["moderator"]`. Niet leeg. Bij `runtime: "host"` een keuze uit `"playing"`, `"tv"` en `"moderator"`; zie [host_modes](#host-modes) |
 | `default_host_mode` | string | Standaard `"moderator"`; moet in `host_modes` staan |
 | `icon` | string | Optioneel, sinds 0.5.1. Pad naar een SVG in `assets/`; zie [icon](#icon) |
+| `contents` | lijst | Optioneel, sinds 0.13.2. Wat er in de doos zit: 1 tot 6 onderdelen uit een vaste lijst; zie [contents](#contents) |
 | `supports_late_join` | boolean | Standaard `true` voor oudere manifests |
 | `achievements` | lijst | Optioneel, sinds 0.5. Hoogstens 50; zie [achievements](#achievements) |
 | `set_kinds` | lijst | Optioneel, sinds 0.5. Hoogstens 4 soorten eigen sets; zie [set_kinds](#set-kinds) |
@@ -152,6 +153,58 @@ Zo ontwerp je een icoon dat in de lijst past:
 </svg>
 ```
 
+### contents
+
+Sinds 0.13.2 zeg je in `contents` wat er in de doos van je spel zit. Op de pagina voor een nieuwe kamer ligt je doos open. Daarin liggen de spelregels en de eerste vier onderdelen uit `contents`, en onder de doos staat de regel *In de doos: …*.
+
+```json
+"contents": ["board", { "kind": "dice", "count": 2 }, { "kind": "pawns", "label": "huizen en hotels" }]
+```
+
+`contents` is een lijst van 1 tot 6 onderdelen, het belangrijkste eerst. Een onderdeel is een naam uit de lijst hieronder, zoals `"board"`, of een object met die naam in `kind`:
+
+| Sleutel | Regel |
+| --- | --- |
+| `kind` | Een van de tien namen hieronder. Elke naam staat hoogstens één keer in de lijst |
+| `count` | Optioneel. Een geheel getal van 1 tot 999: hoeveel er in de doos zitten, voor het hele spel |
+| `label` | Optioneel. 1 tot 24 tekens, zonder regeleinde of andere stuurtekens. Het vervangt de naam in de regel onder de doos; de tekening blijft die van `kind` |
+
+Andere sleutels mogen er niet in. De tien namen, en hoe de site ze noemt:
+
+| `kind` | Op de site |
+| --- | --- |
+| `phones` | telefoons |
+| `controllers` | controllers |
+| `cards` | kaarten |
+| `dice` | dobbelstenen |
+| `board` | speelbord |
+| `pawns` | pionnen |
+| `tiles` | tegels |
+| `money` | speelgeld |
+| `drawing_sheet` | tekenvel |
+| `timer` | zandloper |
+
+De spelregels liggen altijd in de doos; die noem je niet. Een paar voorbeelden:
+
+| Spel | `contents` |
+| --- | --- |
+| Een kaartspel met een vaste stapel | `[{ "kind": "cards", "count": 108 }]` |
+| Een quiz op tijd | `[{ "kind": "cards", "label": "vraagkaarten" }, "timer"]` |
+| Een spel dat je alleen op je telefoon speelt | `["phones"]` |
+| Een bordspel | `["board", { "kind": "dice", "count": 2 }, { "kind": "pawns", "label": "huizen en hotels" }]` |
+
+**Tip:** geef `count` alleen als het aantal vast is, zoals 2 dobbelstenen of 108 kaarten. Hangt het af van het aantal spelers of van de instellingen, laat het dan weg. Gebruik `label` voor iets specifieks waar de lijst geen eigen naam voor heeft, zoals `huizen en hotels` of `vraagkaarten`, en schrijf het in het Nederlands, net als de rest van de doos.
+
+**Zonder `contents`** zitten er kaarten in de doos, en staat er geen regel onder. Heeft je spel geen kaarten, zeg dan wat het wel heeft, bijvoorbeeld `["phones"]`. Een nieuw spel van `me init` of `me game new` heeft sinds CLI 0.11.1 al een `contents`; pas het aan naar wat er in jouw spel zit.
+
+De server controleert `contents` bij elke upload, en `me dev` en `me game upload` doen dat sinds CLI 0.11.1 al op je eigen computer. De fout noemt de plek en de keuzes:
+
+```text
+manifest.json: contents[2]: onbekend onderdeel "card". Kies uit: phones, controllers, cards, dice, board, pawns, tiles, money, drawing_sheet, timer.
+```
+
+De server weigert een ongeldige lijst met `400 invalid_request`. Uploadde je een spel naar een server ouder dan 0.13.2, dan negeerde die het veld; na de update blijft die versie laden, met een ongeldige lijst dan zonder `contents`. In de spellenlijst staat `contents` altijd als lijst objecten; zie [wat er in de doos zit](../api/games.md#wat-er-in-de-doos-zit). CLI 0.11.0 negeert het veld ook. In de types heet het `Manifest.contents`, met `ContentKind` voor de tien namen; zie [Manifest](../sdk/types.md#manifest).
+
 ### Op de doos
 
 Sinds 0.13 tonen `/home` en `/home/games` elk spel als een doos, in een van de twintig [doos-kleuren](../api/games.md#de-kleur-van-de-doos) van Mini Engine (tot 0.13 was dat een spelkaart). De server kiest de kleur uit de tegel van je `icon`. De hele doos opent de pagina voor een nieuwe kamer. Wat erop staat, komt uit je manifest:
@@ -168,7 +221,7 @@ Sinds 0.13 tonen `/home` en `/home/games` elk spel als een doos, in een van de t
 | *3 stempels* | Het aantal `achievements`. Op de site heten achievements [stickers en stempels](../concepten/achievements.md#op-de-site-stickers-stempels-en-het-album): de doos van een eigen spel telt stempels, die van een ingebouwd spel stickers |
 | *Privé* (sinds 0.9) | Je hebt het spel [privé](../publiceren/overzicht.md#privespellen) gemaakt; alleen jij en wie je uitnodigt, zien de doos |
 
-Laat de eerste zin van je beschrijving dus op zichzelf staan, en kies een `title` voor je soort set die goed leest na *Eigen*. De pagina voor een nieuwe kamer toont de doos open, met het deksel ernaast en de hele beschrijving; daar is ruimte voor uitleg. Sinds 0.7 zoekt het zoekveld op `/home/games` in de titel, de beschrijving, de naam van de maker en het id. Hoe je spel eruitziet als iemand een link deelt, staat bij [linkvoorbeelden](../publiceren/overzicht.md#linkvoorbeelden).
+Laat de eerste zin van je beschrijving dus op zichzelf staan, en kies een `title` voor je soort set die goed leest na *Eigen*. De pagina voor een nieuwe kamer toont de doos open, met het deksel ernaast en de hele beschrijving; daar is ruimte voor uitleg. Sinds 0.13.2 liggen in die open doos de onderdelen uit [`contents`](#contents), en zonder `contents` kaarten. Sinds 0.7 zoekt het zoekveld op `/home/games` in de titel, de beschrijving, de naam van de maker en het id. Hoe je spel eruitziet als iemand een link deelt, staat bij [linkvoorbeelden](../publiceren/overzicht.md#linkvoorbeelden).
 
 ## settings_schema
 
@@ -273,13 +326,15 @@ De host leest de gekozen set met `gameData()`, en de snapshot noemt hem in `room
 
 ## Controle
 
-Het hele manifest, ook `icon`, `achievements` en `set_kinds`, wordt op drie plekken met dezelfde regels gecontroleerd:
+Het hele manifest, ook `icon`, `contents`, `achievements` en `set_kinds`, wordt op drie plekken met dezelfde regels gecontroleerd:
 
 - `me dev` toont een fout in het overzicht en in de terminal, en laadt opnieuw zodra je hem hebt opgelost.
 - `me game upload` controleert het package voordat er iets wordt verstuurd.
 - De server controleert elke upload nog eens en weigert een ongeldig package met `400 invalid_request` en de reden.
 
-Eén regel controleert alleen de server: sinds 0.13 bestaan de namen van instellingen in `settings_schema` en van velden in het schema van een soort set uit 1 tot 64 letters zonder accent, cijfers, `_` of `-`. CLI 0.11.0 kent die regel nog niet, dus `me dev` en `me game upload` laten zo'n naam door tot de server hem weigert. Zie [upgraden](../upgraden.md#van-0-12-naar-0-13).
+Sinds 0.13 bestaan de namen van instellingen in `settings_schema` en van velden in het schema van een soort set uit 1 tot 64 letters zonder accent, cijfers, `_` of `-`. Sinds CLI 0.11.1 controleren ook `me dev` en `me game upload` die regel. CLI 0.11.0 liet zo'n naam door tot de server hem weigerde. Zie [upgraden](../upgraden.md#van-0-12-naar-0-13).
+
+`contents` kent een oudere CLI of server nog niet: CLI 0.11.0 en een server ouder dan 0.13.2 negeren het zonder fout, en dan zie je het niet in de doos.
 
 ## HTML en assets
 
