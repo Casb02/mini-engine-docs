@@ -734,7 +734,7 @@
       "get": {
         "operationId": "roomInfo",
         "summary": "Openbare informatie over een kamer",
-        "description": "Openbaar. Geen namen en geen spelstand.",
+        "description": "Openbaar. Geen namen van spelers en geen spelstand; wel de versie die de kamer speelt en welke eigen set ze gebruikt, zonder de inhoud.",
         "tags": [
           "Kamers"
         ],
@@ -4443,7 +4443,7 @@
             "$ref": "#/components/schemas/Runtime"
           },
           "set": {
-            "description": "De eigen set van de kamer, of `null`.",
+            "description": "De eigen set van de kamer, zoals in de snapshot, of `null`. De inhoud staat er nooit in.",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/RoomSet"

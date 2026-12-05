@@ -93,15 +93,18 @@ Openbaar. Geen namen en geen spelstand.
 {
   "code": "HWKRTZ",
   "game_id": "common-dice",
+  "game_version": "2.0.0",
   "status": "lobby",
   "player_count": 3,
   "max_players": 12,
   "config": { "host_mode": "hostless", "display_enabled": true, "allow_late_join": false },
-  "runtime": "server"
+  "runtime": "server",
+  "set": null
 }
 ```
 
-Ook een eigen set staat er niet in; welke set de kamer speelt, zie je alleen in de snapshot.
+- `game_version` is de versie van het spel die de kamer speelt, of `null` voor een kamer van vóór versies.
+- `set` is de [eigen set](../concepten/eigen-sets.md) waarmee de kamer speelt, als `{ "id", "kind", "title" }`, net als in de [snapshot](#get-api-v1-rooms-code), of `null`. De inhoud van de set staat er nooit in. Zo kan de pagina om mee te doen de naam van de set tonen.
 
 **Fouten:** `404 room_not_found`.
 
