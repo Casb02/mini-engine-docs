@@ -73,7 +73,7 @@ function sluit(state, ctx) {
 | `commands` | Een knop op de hostpagina. | Zoals `actions`, maar spelers kunnen ze niet sturen. |
 | `on.timer` | Een timer uit `ctx.timer` loopt af. | Krijgt `{ id, data }` van die timer. |
 | `on.sealed` | Een envelop uit `ctx.seal` ging open (sinds 0.11). | Krijgt `{ id, data, reason, error?, entries, players, missing }`; `reason: 'failed'` als de server de start weigerde. Eén keer per envelop, ook als de host net herlaadde. |
-| `on.join`, `on.leave` | Iemand schuift aan (laat aansluiten) of vertrekt terwijl het spel loopt. | `ctx.actor` is die speler. |
+| `on.join`, `on.leave` | Iemand doet mee (later aansluiten) of vertrekt terwijl het spel loopt. | `ctx.actor` is die speler. |
 | `on.settings` | De instellingen veranderen terwijl het spel loopt. | |
 | `view.public` | Bij elke publicatie. | Wordt `public_state`. Verplicht: zonder `view.public` weigert `defineGame` de definitie, zodat niets per ongeluk openbaar wordt. Mag alles openbaar, schrijf dan `public: state => state`. |
 | `view.player` | Bij elke publicatie, voor elke speler in de kamer. | Wordt `player_states[id]`; `undefined` geeft die speler niets. |
@@ -204,7 +204,7 @@ test('na een minuut sluit de klok de stemming', () => {
 | `start()` | Voert `setup` uit, zoals bij *Start het spel*. |
 | `act(speler, naam, data)`, `command(naam, data)` | Een zet of een knop. Een weigering gooit de `GameRejection`, met `reason` en `action`; een fout in de regel gooit die fout zelf, zodat je test hem laat zien. |
 | `advance(ms)` | Zet de klok vooruit; timers gaan in volgorde af, en een envelop gaat open op zijn deadline, elk met `ctx.now` op hun eigen tijd. Met `advance(ms, { away: true })` was de host weg: de klok springt eerst vooruit, en de verlopen timers gaan daarna af met `ctx.now` op de nieuwe tijd, zoals bij `runGame`. |
-| `join(speler)`, `leave(speler)`, `changeSettings(instellingen)` | Iemand schuift aan of vertrekt, of de instellingen veranderen. |
+| `join(speler)`, `leave(speler)`, `changeSettings(instellingen)` | Iemand doet mee of vertrekt, of de instellingen veranderen. |
 | `view(speler)` | Wat die speler ontvangt: `{ public_state, private_state }`. `view(null)` is het gedeelde scherm. |
 | `update()` | Wat de host zou publiceren: `public_state`, `host_state` en `player_states`. |
 | `submit(speler, id, waarde)`, `reveal(id)` | Sinds 0.11. Iemand levert in voor een envelop, of de host opent hem. Weigert de server het, dan gooit `submit` een `MiniEngineError` met dezelfde code. Levert de laatste in, dan gaat de envelop open en draait `on.sealed`. |
