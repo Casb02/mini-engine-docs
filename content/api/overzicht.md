@@ -186,12 +186,19 @@ Deze documentatie hoort bij deze versies:
 
 | Onderdeel | Versie |
 | --- | --- |
-| Mini Engine | 0.13.0 (`GET /api/health` geeft de versie van de server) |
+| Mini Engine | 0.13.1 (`GET /api/health` geeft de versie van de server) |
 | Mini Engine SDK | 0.9.0, ook op `/sdk/mini-engine.js` van de server (zonder `testGame`) |
 | me-CLI | 0.11.0 |
 | API-referentie (pdf) | Editie 0.6, de openbare editie |
 
 Wat je met een bestaand spel doet bij een nieuwe versie, staat bij [upgraden](../upgraden.md).
+
+Nieuw in 0.13.1:
+
+- In `username` van `POST /api/v1/accounts/login` mag ook het e-mailadres van het account staan: als het account het bevestigde, of als dat account het als enige onbevestigd opgaf. Het veld blijft `username`, en elke geweigerde login geeft hetzelfde `401 unauthorized`. Zie [inloggen](accounts.md#post-api-v1-accounts-login).
+- Het **Album** op `/home/account/achievements` heeft zoveel bladzijden als nodig, met **Vorige** en **Volgende**. Zie [pagina's van Mini Engine](games.md#pagina-s-van-mini-engine).
+
+Alles uit 0.13.0 werkt nog: een login met een gebruikersnaam gaat zoals eerder, en de API, de SDK en de adressen bleven gelijk.
 
 Nieuw in 0.13:
 
