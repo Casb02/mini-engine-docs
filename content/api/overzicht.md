@@ -153,7 +153,7 @@ connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; o
 | `DELETE /api/v1/rooms/{code}` | Host | 204, kamer verwijderd |
 | `GET /api/v1/rooms/{code}/ws` | Kamersleutel in eerste bericht | Websocket |
 | `POST /api/v1/accounts/register` | Openbaar | 201 met account en sleutel; stuurt een bevestigingsmail |
-| `POST /api/v1/accounts/login` | Openbaar | 200 met account en sleutel |
+| `POST /api/v1/accounts/login` | Openbaar | 200 met account en sleutel; in `username` mag sinds 0.13.1 ook het e-mailadres staan |
 | `GET /api/v1/accounts/me` | Account | Accountobject |
 | `POST /api/v1/accounts/logout` | Account | 204 |
 | `GET /api/v1/accounts/stats` | Account | Statistieken |
