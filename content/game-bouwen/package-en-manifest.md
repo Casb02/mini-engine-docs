@@ -74,7 +74,7 @@ Het manifest van het stemspel uit de scaffolder:
 | --- | --- | --- |
 | `id` | string | 1 tot 48 kleine letters, cijfers of streepjes; uniek op de server |
 | `title` | string | Niet leeg, maximaal 200 bytes |
-| `description` | string | Maximaal 4000 bytes. De eerste zin is de ondertitel op de [spelkaart](#op-de-spelkaart) |
+| `description` | string | Maximaal 4000 bytes. De eerste zin is de regel onder de titel op de [doos](#op-de-doos) |
 | `version` | string | Niet leeg, maximaal 100 bytes |
 | `min_players` | getal | Minstens 1 en niet groter dan `max_players` |
 | `max_players` | getal | Maximaal 100 |
@@ -117,7 +117,7 @@ Een manifest zonder `host_modes` betekent `["moderator"]`, zoals vóór 0.5.1. M
 
 ### icon
 
-Sinds 0.5.1 kan een spel een eigen icoon meenemen. Sinds 0.6.0 staat het groot op de [spelkaart](#op-de-spelkaart) op de startpagina, op `/home/games` en op de pagina voor een nieuwe kamer, en sinds 0.6.1 ook op de deelafbeelding van je spel. Zonder `icon` houdt Common Dice zijn eigen teken, en krijgt een ander spel een tegel met de eerste letter van de titel.
+Sinds 0.5.1 kan een spel een eigen icoon meenemen. Sinds 0.13 is het het deksel van je [doos](#op-de-doos) op de startpagina, op `/home/games` en op de pagina voor een nieuwe kamer (van 0.6.0 tot 0.13 stond het groot op een spelkaart), en sinds 0.6.1 staat het ook op de deelafbeelding van je spel. Zonder `icon` toont Common Dice zijn eigen lijntekening, en krijgt een ander spel de eerste letter van de titel op het deksel.
 
 ```json
 "icon": "assets/icon.svg"
@@ -140,7 +140,7 @@ De pagina's van Mini Engine laden het icoon als `<img alt="">`, vanaf het gewone
 Zo ontwerp je een icoon dat in de lijst past:
 
 - Een vierkant `viewBox="0 0 48 48"`.
-- Een volle tegel met een eigen achtergrond en afgeronde hoeken (`rx="12"`). Houd de rand van die tegel effen en dekkend: de spelkaart neemt de kleur van de rand over.
+- Een volle tegel met een eigen achtergrond en afgeronde hoeken (`rx="12"`). Houd de rand van die tegel effen en dekkend: het deksel neemt de kleur van de rand over, zodat je tekening los op het deksel staat.
 - Eén of twee eenvoudige vormen in de kleuren van je spel.
 - Geen tekst, geen lettertypes en geen verwijzingen naar andere bestanden, ook geen ingesloten afbeeldingen.
 
@@ -151,23 +151,23 @@ Zo ontwerp je een icoon dat in de lijst past:
 </svg>
 ```
 
-### Op de spelkaart
+### Op de doos
 
-Sinds 0.6.0 tonen `/home` en `/home/games` elk spel als een kaart. Wat erop staat, komt uit je manifest:
+Sinds 0.13 tonen `/home` en `/home/games` elk spel als een doos, in een van de acht doos-kleuren van Mini Engine (tot 0.13 was dat een spelkaart). De hele doos opent de pagina voor een nieuwe kamer. Wat erop staat, komt uit je manifest:
 
-| Op de kaart | Komt uit |
+| Op de doos | Komt uit |
 | --- | --- |
-| Je icoon, groot op een vlak | `icon`. Het vlak krijgt de kleur die het meest voorkomt langs de rand van je tegel, als die rand grotendeels dekkend is. Anders staat het icoon zonder gekleurd vlak |
+| Het deksel | `icon`, groot op een vlak in de kleur die het meest voorkomt langs de rand van je tegel, als die rand grotendeels dekkend is. Anders staat het icoon iets kleiner op het deksel. Zonder `icon` staat de eerste letter van de titel op het deksel |
 | De titel | `title` |
-| *door …* (sinds 0.6.1) | De weergavenaam van het account dat het spel uploadde. Een `author` in het manifest wordt genegeerd |
-| Eén regel onder de titel | De eerste zin van `description`, afgekapt op twee regels |
-| Het aantal spelers | `min_players` en `max_players`, zoals *2–8 spelers*; vanaf een maximum van 20 *Vanaf 2 spelers* |
+| *door …* (sinds 0.6.1) | De weergavenaam van het account dat het spel uploadde. Een `author` in het manifest wordt genegeerd. Het ingebouwde spel heeft *Ingebouwd spel* |
+| Eén regel onder de titel | De eerste zin van `description`, afgekapt op drie regels |
+| Het aantal spelers, in een hoekje | `min_players` en `max_players`, zoals *2–8 spelers*; vanaf een maximum van 20 *Vanaf 2 spelers* |
 | *Met tv* | `has_display: true`, of `tv` in `host_modes` |
 | *Eigen …* | `set_kinds`: bij één soort *Eigen* met de titel van die soort in kleine letters, zoals *Eigen vragenlijst*; bij meer soorten *Eigen sets* |
-| *3 achievements* | Het aantal `achievements` |
-| *Privé* (sinds 0.9) | Je hebt het spel [privé](../publiceren/overzicht.md#privespellen) gemaakt; alleen jij en wie je uitnodigt, zien de kaart |
+| *3 stickers* | Het aantal `achievements`. Op de site heten achievements [stickers en stempels](../concepten/achievements.md#op-de-site-stickers-stempels-en-het-album) |
+| *Privé* (sinds 0.9) | Je hebt het spel [privé](../publiceren/overzicht.md#privespellen) gemaakt; alleen jij en wie je uitnodigt, zien de doos |
 
-Laat de eerste zin van je beschrijving dus op zichzelf staan, en kies een `title` voor je soort set die goed leest na *Eigen*. De pagina voor een nieuwe kamer toont de kaart met de hele beschrijving; daar is ruimte voor uitleg. Sinds 0.7 zoekt het zoekveld op `/home/games` in de titel, de beschrijving, de naam van de maker en het id. Hoe je spel eruitziet als iemand een link deelt, staat bij [linkvoorbeelden](../publiceren/overzicht.md#linkvoorbeelden).
+Laat de eerste zin van je beschrijving dus op zichzelf staan, en kies een `title` voor je soort set die goed leest na *Eigen*. De pagina voor een nieuwe kamer toont de doos open, met het deksel ernaast en de hele beschrijving; daar is ruimte voor uitleg. Sinds 0.7 zoekt het zoekveld op `/home/games` in de titel, de beschrijving, de naam van de maker en het id. Hoe je spel eruitziet als iemand een link deelt, staat bij [linkvoorbeelden](../publiceren/overzicht.md#linkvoorbeelden).
 
 ## settings_schema
 

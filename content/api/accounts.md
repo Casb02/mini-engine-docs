@@ -443,13 +443,13 @@ Het antwoord heeft `Cache-Control: public, max-age=31536000, immutable`, `X-Cont
 
 Een afbeelding die geen van je sets gebruikt en die ouder is dan 24 uur, verwijdert de server bij je volgende upload of de volgende keer dat je een set opslaat. Een afbeelding in de kopie van een set in een kamer blijft staan. Bewaar een upload dus binnen een dag in een set.
 
-## Mijn spellen
+## Mijn dozen
 
-Sinds 0.5.1. Wie met een [dev-key](ontwikkelaars.md) spellen uploadde, zet ze ook vanaf de website aan of uit, zonder dev-key. Beide routes vragen een accountsleutel (`Authorization: Bearer <sessiesleutel>`), net als `GET /api/v1/accounts/me`. De accountpagina op `/home/account` gebruikt ze voor het onderdeel **Mijn spellen**; zie [je game publiceren](../publiceren/overzicht.md#aan-of-uit-vanaf-de-accountpagina).
+Sinds 0.5.1. Wie met een [dev-key](ontwikkelaars.md) spellen uploadde, zet ze ook vanaf de website aan of uit, zonder dev-key. Beide routes vragen een accountsleutel (`Authorization: Bearer <sessiesleutel>`), net als `GET /api/v1/accounts/me`. De accountpagina op `/home/account` gebruikt ze voor het vak **Mijn dozen** (tot 0.13 **Mijn spellen**); zie [je game publiceren](../publiceren/overzicht.md#aan-of-uit-vanaf-de-accountpagina).
 
 ### GET /api/v1/accounts/games
 
-De geüploade spellen van jouw account. **Antwoord** `200`: `{ "games": [DevGame, …] }`, dezelfde objecten als bij [`GET /api/v1/dev/games`](ontwikkelaars.md#get-api-v1-dev-games), sinds 0.9 met `private` en `invites`. Een account zonder eigen spellen krijgt een lege lijst. De accountpagina toont bij een privéspel het label **Privé**.
+De geüploade spellen van jouw account. **Antwoord** `200`: `{ "games": [DevGame, …] }`, dezelfde objecten als bij [`GET /api/v1/dev/games`](ontwikkelaars.md#get-api-v1-dev-games), sinds 0.9 met `private` en `invites`. Een account zonder eigen spellen krijgt een lege lijst. De accountpagina toont bij een privéspel het label **Privé**, en sinds 0.13 hoeveel accounts er zijn uitgenodigd.
 
 **Fouten:** `401 unauthorized`.
 

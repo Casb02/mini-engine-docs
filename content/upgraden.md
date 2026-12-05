@@ -159,7 +159,7 @@ html, body { height: 100%; }   /* niet: min-height: 100vh */
 
 | Sinds | Wat | Lees verder |
 | --- | --- | --- |
-| 0.6.0 | Spelkaarten op `/home` en `/home/games`: je icoon groot op een vlak in de kleur van de rand van de tegel, de eerste zin van `description` als ondertitel, en labels voor spelers, tv, eigen sets en achievements. De pagina voor een nieuwe kamer toont de hele beschrijving. | [Op de spelkaart](game-bouwen/package-en-manifest.md#op-de-spelkaart) |
+| 0.6.0 | Spelkaarten op `/home` en `/home/games`: je icoon groot op een vlak in de kleur van de rand van de tegel, de eerste zin van `description` als ondertitel, en labels voor spelers, tv, eigen sets en achievements. De pagina voor een nieuwe kamer toont de hele beschrijving. | [Op de spelkaart](game-bouwen/package-en-manifest.md#op-de-doos) |
 | 0.6.0 | Op de accountpagina staan alle achievements van een spel als badges, ook die je nog niet hebt | [Achievements](concepten/achievements.md#server-of-spel) |
 | CLI 0.6.0 | Startsjablonen, `me init`, `me doctor` en `me dev --lan` | [De me-CLI](publiceren/cli.md) |
 | 0.6.1 | De naam van de maker op de spelkaart (`author`) | [GET /api/v1/games](api/games.md#get-api-v1-games) |
@@ -246,7 +246,7 @@ Daarin staan `format: 'image'` in `SetSchema`, en `uploadMedia`, `listMedia` en 
 | Sinds | Wat | Lees verder |
 | --- | --- | --- |
 | 0.8.0 | Afbeeldingsvelden in een soort set: `{ "type": "string", "format": "image" }` | [Afbeeldingen](concepten/eigen-sets.md#afbeeldingen) |
-| 0.8.0 | Spelers uploaden afbeeldingen in het formulier op **Mijn sets**, met een voorbeeld, **Vervang** en **Verwijder** | [Afbeeldingen toevoegen](concepten/eigen-sets.md#afbeeldingen-toevoegen-op-mijn-sets) |
+| 0.8.0 | Spelers uploaden afbeeldingen in het formulier op **Mijn sets**, met een voorbeeld, **Vervang** en **Verwijder** | [Afbeeldingen toevoegen](concepten/eigen-sets.md#afbeeldingen-toevoegen-op-mijn-stapels) |
 | 0.8.0 | Standaardplaatjes in `data.json`, als pad onder `assets/` | [Standaardplaatjes](concepten/eigen-sets.md#standaardplaatjes-in-data-json) |
 | 0.8.0 | De routes onder `/api/v1/accounts/media` en `GET /media/{id}` | [Afbeeldingen in de API](api/accounts.md#afbeeldingen) |
 | 0.8.1 | Ruimte voor afbeeldingen per account, `request` in `GET /api/v1/accounts/media` en `POST /api/v1/accounts/media/requests` om ruimte aan te vragen | [Ruimte voor afbeeldingen](api/accounts.md#ruimte-voor-afbeeldingen) |

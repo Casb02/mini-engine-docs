@@ -19,10 +19,12 @@ Daarnaast bewaart een account drie soorten gegevens:
 | Wat | Waar het vandaan komt | Waar je het ziet |
 | --- | --- | --- |
 | **Resultaten** | Afgeronde rondes van het ingebouwde spel, Common Dice | De accountpagina, en `api.stats()` |
-| **[Achievements](achievements.md)** (sinds 0.5) | Mijlpalen die je in een spel verdient | De accountpagina, en `api.achievements()` |
-| **[Eigen sets](eigen-sets.md)** (sinds 0.5) | Inhoud die je zelf maakt, zoals een eigen vragenlijst voor een quiz | **Mijn sets** op `/home/sets`, en `api.listSets()` |
+| **[Achievements](achievements.md)** (sinds 0.5) | Mijlpalen die je in een spel verdient | Als stickers en stempels op de accountpagina en in het **Album** op `/home/account/achievements`, en `api.achievements()` |
+| **[Eigen sets](eigen-sets.md)** (sinds 0.5) | Inhoud die je zelf maakt, zoals een eigen vragenlijst voor een quiz | **Mijn stapels** op `/home/sets`, en `api.listSets()` |
 
-Heb je met een dev-key zelf spellen geüpload, dan staat op de accountpagina ook **Mijn spellen** (sinds 0.5.1). Daar zet je ze aan of uit; zie [je game publiceren](../publiceren/overzicht.md#aan-of-uit-vanaf-de-accountpagina). Een privéspel heeft daar sinds 0.9 het label **Privé**.
+Heb je met een dev-key zelf spellen geüpload, dan staat op de accountpagina ook **Mijn dozen** (sinds 0.5.1; tot 0.13 heette dat **Mijn spellen**). Daar zet je ze aan of uit met een schakelaar per spel; zie [je game publiceren](../publiceren/overzicht.md#aan-of-uit-vanaf-de-accountpagina). Een privéspel heeft daar sinds 0.9 het label **Privé**.
+
+Sinds 0.13 staat op de accountpagina bovenaan je naam met je pion, en daaronder liggen vakken voor het scoreblok, *Laatst gespeeld*, je stickers, **Mijn stapels** en, als je zelf spellen uploadde, **Mijn dozen**. Op de site heten achievements stickers en stempels en eigen sets stapels; in de API en de SDK blijven het `achievements` en `sets`.
 
 Sinds 0.9 kan een account uitgenodigd zijn voor een [privéspel](../publiceren/overzicht.md#privespellen). Daar is geen dev-key voor nodig; de maker nodigt je uit op je gebruikersnaam. Ben je ingelogd, dan staat dat spel op de startpagina en bij alle spellen, met het label **Privé**, en maak je er een kamer of een eigen set mee. De uitnodiging hoort bij je account, niet bij je gebruikersnaam. Trekt de maker de uitnodiging in, dan verdwijnt het spel weer voor je; kamers die al lopen, spelen door, en je eigen sets en achievements blijven van jou.
 
@@ -60,11 +62,11 @@ Elke login maakt een eigen sessie met een eigen sleutel. Sessies verlopen na der
 | Resultaten | Alleen de server, bij het afronden van een ronde van een ingebouwd spel | Ja |
 | Achievements van ingebouwde spellen (`source: "server"`) | Alleen de server, bij het afronden van een ronde | Ja |
 | Achievements van eigen spellen (`source: "game"`) | De host van een eigen spel, voor spelers in zijn kamer | Nee; apart getoond |
-| Eigen sets | Jij, op **Mijn sets** of met de SDK | Ja, tegen het schema van het spel |
+| Eigen sets | Jij, op **Mijn stapels** of met de SDK | Ja, tegen het schema van het spel |
 
 Er is geen manier om zelf scores in te sturen, en een verzoek mag geen `account_id` claimen. Eigen spellen kunnen dus geen accountscores schrijven. Gasten en spelleiders zonder spelersplek krijgen geen resultaat en geen achievements.
 
-Een eigen spel kan wel achievements toekennen. Dat doet de host, alleen aan spelers met een account, en alleen in een kamer die hij zelf met een account maakte. Omdat de spelcode in zijn browser draait, kan de server niet nagaan of de achievement echt verdiend is. Daarom toont de accountpagina die achievements apart, onder **Toegekend door eigen spellen**. Zie [achievements](achievements.md#eigen-spellen).
+Een eigen spel kan wel achievements toekennen. Dat doet de host, alleen aan spelers met een account, en alleen in een kamer die hij zelf met een account maakte. Omdat de spelcode in zijn browser draait, kan de server niet nagaan of de achievement echt verdiend is. Daarom heten die achievements op de site stempels in plaats van stickers, en staan ze in het **Album** apart, onder **Toegekend door eigen spellen**. Zie [achievements](achievements.md#op-de-site-stickers-stempels-en-het-album).
 
 Eén account bezet hooguit één spelersplek per kamer. Probeer je met hetzelfde account opnieuw mee te doen, dan krijg je `409 already_joined`; hervat dan je bestaande sessie.
 

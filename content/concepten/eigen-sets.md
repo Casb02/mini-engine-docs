@@ -34,7 +34,7 @@ Een kamer met een set speelt met die set in plaats van de `data.json` van het sp
 | --- | --- |
 | `set_kinds` | Optioneel, hoogstens 4 soorten per spel |
 | `id` | 1 tot 48 tekens: kleine letters, cijfers, `_` of `-`, beginnend met een letter of cijfer. Uniek binnen het spel. |
-| `title` | 1 tot 60 tekens, niet leeg, geen controletekens. Dit is de naam die spelers zien, zoals *Vragenlijst*. Kent je spel één soort, dan staat er op de [spelkaart](../game-bouwen/package-en-manifest.md#op-de-spelkaart) *Eigen* voor, in kleine letters: *Eigen vragenlijst*. |
+| `title` | 1 tot 60 tekens, niet leeg, geen controletekens. Dit is de naam die spelers zien, zoals *Vragenlijst*. Kent je spel één soort, dan staat er op de [doos](../game-bouwen/package-en-manifest.md#op-de-doos) *Eigen* voor, in kleine letters: *Eigen vragenlijst*. |
 | `description` | 1 tot 160 tekens, niet leeg, geen controletekens |
 | `schema` | De vorm van een set, in het schemadialect hieronder |
 
@@ -100,7 +100,7 @@ Past een set niet, dan noemt de fout het pad van het eerste probleem, bijvoorbee
 
 ## Opslaan op je account
 
-Spelers maken en bewerken sets op de pagina **Mijn sets** (`/home/sets`). Met de SDK kan dat ook, met [`createSet` en `updateSet`](../sdk/api-client.md#eigen-sets). Bij elke keer opslaan controleert de server:
+Spelers maken en bewerken sets op de pagina **Mijn stapels** (`/home/sets`). Sinds 0.13 heet een eigen set op de site een stapel, en ligt elke set er als een stapel kaarten; tot 0.13 heette de pagina **Mijn sets**. In de API, de SDK en de adressen blijft het `sets`. Met de SDK maak en bewerk je ze met [`createSet` en `updateSet`](../sdk/api-client.md#eigen-sets). Bij elke keer opslaan controleert de server:
 
 - dat de **actieve** versie van het spel deze soort set kent;
 - dat de inhoud aan het schema voldoet en hoogstens 64 KiB is;
@@ -115,11 +115,11 @@ Spelers maken en bewerken sets op de pagina **Mijn sets** (`/home/sets`). Met de
 
 Voor sets heb je geen bevestigd e-mailadres nodig. Een set van een ander account bestaat voor jou niet: die geeft `404 set_not_found`.
 
-Haalt een nieuwe versie van een spel een soort set weg, dan kun je bestaande sets van die soort niet meer kiezen of opslaan. Mijn sets toont ze dan onder *Niet meer te spelen*, zodat je ze nog kunt bekijken en verwijderen. Zo staan ook de sets voor Jeopardy erbij, dat sinds 0.7 niet meer ingebouwd is.
+Haalt een nieuwe versie van een spel een soort set weg, dan kun je bestaande sets van die soort niet meer kiezen of opslaan. **Mijn stapels** toont ze dan onder *Niet meer te spelen*, zodat je ze nog kunt bekijken en verwijderen. Zo staan ook de sets voor Jeopardy erbij, dat sinds 0.7 niet meer ingebouwd is.
 
 ## Kiezen bij een nieuwe kamer
 
-Op de pagina voor een nieuwe kamer (`/home/new/{id}`) staat een keuze als het spel sets kent en je bent ingelogd. Bij een [privéspel](../publiceren/overzicht.md#privespellen) maken en kiezen alleen de maker en de genodigden sets (sinds 0.9); voor ieder ander geeft een set voor dat spel `404 game_not_found`. Die heeft de titel van je soort set, of *Eigen set* bij meer soorten. Je kiest *Standaard* voor de `data.json` van het spel, of een van je eigen sets, en er is een link *Maak een eigen set*. Gasten zien een korte hint om in te loggen.
+Op de pagina voor een nieuwe kamer (`/home/new/{id}`) staat onder **Dek de tafel** een keuze als het spel sets kent en je bent ingelogd. Bij een [privéspel](../publiceren/overzicht.md#privespellen) maken en kiezen alleen de maker en de genodigden sets (sinds 0.9); voor ieder ander geeft een set voor dat spel `404 game_not_found`. Die heeft de titel van je soort set, of *Eigen set* bij meer soorten. Je kiest *Standaard* voor de `data.json` van het spel, of een van je eigen sets, en er is een link *Maak een eigen set*. Gasten zien een korte hint om in te loggen.
 
 Met de SDK geef je `set_id` mee aan [`api.createRoom()`](../sdk/api-client.md#createroom-options), met een accountsleutel. De server controleert dat de set van dat account is, bij dit spel hoort en dat zijn soort voorkomt in de versie die de kamer krijgt. Daarna controleert hij de inhoud opnieuw tegen die versie.
 
@@ -146,7 +146,7 @@ Heeft de kamer een set, dan geeft `gameData()` die set, precies zoals hij is opg
 
 ## Het formulier voor je eigen soort set
 
-Op **Mijn sets** krijgt een soort set een formulier, als zijn schema dat toelaat: alleen tekst, getallen, aan/uit, afbeeldingen, lijsten met teksten en lijsten van kleine items. Een lijst met teksten is een tekstvak met één item per regel, met eronder hoeveel regels er zijn en wat mag. Voor eigen kaarten van een spel als Punchline typ je dus gewoon één vraag per regel. Een lijst van kleine items, zoals vragen met een antwoord en punten, krijgt een blok per item met *Toevoegen* en *Weghalen*. Een afbeelding krijgt een eigen vak met een voorbeeld; zie [afbeeldingen toevoegen](#afbeeldingen-toevoegen-op-mijn-sets). Gaat er iets mis, dan noemt de editor de plek in gewone woorden, zoals *Vragen, regel 13* of *Vraag 2, antwoord*, en zet hij de cursor daar. Een schema dat niet in het formulier past, krijgt een eenvoudige JSON-editor, met de foutmeldingen van de server. Het formulier is er sinds Mini Engine 0.5.3.
+Op **Mijn stapels** krijgt een soort set een formulier, als zijn schema dat toelaat: alleen tekst, getallen, aan/uit, afbeeldingen, lijsten met teksten en lijsten van kleine items. Een lijst met teksten is een tekstvak met één item per regel, met eronder hoeveel regels er zijn en wat mag. Voor eigen kaarten van een spel als Punchline typ je dus gewoon één vraag per regel. Een lijst van kleine items, zoals vragen met een antwoord en punten, krijgt een blok per item met *Toevoegen* en *Weghalen*. Een afbeelding krijgt een eigen vak met een voorbeeld; zie [afbeeldingen toevoegen](#afbeeldingen-toevoegen-op-mijn-stapels). Gaat er iets mis, dan noemt de editor de plek in gewone woorden, zoals *Vragen, regel 13* of *Vraag 2, antwoord*, en zet hij de cursor daar. Een schema dat niet in het formulier past, krijgt een eenvoudige JSON-editor, met de foutmeldingen van de server. Het formulier is er sinds Mini Engine 0.5.3.
 
 Kent je spel één soort set en kiest de maker *Maak een eigen set* op de pagina voor een nieuwe kamer, dan brengt opslaan hem daar terug, met de nieuwe set al gekozen. Een set verwijderen kan altijd; kamers die hem al gebruiken, spelen gewoon door.
 
@@ -242,9 +242,9 @@ Een set van deze soort ziet er zo uit. De eerste vraag heeft een afbeelding, de 
 
 In een bewaarde set is de waarde van een afbeelding altijd `/media/<id>`: het adres van een afbeelding die hetzelfde account uploadde, met een id van 32 tekens `0-9a-f`. Iets anders weigert de server bij het opslaan met `400 invalid_request` en het pad van het veld, zoals `vragen[0].afbeelding: verwacht een afbeelding.` Een afbeelding van een ander account, of een die er niet meer is, geeft `vragen[0].afbeelding: deze afbeelding bestaat niet (meer). Kies hem opnieuw.`
 
-### Afbeeldingen toevoegen op Mijn sets
+### Afbeeldingen toevoegen op Mijn stapels
 
-In het formulier op **Mijn sets** krijgt een afbeeldingsveld een eigen vak: een voorbeeld van de afbeelding, of een lege tegel, met de knop **Kies een afbeelding**. Het gekozen bestand gaat meteen naar je account. Daarna staan er **Vervang** en **Verwijder**. **Verwijder** haalt de afbeelding alleen uit het veld; de server ruimt haar later zelf op (zie [opruimen](#opruimen)). De pagina toont hoeveel ruimte je afbeeldingen innemen, zoals *12,3 MB van 250 MB gebruikt voor afbeeldingen*. Gaat er iets mis, zoals een bestand dat te groot is, dan staat de melding van de server bij het veld.
+In het formulier op **Mijn stapels** krijgt een afbeeldingsveld een eigen vak: een voorbeeld van de afbeelding, of een lege tegel, met de knop **Kies een afbeelding**. Het gekozen bestand gaat meteen naar je account. Daarna staan er **Vervang** en **Verwijder**. **Verwijder** haalt de afbeelding alleen uit het veld; de server ruimt haar later zelf op (zie [opruimen](#opruimen)). De pagina toont hoeveel ruimte je afbeeldingen innemen, zoals *12,3 MB van 250 MB gebruikt voor afbeeldingen*. Gaat er iets mis, zoals een bestand dat te groot is, dan staat de melding van de server bij het veld.
 
 Past je schema niet in het formulier, dan heeft de JSON-editor een apart vak **Afbeelding toevoegen**. Upload daar een afbeelding, en zet het adres dat verschijnt als waarde bij een afbeeldingsveld.
 
@@ -254,7 +254,7 @@ Met de SDK upload je een afbeelding met [`uploadMedia`](../sdk/api-client.md#afb
 
 Sinds 0.8.1 hangt de ruimte voor afbeeldingen af van het account. Een beheerder heeft 1 GiB, een account met een dev-key die nog werkt 250 MiB, en ieder ander heeft eerst geen ruimte. Wie de server beheert, kan een account meer of minder geven. Wordt de ruimte kleiner dan wat er al staat, dan blijven de afbeeldingen staan en werken ze in sets; alleen nieuwe uploads gaan dan niet (`quota_media`).
 
-Op **Mijn sets** ziet een speler bij een set met afbeeldingen de eigen ruimte. Is die er nog niet, dan staat er *Je account heeft nog geen ruimte voor afbeeldingen.* met de knop **Ruimte aanvragen**; wie al ruimte heeft, ziet **Meer ruimte aanvragen**. Daarna vraagt het formulier *Waarvoor wil je afbeeldingen gebruiken?*, met een bericht dat leeg mag blijven, en **Aanvraag versturen**. De pagina toont hoe het met de aanvraag staat: dat een beheerder ernaar kijkt, dat ze is afgewezen, of vanaf welke dag een nieuwe aanvraag kan. Dat kan één keer per 7 dagen. In de API is dat [`POST /api/v1/accounts/media/requests`](../api/accounts.md#post-api-v1-accounts-media-requests).
+In het formulier op **Mijn stapels** ziet een speler bij een set met afbeeldingen de eigen ruimte, en sinds 0.13 ook op de accountpagina, bij **Mijn stapels**, als een spel afbeeldingen in sets gebruikt of het account al ruimte heeft. Is die er nog niet, dan staat er *Je account heeft nog geen ruimte voor afbeeldingen.* met de knop **Ruimte aanvragen**; wie al ruimte heeft, ziet **Meer ruimte aanvragen**. Daarna vraagt het formulier *Waarvoor wil je afbeeldingen gebruiken?*, met een bericht dat leeg mag blijven, en **Aanvraag versturen**. De pagina toont hoe het met de aanvraag staat: dat een beheerder ernaar kijkt, dat ze is afgewezen, of vanaf welke dag een nieuwe aanvraag kan. Dat kan één keer per 7 dagen. In de API is dat [`POST /api/v1/accounts/media/requests`](../api/accounts.md#post-api-v1-accounts-media-requests).
 
 Voor je spel betekent dit: de meeste spelers kunnen pas afbeeldingen uploaden als hun aanvraag is toegekend. Laat een afbeeldingsveld daarom buiten `required`, zodat een set zonder afbeeldingen ook kan, en toon niets als het veld leeg is. [Standaardplaatjes](#standaardplaatjes-in-data-json) in je `data.json` tellen niet mee voor de ruimte van een speler.
 
