@@ -180,6 +180,15 @@ connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; o
 
 Details per groep: [spellen](games.md), [kamers](kamers.md), [accounts](accounts.md), [ontwikkelaars](ontwikkelaars.md), [websocket](websocket.md) en [limieten](limieten.md).
 
+## OpenAPI-specificatie
+
+De openbare routes staan ook in een [OpenAPI-specificatie]({{root}}openapi.json): met parameters, bodies, antwoorden, foutcodes, de sleutels per route en schema's voor onder meer het manifest, de snapshot en `DevGame`. Open hem in een tool als Swagger UI, Redoc of Postman, of genereer er een client mee.
+
+- Het adres blijft gelijk: `https://docs.miniengine.nl/openapi.json` volgt altijd de nieuwste versie van de server, nu Mini Engine 0.13.2.
+- Het is OpenAPI 3.2.0, als JSON.
+- De websocket staat er alleen als upgrade in; de berichten staan bij [websocket](websocket.md).
+- De pagina's van de site, het beheer en de routes van de [Discord-activiteit](../concepten/discord.md) staan er niet in.
+
 ## Versies
 
 Deze documentatie hoort bij deze versies:

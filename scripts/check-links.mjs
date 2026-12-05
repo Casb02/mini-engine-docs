@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Controleert alle interne links en ankers in site/, en dat de vaste downloads er staan. Externe links worden overgeslagen.
+// Controleert alle interne links en ankers in site/, dat de vaste downloads er staan, en de OpenAPI-specificatie.
+// Externe links worden overgeslagen.
 // Gebruik: node scripts/check-links.mjs
 import { readFile, readdir } from 'node:fs/promises';
 import { existsSync, statSync } from 'node:fs';
@@ -10,11 +11,12 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = join(ROOT, 'site');
 const BASE = process.env.DOCS_BASE ?? '/mini-engine-docs/';
 const BUILD = await readFile(join(ROOT, 'build.mjs'), 'utf8');
-const PDF = BUILD.match(/^const PDF = '([^']+)';$/m)[1];
+const constant = (name) => BUILD.match(new RegExp(`^const ${name} = '([^']+)';$`, 'm'))[1];
+const OPENAPI = constant('OPENAPI');
 const DOWNLOADS = BUILD.match(/^const DOWNLOADS = \[([^\]]*)\];$/m)[1]
   .split(',')
   .map((item) => item.trim())
-  .map((item) => (item === 'PDF' ? PDF : item.replace(/^'|'$/g, '')));
+  .map((item) => (/^[A-Z_]+$/.test(item) ? constant(item) : item.replace(/^'|'$/g, '')));
 
 if (!existsSync(SITE)) {
   console.error('site/ bestaat niet. Draai eerst: node build.mjs');
@@ -101,10 +103,62 @@ for (const file of agentFiles) {
   }
 }
 
+// De OpenAPI-specificatie (OPENAPI in build.mjs; dat hij bestaat, staat al bij de downloads): geldige JSON, een
+// OpenAPI 3-document met info en paden, unieke operationId's, elke $ref wijst ergens naar in het document, en
+// elk adres op de site, zoals een docs-pagina of de pdf, bestaat, ankers inbegrepen.
+let operations = 0;
+if (existsSync(join(SITE, OPENAPI))) {
+  const text = await readFile(join(SITE, OPENAPI), 'utf8');
+  let spec;
+  try {
+    spec = JSON.parse(text);
+  } catch (error) {
+    problems.push(`${OPENAPI}: geen geldige JSON: ${error.message}`);
+  }
+  if (spec) {
+    if (!/^3\.\d+\.\d+$/.test(String(spec.openapi))) problems.push(`${OPENAPI}: "openapi" is geen versie 3.x.y`);
+    if (typeof spec.info?.title !== 'string' || typeof spec.info?.version !== 'string') problems.push(`${OPENAPI}: info.title of info.version ontbreekt`);
+    if (!spec.paths || !Object.keys(spec.paths).length) problems.push(`${OPENAPI}: geen paths`);
+    const methods = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace', 'query'];
+    const ids = new Set();
+    for (const [path, item] of Object.entries(spec.paths ?? {})) {
+      for (const [method, operation] of Object.entries(item)) {
+        if (!methods.includes(method)) continue;
+        operations++;
+        if (!operation.operationId) problems.push(`${OPENAPI}: ${method.toUpperCase()} ${path} heeft geen operationId`);
+        else if (ids.has(operation.operationId)) problems.push(`${OPENAPI}: operationId ${operation.operationId} staat er twee keer in`);
+        ids.add(operation.operationId);
+      }
+    }
+    const target = (ref) =>
+      ref
+        .slice(2)
+        .split('/')
+        .map((part) => part.replace(/~1/g, '/').replace(/~0/g, '~'))
+        .reduce((node, key) => (node !== null && typeof node === 'object' ? node[key] : undefined), spec);
+    const refs = (node) => {
+      if (node === null || typeof node !== 'object') return;
+      if (typeof node.$ref === 'string') {
+        checked++;
+        if (!node.$ref.startsWith('#/') || target(node.$ref) === undefined) problems.push(`${OPENAPI}: $ref wijst niet naar iets in het document: ${node.$ref}`);
+      }
+      Object.values(node).forEach(refs);
+    };
+    refs(spec);
+  }
+  const address = new RegExp(`${SITE_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^)\\s#<>"\\x60]*)(?:#([^)\\s<>"\\x60]+))?`, 'g');
+  for (const match of text.matchAll(address)) {
+    checked++;
+    const file = join(SITE, decodeURIComponent(match[1]) || 'index.html');
+    if (!existsSync(file)) problems.push(`${OPENAPI}: ontbrekend doel: ${match[0]}`);
+    else if (match[2] && file.endsWith('.html') && !(await idsOf(file)).has(decodeURIComponent(match[2]))) problems.push(`${OPENAPI}: onbekend anker in ${match[0]}`);
+  }
+}
+
 const unique = (list) => [...new Set(list)];
 if (problems.length) {
   for (const problem of unique(problems)) console.error(`fout  ${problem}`);
   console.error(`\n${unique(problems).length} probleem/problemen in ${pages.length} pagina's.`);
   process.exit(1);
 }
-console.log(`Geen kapotte interne links: ${checked} links en ankers in ${pages.length} pagina's gecontroleerd, ${DOWNLOADS.length} vaste downloads aanwezig.`);
+console.log(`Geen kapotte interne links: ${checked} links, ankers en $refs in ${pages.length} pagina's en ${OPENAPI} (${operations} operaties) gecontroleerd, ${DOWNLOADS.length} vaste downloads aanwezig.`);

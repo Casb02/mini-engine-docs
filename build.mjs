@@ -44,8 +44,12 @@ const GROUPS = {
 // De API-referentie als pdf: de openbare editie. Kop- en voettekst linken ernaar.
 const PDF = 'downloads/MiniEngine-API-v0.13.pdf';
 
+// De OpenAPI-specificatie van de openbare API, als JSON in de root van de site: altijd de nieuwste versie.
+// De voettekst linkt ernaar; de linkcontrole kijkt of hij parseert, zijn $refs kloppen en zijn links bestaan.
+const OPENAPI = 'openapi.json';
+
 // Downloads die altijd in static/ moeten staan. De build en de linkcontrole falen zonder.
-const DOWNLOADS = [PDF, 'downloads/MiniEngine-Brandbook.pdf', 'downloads/MiniEngine-logos.zip'];
+const DOWNLOADS = [PDF, OPENAPI, 'downloads/MiniEngine-Brandbook.pdf', 'downloads/MiniEngine-logos.zip'];
 
 // Oude adressen die naar een andere pagina zijn verhuisd. Elk krijgt een kleine doorverwijspagina.
 // Pagina's die zijn verdwenen (zoals het hosten van de engine en api/beheer) staan hier niet; die geven 404.
@@ -416,6 +420,7 @@ function renderPage(page, { root, content, headings, isNotFound = false }) {
     content,
     pager: isNotFound ? '' : pagerHtml(page, root),
     pdf: `${root}${PDF}`,
+    openapi: `${root}${OPENAPI}`,
     version: VERSION,
     alternate: markdown ? `<link rel="alternate" type="text/markdown" href="${markdown}" title="Deze pagina als Markdown">` : '',
     agents: markdown
