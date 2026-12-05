@@ -1,6 +1,6 @@
 ---
 title: Types
-description: De belangrijkste TypeScript-types van de SDK, zoals Snapshot met host_player_id en timers, Manifest met icon en private, RoomCredentials, ActionPayloads, de realtimetypes, timers en de klok, achievements, sets en afbeeldingen, en waar het volledige declaratiebestand staat.
+description: De belangrijkste TypeScript-types van de SDK, zoals Snapshot met host_player_id en timers, Manifest met icon, contents en private, RoomCredentials, ActionPayloads, de realtimetypes, timers en de klok, achievements, sets en afbeeldingen, en waar het volledige declaratiebestand staat.
 section: SDK
 group: Referentie
 order: 5
@@ -152,6 +152,7 @@ interface Manifest<Settings = Record<string, Json>> {
   default_host_mode?: HostMode;
   supports_late_join?: boolean;
   icon?: string;                          // sinds 0.5.1: 'assets/<naam>.svg'
+  contents?: ContentEntry[];              // sinds 0.13.2 (SDK 0.9.1): wat er in de doos zit
   author?: string;                        // sinds 0.6.1, alleen bij geüploade spellen
   achievements?: AchievementDefinition[]; // sinds 0.5
   set_kinds?: SetKind[];                  // sinds 0.5
@@ -163,6 +164,15 @@ interface GameInfo<Settings = Record<string, Json>> extends Manifest<Settings> {
   icon_data?: string;                     // sinds 0.9, alleen bij een privéspel: het icoon als data:-URL
 }
 
+// Sinds SDK 0.9.1 (Mini Engine 0.13.2).
+type ContentKind = 'phones' | 'controllers' | 'cards' | 'dice' | 'board' | 'pawns' | 'tiles' | 'money' | 'drawing_sheet' | 'timer';
+interface ContentItem {
+  kind: ContentKind;
+  count?: number;                         // geheel getal, 1–999
+  label?: string;                         // 1–24 tekens
+}
+type ContentEntry = ContentKind | ContentItem;
+
 interface SettingsProperty {
   type: 'integer' | 'number' | 'string' | 'boolean';
   enum?: Json[];
@@ -172,6 +182,8 @@ interface SettingsProperty {
 ```
 
 `author` staat erin sinds SDK 0.6.0 (Mini Engine 0.6.1): de weergavenaam van het account dat het spel uploadde. De server zet het; een `author` in je manifest wordt genegeerd. `icon` is het pad van een SVG-icoon in het package, sinds SDK 0.5.1 (Mini Engine 0.5.1). De regels staan bij [package en manifest](../game-bouwen/package-en-manifest.md#icon). Een manifest zonder `host_modes` geldt als `['moderator']`; een nieuw spel uit de scaffolder heeft sinds 0.5.2 `['playing', 'tv']` met `default_host_mode: 'playing'`.
+
+`contents` staat erin sinds SDK 0.9.1 (Mini Engine 0.13.2): wat er in de doos zit, 1 tot 6 onderdelen, elk een `ContentKind` of een `ContentItem`. De server geeft het in `getGames()` en `getGame(id)` altijd als lijst `ContentItem`-objecten terug, en laat het weg als het manifest het niet geeft. Het type in `GameInfo` blijft `ContentEntry[]`, zodat een `Manifest` er nog in past; zet een kaal `ContentKind` zo nodig om met `typeof item === 'string' ? { kind: item } : item`. De regels en de Nederlandse namen staan bij [package en manifest](../game-bouwen/package-en-manifest.md#contents).
 
 `private` en `icon_data` staan sinds SDK 0.7.2 (Mini Engine 0.9) in `GameInfo`, niet in `Manifest`: de server zet ze alleen bij een [privéspel](../publiceren/overzicht.md#privespellen), voor wie dat spel mag zien, en een manifest kan ze niet zetten. Met `"private": true` in `manifest.json` weigert de server de upload, tenzij je met `--private` uploadt. `icon_data` is hetzelfde icoon als `icon`, als `data:`-URL, omdat het assetadres van een privéspel zonder sessie 404 geeft. Toon het icoon dus uit `icon_data` als dat er is, en anders van het assetadres. Zie [privéspellen in de lijst](../api/games.md#privespellen-in-de-lijst).
 

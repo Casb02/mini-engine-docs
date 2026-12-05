@@ -13,14 +13,14 @@ Deze routes zijn openbaar en hebben geen sleutel nodig. Sinds 0.9 mag je bij `GE
 ## GET /api/health
 
 ```json
-{ "status": "ok", "version": "0.13.1", "quarantined_rooms": 0 }
+{ "status": "ok", "version": "0.13.2", "quarantined_rooms": 0 }
 ```
 
 `version` is de versie van Mini Engine op de server. `me doctor` toont hem ook; zie [upgraden](../upgraden.md#eerst-welke-versie-heb-ik). `quarantined_rooms` (sinds 0.10) telt de kamers die de server bij het starten niet kon lezen en apart zette, geteld bij die start; meer dan 0 is iets voor wie de server beheert.
 
 ## GET /api/v1/games
 
-Alle spellen die aanstaan en die je mag zien, met metadata, instellingenschema, icoon, achievements en soorten sets, en sinds 0.7 de uitgelichte spellen. Hier het ingebouwde Common Dice en een ingekort geüpload spel:
+Alle spellen die aanstaan en die je mag zien, met metadata, instellingenschema, icoon, achievements en soorten sets, sinds 0.13.2 wat er in de doos zit, en sinds 0.7 de uitgelichte spellen. Hier het ingebouwde Common Dice en een ingekort geüpload spel:
 
 ```json
 {
@@ -63,6 +63,7 @@ Alle spellen die aanstaan en die je mag zien, met metadata, instellingenschema, 
       "host_modes": ["playing", "tv"],
       "default_host_mode": "playing",
       "icon": "assets/icon.svg",
+      "contents": [{ "kind": "cards", "label": "vraagkaarten" }, { "kind": "timer" }],
       "author": "Dani",
       "set_kinds": [
         {
@@ -84,7 +85,7 @@ Alle spellen die aanstaan en die je mag zien, met metadata, instellingenschema, 
 }
 ```
 
-Ontbrekende manifestvelden krijgen hier hun standaardwaarde: `runtime: "host"`, `host_modes: ["moderator"]`, `default_host_mode: "moderator"`, `supports_late_join: true`, en lege lijsten voor `achievements` en `set_kinds`. Alle velden staan bij [package en manifest](../game-bouwen/package-en-manifest.md#velden). Het schemadialect voor soorten sets staat bij [eigen sets](../concepten/eigen-sets.md#het-schemadialect).
+Ontbrekende manifestvelden krijgen hier hun standaardwaarde: `runtime: "host"`, `host_modes: ["moderator"]`, `default_host_mode: "moderator"`, `supports_late_join: true`, en lege lijsten voor `achievements` en `set_kinds`. `icon` en `contents` krijgen geen standaardwaarde: zonder die velden in het manifest ontbreken ze. Alle velden staan bij [package en manifest](../game-bouwen/package-en-manifest.md#velden). Het schemadialect voor soorten sets staat bij [eigen sets](../concepten/eigen-sets.md#het-schemadialect).
 
 `featured` is er sinds 0.7: de id's van hoogstens vier uitgelichte spellen, in de volgorde waarin de site ze toont. Er staan alleen spellen in die nu speelbaar en openbaar zijn, dus elk id staat ook in `games`. Een privéspel staat er nooit in, ook niet voor de eigenaar. Wie de site beheert, kiest ze; als ontwikkelaar stel je dat niet in. De types van de SDK, ook van 0.7.2, kennen `featured` nog niet: `getGames()` heeft het type `{ games: Manifest[] }`.
 
@@ -115,6 +116,27 @@ Op de site staat elk spel als een doos in een van twintig doos-kleuren. Sinds 0.
 - De types van de SDK kennen `box_color` nog niet.
 
 Hoe je een icoon maakt dat een goede doos-kleur geeft, staat bij [package en manifest](../game-bouwen/package-en-manifest.md#icon).
+
+### Wat er in de doos zit
+
+Sinds 0.13.2 kan een spel in zijn manifest zeggen wat er in de doos zit, met `contents`. In het manifest mag een onderdeel een naam zijn (`"board"`) of een object. In de spellenlijst staat elk onderdeel als object, met `kind` en, als het manifest ze geeft, `count` en `label`:
+
+```json
+{
+  "id": "stratenspel",
+  "title": "Stratenspel",
+  "contents": [{ "kind": "board" }, { "kind": "dice", "count": 2 }, { "kind": "pawns", "label": "huizen en hotels" }],
+  "…": "…"
+}
+```
+
+- `kind` is een van tien namen: `phones`, `controllers`, `cards`, `dice`, `board`, `pawns`, `tiles`, `money`, `drawing_sheet` of `timer`. Er kunnen later namen bij komen; sla een onbekende naam over.
+- `count` is een geheel getal van 1 tot 999, `label` een tekst van 1 tot 24 tekens. Toon het `label` in plaats van de naam als het er is.
+- De lijst heeft 1 tot 6 onderdelen, in de volgorde van het manifest. De site tekent de eerste vier in de open doos op `/home/new/{id}`, met de regel *In de doos: …*.
+- Zonder `contents` in het manifest ontbreekt het veld. De site legt dan kaarten in de doos, zonder regel.
+- Een upload met een ongeldige lijst weigert de server met `400 invalid_request`. Een versie die al op de server stond en een ongeldige lijst heeft, laadt wel, zonder `contents`; de server noteert een waarschuwing in zijn eigen log.
+- Net als `achievements` komt `contents` uit de actieve versie van het spel, en met `?room=` uit de versie van die kamer. Het staat ook in `GET /api/v1/games/{id}`.
+- In de types van SDK 0.9.1 heet het `contents`, met `ContentKind` en `ContentItem`. De regels voor het manifest staan bij [package en manifest](../game-bouwen/package-en-manifest.md#contents).
 
 ### Privéspellen in de lijst
 
@@ -183,7 +205,7 @@ import { MiniEngine, loadSession } from '/sdk/mini-engine.js';
 | `/` | Doorverwijzing naar `/home` |
 | `/home` | De startpagina: **Doe mee** met een kamercode in zes letterblokjes, of pak zelf een doos om een kamer te maken (sinds 0.13; daarvoor tegels en spelkaarten). Sinds 0.7 staan de uitgelichte spellen eerst, aangevuld tot vier spellen; bij meer spellen is die aanvulling willekeurig, met een link naar `/home/games`. Sinds 0.9 komen na de uitgelichte spellen eerst de privéspellen die je mag zien, met het label **Privé** |
 | `/home/games` | **Alle spellen** die aanstaan, als dozen (sinds 0.13; daarvoor kaarten): het icoon als deksel, de maker, de eerste zin van de beschrijving, en in de hoekjes het aantal spelers, tv, eigen sets en stickers. De hele doos opent `/home/new/{id}`. Sinds 0.7 staan de uitgelichte spellen bovenaan, en zoekt een zoekveld in titel, beschrijving, maker en id, zonder op hoofdletters of accenten te letten; de zoekopdracht staat in `?q=`. Sinds 0.9 staan er voor wie is ingelogd ook de eigen privéspellen en die waarvoor het account is uitgenodigd, met het label **Privé**; het aantal spellen in het linkvoorbeeld telt alleen openbare spellen. Tot 0.6.1 heette deze pagina `/home/spellen` |
-| `/home/new/{id}` | Een kamer maken voor een spel. Sinds 0.13 ligt links de doos open, met het deksel ernaast, de hele beschrijving en de stickers of stempels in de doos, en rechts **Dek de tafel**: je naam, wie het spel leidt, een eigen set, de spelregels en **Maak kamer**. Sinds 0.9 geeft elk id dat geen openbaar, speelbaar spel is (onbekend, uit, geblokkeerd of privé) een 404 met deze pagina en het gewone linkvoorbeeld van *Nieuwe kamer*, zonder het id. Het script haalt het spel daarna op met je sessie: de eigenaar en genodigden zien het formulier, met **Privé** en de zin *Dit is een privéspel. Alleen de maker en wie is uitgenodigd, kunnen er een kamer mee maken. Meedoen kan iedereen met de code.* Ieder ander ziet *Dit spel bestaat niet.*, en wie niet is ingelogd, een link om in te loggen. Tot 0.9 gaf een onbekend spel hier een JSON-fout |
+| `/home/new/{id}` | Een kamer maken voor een spel. Sinds 0.13 ligt links de doos open, met het deksel ernaast, de hele beschrijving en de stickers of stempels in de doos, en rechts **Dek de tafel**: je naam, wie het spel leidt, een eigen set, de spelregels en **Maak kamer**. Sinds 0.13.2 liggen in de open doos de eerste vier onderdelen uit [`contents`](#wat-er-in-de-doos-zit), met de regel *In de doos: …* eronder; zonder `contents` liggen er kaarten, zonder regel. Sinds 0.9 geeft elk id dat geen openbaar, speelbaar spel is (onbekend, uit, geblokkeerd of privé) een 404 met deze pagina en het gewone linkvoorbeeld van *Nieuwe kamer*, zonder het id. Het script haalt het spel daarna op met je sessie: de eigenaar en genodigden zien het formulier, met **Privé** en de zin *Dit is een privéspel. Alleen de maker en wie is uitgenodigd, kunnen er een kamer mee maken. Meedoen kan iedereen met de code.* Ieder ander ziet *Dit spel bestaat niet.*, en wie niet is ingelogd, een link om in te loggen. Tot 0.9 gaf een onbekend spel hier een JSON-fout |
 | `/home/join` | **Doe mee**: de kamercode in letterblokjes en je naam op een naamkaartje (*Hoe heet je?*), met `?room=CODE` al ingevuld. Sinds 0.13 toont de pagina de tafel van de kamer, met een stoel per speler. Sinds 0.9 noemt de pagina ook een privéspel, met `GET /api/v1/games/{id}?room=CODE` |
 | `/home/account` | Inloggen of een account maken. Daarna je naam met je pion, het scoreblok, *Laatst gespeeld*, je stickers en **Mijn stapels** (sinds 0.13 in deze vorm); sinds 0.5.1 ook **Mijn dozen** voor wie zelf spellen uploadde (tot 0.13 **Mijn spellen**), sinds 0.9 met het label **Privé** bij een privéspel |
 | `/home/account/achievements` | Sinds 0.7.1. Het **Album** (sinds 0.13 onder die naam): je stickers van ingebouwde spellen en je stempels van eigen spellen, per spel, met wat elk spel nog voor je heeft. Sinds 0.13.1 over zoveel bladzijden als nodig, twee naast elkaar op een breed scherm en één op een telefoon, met **Vorige** en **Volgende**. Met `#spel-{id}` opent het de bladzijde en de hele lijst van dat spel. Zie [achievements](../concepten/achievements.md#op-de-site-stickers-stempels-en-het-album) |

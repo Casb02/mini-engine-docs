@@ -259,6 +259,7 @@ me dev --set sets/filmavond.json --no-open
 - `me dev` let op geheimen die uitlekken: staat een tekst uit een veld met een geheime naam, zoals `antwoord` of `oplossing`, in `host_state`, `player_states` of `data.json` al in `public_state` of bij een andere speler op het moment dat hij geheim wordt, dan meldt de terminal dat en kleurt de plek die het ziet rood. Met `.meleaks` in de map van je spel sta je een lek toe of maak je meer velden geheim. Zie [geheimen die uitlekken](../game-bouwen/testen.md#geheimen-die-uitlekken).
 - Met de schakelaar **Chaos** in het overzicht test je een slechte wifi-avond: per plek op slot (20 seconden offline, daarna vanzelf terug), stil (20 seconden geen verkeer over een open verbinding), 800 ms vertraging per richting, een dubbele actie, de spelleider die ververst en een speler die vertrekt, met budgetmeters voor de state (64 KiB) en realtime (60 berichten per seconde). Zie [slechte wifi nabootsen](../game-bouwen/testen.md#slechte-wifi-nabootsen).
 - Sinds CLI 0.5.1 controleert `me dev` ook het [icoon](../game-bouwen/package-en-manifest.md#icon) en volgt hij de regels voor een [meespelende maker](../concepten/spelleidermodi.md#meespelen-in-een-eigen-spel): diens plek staat klaar en de snapshot heeft `host_player_id`. Sinds CLI 0.5.2 kent `me dev` ook [TV](../concepten/spelleidermodi.md#tv): de host zonder plek die het spel toont.
+- Sinds CLI 0.11.1 controleert `me dev` ook [`contents`](../game-bouwen/package-en-manifest.md#contents), wat er in de doos zit, en geeft hij het veld in `/api/v1/games` terug zoals Mini Engine 0.13.2: elk onderdeel als object. Ook de sleutelregel uit 0.13 controleert hij nu: een naam in `settings_schema` of in het schema van een soort set heeft 1 tot 64 letters, cijfers, `_` of `-`.
 - `me dev` laat [wachtende telefoons rusten](../concepten/rust.md) zoals Mini Engine 0.11: roept je spel `client.attention(false)` aan, dan dimt de stoel, een tik kijkt mee, en naast de naam van een rustende speler staat een ring in plaats van een stip. De stoelen houden het scherm niet aan, dus je laptop mag slapen.
 - Alles staat alleen in het geheugen. Stoppen doe je met Ctrl+C.
 - Standaard luistert `me dev` alleen op je eigen computer (`127.0.0.1`). Met `--lan` toont hij ook een adres zoals `http://192.168.1.20:3171/join`, met een QR-code in het overzicht. Een telefoon op hetzelfde wifi opent dat adres, kiest een naam en krijgt een eigen plek; het overzicht toont die plek zonder scherm. Alleen die aanmeldpagina en de plekken van de telefoons staan op het netwerk, en een telefoon kan daar alleen wat een speler nodig heeft. Het overzicht en de andere plekken blijven op je eigen computer. Er doen hoogstens 8 telefoons tegelijk mee; na **Nieuwe kamer** doen ze opnieuw mee via hetzelfde adres. Iedereen op het netwerk kan de aanmeldpagina openen, dus gebruik `--lan` alleen op een netwerk dat je vertrouwt.
@@ -316,8 +317,8 @@ Sinds CLI 0.6.0. Loopt alles langs wat je nodig hebt, als lijst met ✓ en ✗. 
 
 ```text
 ✓ Node.js 22.12.0
-✓ CLI 0.11.0 is de nieuwste versie
-✓ Server https://miniengine.nl (standaard) is bereikbaar, Mini Engine 0.13.1
+✓ CLI 0.11.1 is de nieuwste versie
+✓ Server https://miniengine.nl (standaard) is bereikbaar, Mini Engine 0.13.2
 ✗ Geen dev key voor https://miniengine.nl; uploaden kan nog niet. Spelen met me dev lukt wel.
     Vraag een dev key aan wie de server beheert en log in met: me auth
 ✓ AI-skills staan in ~/.claude/skills

@@ -37,7 +37,7 @@ const api = new ApiClient({
 getGames(): Promise<{ games: GameInfo[] }>
 ```
 
-Alle spellen die aanstaan, met hun metadata, instellingenschema, icoon, achievements en soorten sets, uit de actieve versie van elk spel. Ontbrekende manifestvelden krijgen hier hun standaardwaarde: `runtime: "host"`, `host_modes: ["moderator"]`, `default_host_mode: "moderator"`, `supports_late_join: true`, en lege lijsten voor `achievements` en `set_kinds`. `icon` ontbreekt als het spel er geen heeft.
+Alle spellen die aanstaan, met hun metadata, instellingenschema, icoon, achievements en soorten sets, uit de actieve versie van elk spel. Ontbrekende manifestvelden krijgen hier hun standaardwaarde: `runtime: "host"`, `host_modes: ["moderator"]`, `default_host_mode: "moderator"`, `supports_late_join: true`, en lege lijsten voor `achievements` en `set_kinds`. `icon` ontbreekt als het spel er geen heeft, en `contents` (sinds Mini Engine 0.13.2) als het manifest het niet geeft. `contents` staat er altijd als lijst objecten; zie [wat er in de doos zit](../api/games.md#wat-er-in-de-doos-zit).
 
 Sinds SDK 0.7.2 stuurt `getGames()` `api.accountToken` mee als die er is. Mini Engine 0.9 geeft dan ook de [privéspellen](../publiceren/overzicht.md#privespellen) van dat account en de spellen waarvoor het is uitgenodigd, met `private: true` en het icoon als `data:`-URL in `icon_data`. Zonder `accountToken` krijg je alleen openbare spellen. Een ongeldige of verlopen sleutel geeft ook gewoon de openbare lijst, en een oudere server negeert de sleutel. De losse functie [`getGames()`](#losse-functies) stuurt nooit een accountsleutel mee.
 
@@ -294,7 +294,7 @@ deleteSet(id: string): Promise<null>
 
 Sinds SDK 0.7.0, voor Mini Engine 0.8. Afbeeldingen voor de afbeeldingsvelden van [eigen sets](../concepten/eigen-sets.md#afbeeldingen). Alle methoden gebruiken `api.accountToken`. Een server ouder dan 0.8 kent deze routes niet en antwoordt met een 404.
 
-Mini Engine 0.8 serveert op `/sdk/mini-engine.js` SDK 0.7.0, met deze methoden, Mini Engine 0.9 SDK 0.7.2, Mini Engine 0.10 SDK 0.8.0, en Mini Engine 0.11, 0.12 en 0.13 SDK 0.9.0. Een spelpagina heeft ze meestal niet nodig: spelers uploaden hun afbeeldingen in het formulier op **Mijn stapels**. In een eigen project gebruik je het [npm-pakket](overzicht.md#in-een-eigen-project) 0.9.0.
+Mini Engine 0.8 serveert op `/sdk/mini-engine.js` SDK 0.7.0, met deze methoden, Mini Engine 0.9 SDK 0.7.2, Mini Engine 0.10 SDK 0.8.0, en Mini Engine 0.11, 0.12 en 0.13 SDK 0.9.0. Een spelpagina heeft ze meestal niet nodig: spelers uploaden hun afbeeldingen in het formulier op **Mijn stapels**. In een eigen project gebruik je het [npm-pakket](overzicht.md#in-een-eigen-project) 0.9.1.
 
 ### uploadMedia(file, options?)
 

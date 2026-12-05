@@ -14,14 +14,14 @@ De Mini Engine SDK is een getypeerde browser- en Node-client zonder runtime-afha
 | | |
 | --- | --- |
 | Pakketnaam | `@casb02/mini-engine-sdk` |
-| Versie | `0.9.0` |
+| Versie | `0.9.1` |
 | Repository | [Casb02/mini-engine-sdk](https://github.com/Casb02/mini-engine-sdk) (openbaar, MIT) |
 | Node.js | 22 of nieuwer |
 | npm | GitHub Packages, of rechtstreeks uit de repository |
 
 ## Versies
 
-Deze documentatie hoort bij SDK 0.9.0, CLI 0.11.0 en Mini Engine 0.13.1. De SDK en de CLI werken met Mini Engine 0.5 en nieuwer. Wat een nieuwere versie van Mini Engine vraagt, staat er steeds bij, zoals *sinds 0.5.1*:
+Deze documentatie hoort bij SDK 0.9.1, CLI 0.11.1 en Mini Engine 0.13.2. De SDK en de CLI werken met Mini Engine 0.5 en nieuwer. Wat een nieuwere versie van Mini Engine vraagt, staat er steeds bij, zoals *sinds 0.5.1*:
 
 | Onderdeel | Vanaf Mini Engine |
 | --- | --- |
@@ -43,6 +43,7 @@ Deze documentatie hoort bij SDK 0.9.0, CLI 0.11.0 en Mini Engine 0.13.1. De SDK 
 | [Spelen in Discord](../concepten/discord.md): een openbaar spel met `playing` in `host_modes` kan in de kiezer van de Discord-activiteit staan; de SDK blijft 0.9.0 | 0.12 |
 | [De kleur van de doos](../api/games.md#de-kleur-van-de-doos): `box_color` in de spellenlijst, die de server uit je icoon kiest; de types van SDK 0.9.0 kennen het veld nog niet | 0.13 |
 | [Inloggen met een e-mailadres](api-client.md#login-input): in `username` van `login(input)` mag ook het e-mailadres van het account staan; de SDK blijft 0.9.0 | 0.13.1 |
+| [Wat er in de doos zit](../game-bouwen/package-en-manifest.md#contents): `contents` in het manifest en in de spellenlijst, met de types `ContentKind`, `ContentItem` en `ContentEntry` (SDK 0.9.1) | 0.13.2 |
 
 Heb je al een spel voor een oudere versie, kijk dan bij [upgraden](../upgraden.md) wat je moet doen.
 
@@ -71,7 +72,7 @@ import { MiniEngine, loadSession } from '/sdk/mini-engine.js';
 
 Dat is één gebundelde ES-module. Mini Engine serveert er één vaste versie van, zodat elk spel op die server dezelfde SDK gebruikt. `me dev` serveert de SDK op hetzelfde adres. De typedeclaraties staan ernaast op `/sdk/mini-engine.d.ts`.
 
-De client bleef van SDK 0.5.0 tot en met 0.6.0 gelijk; die versies brachten types, startsjablonen en skills. SDK 0.7.0 geeft `ApiClient` de methoden voor [afbeeldingen](api-client.md#afbeeldingen) erbij, en SDK 0.7.1 `requestMediaSpace`. In SDK 0.7.2 sturen `getGames()` en `getGame(id)` de accountsessie mee, zodat ook privéspellen meekomen. SDK 0.8.0 verwerkt de [kleine frames](../api/websocket.md#alleen-wat-jou-raakt) van Mini Engine 0.10 in `client.room` en geeft `MiniEngine` [`client.timers` en `client.clock`](realtime-client.md#timers-en-klok) erbij. SDK 0.9.0 geeft `MiniEngine` [`client.attention()`](realtime-client.md#rust) en [`client.sealed`](../concepten/enveloppen.md) erbij, en haalt `testGame` uit de bundel die de server serveert. Mini Engine 0.6 en 0.7 serveren de client en typedeclaraties van SDK 0.5.2; Mini Engine 0.8 serveert die van SDK 0.7.0, Mini Engine 0.9 die van SDK 0.7.2, Mini Engine 0.10 die van SDK 0.8.0, en Mini Engine 0.11, 0.12 en 0.13 die van SDK 0.9.0. Voor een spelpagina is elk daarvan genoeg: afbeeldingen uploadt een speler in de set-editor, privéspellen toont de site zelf, en zonder de kleine frames krijgt een spel gewoon volledige snapshots. Alleen [spelregels als functie](../game-bouwen/spelregels.md) (`runGame`, SDK 0.8.0) en timers hebben de SDK nodig die Mini Engine 0.10 serveert; een oudere server serveert een client zonder `runGame`, `client.timers` en `client.clock`. Rust en enveloppen hebben de SDK van Mini Engine 0.11 nodig. Je eigen kopie van de types haal je uit SDK 0.9.0; zie [upgraden](../upgraden.md#je-gereedschap-bijwerken).
+De client bleef van SDK 0.5.0 tot en met 0.6.0 gelijk; die versies brachten types, startsjablonen en skills. SDK 0.7.0 geeft `ApiClient` de methoden voor [afbeeldingen](api-client.md#afbeeldingen) erbij, en SDK 0.7.1 `requestMediaSpace`. In SDK 0.7.2 sturen `getGames()` en `getGame(id)` de accountsessie mee, zodat ook privéspellen meekomen. SDK 0.8.0 verwerkt de [kleine frames](../api/websocket.md#alleen-wat-jou-raakt) van Mini Engine 0.10 in `client.room` en geeft `MiniEngine` [`client.timers` en `client.clock`](realtime-client.md#timers-en-klok) erbij. SDK 0.9.0 geeft `MiniEngine` [`client.attention()`](realtime-client.md#rust) en [`client.sealed`](../concepten/enveloppen.md) erbij, en haalt `testGame` uit de bundel die de server serveert. Mini Engine 0.6 en 0.7 serveren de client en typedeclaraties van SDK 0.5.2; Mini Engine 0.8 serveert die van SDK 0.7.0, Mini Engine 0.9 die van SDK 0.7.2, Mini Engine 0.10 die van SDK 0.8.0, en Mini Engine 0.11, 0.12 en 0.13 die van SDK 0.9.0. Voor een spelpagina is elk daarvan genoeg: afbeeldingen uploadt een speler in de set-editor, privéspellen toont de site zelf, en zonder de kleine frames krijgt een spel gewoon volledige snapshots. Alleen [spelregels als functie](../game-bouwen/spelregels.md) (`runGame`, SDK 0.8.0) en timers hebben de SDK nodig die Mini Engine 0.10 serveert; een oudere server serveert een client zonder `runGame`, `client.timers` en `client.clock`. Rust en enveloppen hebben de SDK van Mini Engine 0.11 nodig. SDK 0.9.1 brengt alleen types en startsjablonen voor `contents`; de client is byte voor byte die van 0.9.0. Je eigen kopie van de types haal je uit SDK 0.9.1; zie [upgraden](../upgraden.md#je-gereedschap-bijwerken).
 
 ## In een eigen project
 
@@ -91,7 +92,7 @@ npm install @casb02/mini-engine-sdk
 Zonder token installeer je rechtstreeks uit de repository; npm bouwt het pakket dan zelf:
 
 ```sh
-npm install github:Casb02/mini-engine-sdk#v0.9.0
+npm install github:Casb02/mini-engine-sdk#v0.9.1
 ```
 
 ```ts
