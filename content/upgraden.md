@@ -589,7 +589,7 @@ Hernoem zo'n sleutel, bijvoorbeeld `aantal rondes` naar `aantal_rondes`, en pas 
 
 ## Van 0.13.0 naar 0.13.1
 
-Mini Engine 0.13.1 is een patch op 0.13.0. Er kwam geen nieuwe SDK en geen nieuwe CLI: bij 0.13.1 horen SDK 0.9.0 en CLI 0.11.0, en de server serveert dezelfde `/sdk/mini-engine.js` als 0.13.0.
+Mini Engine 0.13.1 is een patch op 0.13.0: je logt ook in met je e-mailadres, en het **Album** heeft zoveel bladzijden als nodig. Er kwam geen nieuwe SDK en geen nieuwe CLI: bij 0.13.1 horen SDK 0.9.0 en CLI 0.11.0, en de server serveert dezelfde `/sdk/mini-engine.js` als 0.13.0.
 
 ### Wat je moet doen
 
@@ -600,6 +600,7 @@ Voor een bestaand spel niets.
 | Sinds | Wat | Lees verder |
 | --- | --- | --- |
 | 0.13.1 | Inloggen met je e-mailadres: in het veld **Gebruikersnaam** op `/home/account` en in `username` van `POST /api/v1/accounts/login` mag ook het e-mailadres van het account staan | [Inloggen](api/accounts.md#post-api-v1-accounts-login) |
+| 0.13.1 | Het **Album** heeft zoveel bladzijden als nodig, met **Vorige** en **Volgende**: eerst de stickers, dan de stempels, spel voor spel, twee bladzijden naast elkaar op een breed scherm en één op een telefoon | [Op de site](concepten/achievements.md#op-de-site-stickers-stempels-en-het-album) |
 
 ### Geen actie nodig
 
@@ -607,6 +608,7 @@ Voor een bestaand spel niets.
 - Een adres werkt alleen als het account het bevestigde, of als dat account het als enige onbevestigd opgaf.
 - Een geweigerde login blijft `401 unauthorized`, met voor elke reden precies hetzelfde antwoord. De tekst van de melding is duidelijker geworden; kijk in je eigen code naar `code`, niet naar de tekst.
 - Het slot van tien mislukte inlogpogingen geldt per account, met de gebruikersnaam en met het adres samen.
+- Een link naar het album, `/home/account/achievements#spel-<id>`, werkt zoals in 0.13.0. Het album slaat open op de bladzijde van je spel, met de hele lijst van je stickers of stempels.
 
 ### Checklist
 
