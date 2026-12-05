@@ -111,7 +111,7 @@ Sinds 0.13 heten achievements op de site **stickers** en **stempels**. Een stick
 - **Per spel** staan je nieuwste bovenaan, met een rij stippen en hoeveel je er hebt, zoals *2 van 5*, of *Alles verdiend*. De andere achievements van dat spel staan er leeg bij, met hun titel en beschrijving. Een lange lijst toont er eerst vier, met **Toon alle**.
 - **Op de accountpagina** liggen je drie nieuwste stickers of stempels, en per spel hoeveel je er hebt. **Open je album** brengt je naar het album.
 - **Bij een nieuwe kamer** (`/home/new/{id}`) toont de doos onder **Stickers in deze doos** of **Stempels in deze doos** alle achievements van het spel, en wanneer je ze verdiende als je bent ingelogd.
-- **Op de doos** van een spel staat in een hoekje hoeveel stickers erin zitten.
+- **Op de doos** van een spel staat in een hoekje hoeveel stempels erin zitten, of bij een ingebouwd spel hoeveel stickers.
 
 Een achievement die je nog niet hebt, staat er dus met titel en beschrijving bij. Schrijf een beschrijving als een doel dat spelers kunnen lezen voordat ze het halen, en verklap er niets mee.
 

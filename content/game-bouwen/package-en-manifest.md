@@ -164,8 +164,8 @@ Sinds 0.13 tonen `/home` en `/home/games` elk spel als een doos, in een van de t
 | Eén regel onder de titel | De eerste zin van `description`, afgekapt op drie regels |
 | Het aantal spelers, in een hoekje | `min_players` en `max_players`, zoals *2–8 spelers*; vanaf een maximum van 20 *Vanaf 2 spelers* |
 | *Met tv* | `has_display: true`, of `tv` in `host_modes` |
-| *Eigen …* | `set_kinds`: bij één soort *Eigen* met de titel van die soort in kleine letters, zoals *Eigen vragenlijst*; bij meer soorten *Eigen sets* |
-| *3 stickers* | Het aantal `achievements`. Op de site heten achievements [stickers en stempels](../concepten/achievements.md#op-de-site-stickers-stempels-en-het-album) |
+| *Eigen …* | `set_kinds`: bij één soort *Eigen* met de titel van die soort in kleine letters, zoals *Eigen vragenlijst*; bij meer soorten *Eigen stapels* |
+| *3 stempels* | Het aantal `achievements`. Op de site heten achievements [stickers en stempels](../concepten/achievements.md#op-de-site-stickers-stempels-en-het-album): de doos van een eigen spel telt stempels, die van een ingebouwd spel stickers |
 | *Privé* (sinds 0.9) | Je hebt het spel [privé](../publiceren/overzicht.md#privespellen) gemaakt; alleen jij en wie je uitnodigt, zien de doos |
 
 Laat de eerste zin van je beschrijving dus op zichzelf staan, en kies een `title` voor je soort set die goed leest na *Eigen*. De pagina voor een nieuwe kamer toont de doos open, met het deksel ernaast en de hele beschrijving; daar is ruimte voor uitleg. Sinds 0.7 zoekt het zoekveld op `/home/games` in de titel, de beschrijving, de naam van de maker en het id. Hoe je spel eruitziet als iemand een link deelt, staat bij [linkvoorbeelden](../publiceren/overzicht.md#linkvoorbeelden).
@@ -179,7 +179,7 @@ Op het hoogste niveau:
 | Sleutel | Regel |
 | --- | --- |
 | `type` | Altijd `"object"` |
-| `properties` | Object met één definitie per instelling |
+| `properties` | Object met één definitie per instelling. De naam van elke instelling is 1 tot 64 tekens: letters zonder accent, cijfers, `_` of `-` (sinds 0.13 bij de upload) |
 | `required` | Optioneel: lijst met unieke namen uit `properties` |
 | `additionalProperties` | Altijd `false` |
 | `title`, `description`, `default` | Optionele annotaties |
@@ -278,6 +278,8 @@ Het hele manifest, ook `icon`, `achievements` en `set_kinds`, wordt op drie plek
 - `me dev` toont een fout in het overzicht en in de terminal, en laadt opnieuw zodra je hem hebt opgelost.
 - `me game upload` controleert het package voordat er iets wordt verstuurd.
 - De server controleert elke upload nog eens en weigert een ongeldig package met `400 invalid_request` en de reden.
+
+Eén regel controleert alleen de server: sinds 0.13 bestaan de namen van instellingen in `settings_schema` en van velden in het schema van een soort set uit 1 tot 64 letters zonder accent, cijfers, `_` of `-`. CLI 0.11.0 kent die regel nog niet, dus `me dev` en `me game upload` laten zo'n naam door tot de server hem weigert. Zie [upgraden](../upgraden.md#van-0-12-naar-0-13).
 
 ## HTML en assets
 

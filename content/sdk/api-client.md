@@ -292,7 +292,7 @@ deleteSet(id: string): Promise<null>
 
 Sinds SDK 0.7.0, voor Mini Engine 0.8. Afbeeldingen voor de afbeeldingsvelden van [eigen sets](../concepten/eigen-sets.md#afbeeldingen). Alle methoden gebruiken `api.accountToken`. Een server ouder dan 0.8 kent deze routes niet en antwoordt met een 404.
 
-Mini Engine 0.8 serveert op `/sdk/mini-engine.js` SDK 0.7.0, met deze methoden, Mini Engine 0.9 SDK 0.7.2, Mini Engine 0.10 SDK 0.8.0, en Mini Engine 0.11, 0.12 en 0.13 SDK 0.9.0. Een spelpagina heeft ze meestal niet nodig: spelers uploaden hun afbeeldingen in het formulier op **Mijn sets**. In een eigen project gebruik je het [npm-pakket](overzicht.md#in-een-eigen-project) 0.9.0.
+Mini Engine 0.8 serveert op `/sdk/mini-engine.js` SDK 0.7.0, met deze methoden, Mini Engine 0.9 SDK 0.7.2, Mini Engine 0.10 SDK 0.8.0, en Mini Engine 0.11, 0.12 en 0.13 SDK 0.9.0. Een spelpagina heeft ze meestal niet nodig: spelers uploaden hun afbeeldingen in het formulier op **Mijn stapels**. In een eigen project gebruik je het [npm-pakket](overzicht.md#in-een-eigen-project) 0.9.0.
 
 ### uploadMedia(file, options?)
 
@@ -333,7 +333,7 @@ Jouw afbeeldingen, nieuwste eerst, met `used_bytes` en `limit_bytes`: de ruimte 
 requestMediaSpace(options?: { message?: string | null }): Promise<{ request: MediaRequest }>
 ```
 
-Sinds SDK 0.7.1, voor Mini Engine 0.8.1. Vraagt ruimte voor afbeeldingen aan bij wie de server beheert, met een optioneel bericht van hoogstens 500 tekens. Eén keer per 7 dagen; eerder geeft `media_request_wait`. Een nieuwe aanvraag vervangt een die nog openstaat. Een oudere server antwoordt met een 404. Met SDK 0.7.0 gebruik je [`POST /api/v1/accounts/media/requests`](../api/accounts.md#post-api-v1-accounts-media-requests) zelf, of laat je de speler het doen op **Mijn sets**.
+Sinds SDK 0.7.1, voor Mini Engine 0.8.1. Vraagt ruimte voor afbeeldingen aan bij wie de server beheert, met een optioneel bericht van hoogstens 500 tekens. Eén keer per 7 dagen; eerder geeft `media_request_wait`. Een nieuwe aanvraag vervangt een die nog openstaat. Een oudere server antwoordt met een 404. Met SDK 0.7.0 gebruik je [`POST /api/v1/accounts/media/requests`](../api/accounts.md#post-api-v1-accounts-media-requests) zelf, of laat je de speler het doen op **Mijn stapels**.
 
 ### deleteMedia(id)
 

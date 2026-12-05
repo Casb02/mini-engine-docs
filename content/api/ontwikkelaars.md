@@ -132,7 +132,7 @@ De eerste versie van een nieuwe game wordt altijd actief; latere versies alleen 
 
 | Fout | Wanneer |
 | --- | --- |
-| 400 `invalid_request` | Ongeldig pakket: manifest, rolpagina's, settingsschema, pad, base64, versienaam, `runtime` niet `host`, of te groot. Sinds 0.9 ook `"private": true` in het manifest zonder `"private": true` in het verzoek |
+| 400 `invalid_request` | Ongeldig pakket: manifest, rolpagina's, settingsschema, pad, base64, versienaam, `runtime` niet `host`, of te groot. Sinds 0.9 ook `"private": true` in het manifest zonder `"private": true` in het verzoek. Sinds 0.13 ook een sleutel in `settings_schema` of in het schema van een soort set die niet voldoet aan `^[A-Za-z0-9_-]{1,64}$`; de fout noemt de sleutel |
 | 403 `forbidden` | De game is van een andere ontwikkelaar. Zit je aan je limiet, dan krijg je sinds 0.9 eerst `quota_games` |
 | 409 `game_id_taken` | Het id hoort bij een ingebouwde game; sinds 0.7 alleen nog `common-dice` |
 | 409 `version_exists` | Deze versie bestaat al voor deze game |

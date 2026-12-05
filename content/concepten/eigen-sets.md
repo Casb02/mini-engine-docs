@@ -1,6 +1,6 @@
 ---
 title: Eigen sets
-description: Eigen inhoud voor een spel, zoals een eigen vragenlijst voor een quiz. Wat een set is, set_kinds en het schemadialect, opslaan op je account, kiezen bij een nieuwe kamer, gameData, het formulier op Mijn sets en afbeeldingen in een set.
+description: Eigen inhoud voor een spel, zoals een eigen vragenlijst voor een quiz. Wat een set is, set_kinds en het schemadialect, opslaan op je account, kiezen bij een nieuwe kamer, gameData, het formulier op Mijn stapels en afbeeldingen in een set.
 section: SDK
 group: Concepten
 order: 11
@@ -60,6 +60,7 @@ Elk onderdeel mag daarnaast een `title` en `description` hebben, als tekst. Al h
 | --- | --- |
 | Diepte | Hoogstens 8 niveaus, de buitenste laag telt mee |
 | Omvang | Hoogstens 256 onderdelen |
+| Veldnamen | 1 tot 64 tekens uit `A-Z`, `a-z`, `0-9`, `_` en `-`, in elk `properties`, ook in `items` (sinds 0.13 bij de upload van een spel) |
 | `required` | Alleen namen uit `properties`, elk één keer |
 | `minItems`, `maxItems`, `minLength`, `maxLength` | Gehele getallen van 0 of meer; het minimum is niet groter dan het maximum |
 | `minLength`, `maxLength` | Geteld in tekens, niet in bytes |
@@ -153,7 +154,7 @@ Kent je spel één soort set en kiest de maker *Maak een eigen set* op de pagina
 ### Een schema dat in het formulier past
 
 - **Houd het plat.** Velden met tekst, getallen, aan/uit of een afbeelding, een lijst met teksten, of een lijst van kleine objecten met zulke velden. Een object in een object, of een lijst in een lijst, valt terug op de JSON-editor.
-- **Gebruik eenvoudige veldnamen**: 1 tot 64 tekens uit `A-Z`, `a-z`, `0-9`, `_` en `-` (sinds 0.5.4). Andere namen krijgen de JSON-editor.
+- **Gebruik eenvoudige veldnamen**: 1 tot 64 tekens uit `A-Z`, `a-z`, `0-9`, `_` en `-`. Sinds 0.13 weigert de server een upload met andere namen; van 0.5.4 tot 0.13 kregen die de JSON-editor.
 - **Geef elk veld een `title` en, waar dat helpt, een `description`.** Het formulier gebruikt ze als label en uitleg.
 - **Geef `items` een `title` in het enkelvoud**, zoals "Vraag" in een lijst "Vragen". Het formulier noemt er één item mee, ook in een foutmelding.
 - **Zet de velden in `required` in de volgorde waarin mensen ze invullen.** Verplichte velden staan bovenaan, in die volgorde.
