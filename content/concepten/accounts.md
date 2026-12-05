@@ -37,7 +37,9 @@ Sinds 0.9 kan een account uitgenodigd zijn voor een [privéspel](../publiceren/o
 | Wachtwoord | Exact zoals ingevoerd, 10 tot 128 bytes UTF-8 |
 | E-mailadres | Getrimd en naar kleine letters omgezet; hoogstens 254 tekens. Een bevestigd adres hoort bij één account. |
 
-Inloggen geeft dezelfde foutmelding voor een onbekende gebruikersnaam en een fout wachtwoord.
+Inloggen kan met je gebruikersnaam of, sinds 0.13.1, met je e-mailadres, in hetzelfde veld. Een adres werkt als je het bevestigde, of als jouw account het als enige opgaf. Gaven meerdere accounts hetzelfde onbevestigde adres op, log dan in met je gebruikersnaam, of bevestig eerst je adres.
+
+Inloggen geeft dezelfde foutmelding voor een onbekende gebruikersnaam, een onbekend adres en een fout wachtwoord. Na tien mislukte pogingen wacht een account een kwartier, of je nu je gebruikersnaam of je adres gebruikte.
 
 ## E-mailbevestiging
 

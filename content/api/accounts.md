@@ -55,9 +55,23 @@ Extra velden, zoals een eigen `account_id`, worden geweigerd. Na het aanmaken st
 { "username": "hessel", "password": "minstens-tien-bytes" }
 ```
 
+Sinds 0.13.1 mag in `username` ook het e-mailadres van het account staan:
+
+```json
+{ "username": "hessel@example.com", "password": "minstens-tien-bytes" }
+```
+
+- Met een `@` erin is de invoer een e-mailadres, want een gebruikersnaam kan geen `@` bevatten. Zonder `@` is het een gebruikersnaam, zoals eerder.
+- Het adres wordt getrimd en naar kleine letters gezet, net als bij registreren.
+- Een adres vindt alleen het account dat het bevestigde. Is het nergens bevestigd, dan vindt het het account dat het als enige onbevestigd opgaf. Gaven meerdere accounts hetzelfde onbevestigde adres op, dan vindt het geen account. Die accounts loggen in met hun gebruikersnaam, of bevestigen eerst hun adres.
+- Het veld blijft `username`; een veld `email` wordt geweigerd, net als andere extra velden. Een server ouder dan 0.13.1 kent alleen gebruikersnamen en geeft bij een adres `401 unauthorized`.
+
 **Antwoord** `200`: dezelfde vorm als bij registreren. Elke login maakt een nieuwe, losse sessie.
 
-**Fouten:** `401 unauthorized` voor zowel een onbekende gebruiker als een fout wachtwoord, `429 rate_limit`.
+**Fouten:**
+
+- `401 unauthorized` voor elke geweigerde login. Een onbekende gebruikersnaam, een onbekend adres, een adres van meerdere accounts en een fout wachtwoord krijgen precies hetzelfde antwoord. Kijk naar `code`, niet naar de tekst van de melding.
+- `429 rate_limit` na tien mislukte pogingen voor één account, met de gebruikersnaam of met het adres, of als het IP-adres zijn grens bereikte; zie [limieten](limieten.md#aanvragen-per-ip-adres).
 
 ## GET /api/v1/accounts/me
 

@@ -1,14 +1,14 @@
 ---
 title: Upgraden
 nav_title: Upgraden
-description: Wat je met een bestaand spel doet bij de overstap van Mini Engine 0.4 naar 0.5, van 0.5 naar 0.6, van 0.6 naar 0.7, van 0.7 naar 0.8, van 0.8 naar 0.9, van 0.9 naar 0.10, van 0.10 naar 0.11, van 0.11 naar 0.12 en van 0.12 naar 0.13, en welke SDK en CLI daarbij horen.
+description: Wat je met een bestaand spel doet bij de overstap van Mini Engine 0.4 naar 0.5, van 0.5 naar 0.6, van 0.6 naar 0.7, van 0.7 naar 0.8, van 0.8 naar 0.9, van 0.9 naar 0.10, van 0.10 naar 0.11, van 0.11 naar 0.12, van 0.12 naar 0.13 en van 0.13.0 naar 0.13.1, en welke SDK en CLI daarbij horen.
 section: Start
 order: 2
 ---
 
 # Upgraden
 
-Mini Engine, de SDK en de CLI krijgen af en toe een nieuwe versie. Op deze pagina staat per stap wat je met een bestaand spel moet doen, wat er nieuw is als je het wilt gebruiken, en wat vanzelf goed gaat. Sla je een versie over, loop dan de stappen na elkaar door. Van 0.4 naar 0.13 zijn het er negen.
+Mini Engine, de SDK en de CLI krijgen af en toe een nieuwe versie. Op deze pagina staat per stap wat je met een bestaand spel moet doen, wat er nieuw is als je het wilt gebruiken, en wat vanzelf goed gaat. Sla je een versie over, loop dan de stappen na elkaar door. Van 0.4 naar 0.13.1 zijn het er tien.
 
 Een spel dat werkte, blijft werken. Manifests, kamers en sets van een oudere versie blijven geldig, en nieuwe velden zijn optioneel. De meeste stappen gaan over je gereedschap, je links en hoe je spel op een telefoon past.
 
@@ -47,7 +47,7 @@ Deze versies horen bij elkaar:
 | 0.10.0 | 0.8.0 | 0.10.0 |
 | 0.11.0 | 0.9.0 | 0.11.0 |
 | 0.12.0 | 0.9.0 | 0.11.0 |
-| 0.13.0 | 0.9.0 | 0.11.0 |
+| 0.13.0 en 0.13.1 | 0.9.0 | 0.11.0 |
 
 De client in de SDK bleef van 0.5.0 tot en met 0.6.0 gelijk; die versies brachten types, startsjablonen en skills. SDK 0.7.0 geeft `ApiClient` drie methoden voor afbeeldingen erbij, en SDK 0.7.1 een om ruimte voor afbeeldingen aan te vragen. In SDK 0.7.2 sturen `getGames()` en `getGame(id)` de accountsessie mee, zodat ook [privéspellen](publiceren/overzicht.md#privespellen) meekomen. Mini Engine 0.6 en 0.7 serveren de client van SDK 0.5.2, die verder gelijk is; Mini Engine 0.8 serveert SDK 0.7.0, Mini Engine 0.9 SDK 0.7.2, Mini Engine 0.10 SDK 0.8.0, en Mini Engine 0.11, 0.12 en 0.13 SDK 0.9.0, ook op `/sdk/mini-engine.d.ts`. SDK 0.8.0 verwerkt de kleine frames van Mini Engine 0.10 zelf in `client.room` en geeft de websocketclient [timers](concepten/timers.md) en de klok van de server: `client.timers` en `client.clock`. Een spelpagina heeft de methoden van SDK 0.7 niet nodig: afbeeldingen uploadt een speler in de set-editor, en privéspellen toont de site zelf. `client.timers` en `client.clock` gebruikt een spelpagina wel; die krijgt ze van een server met 0.10. SDK 0.9.0 geeft de websocketclient [rust](concepten/rust.md) en [verzegelde enveloppen](concepten/enveloppen.md): `client.attention()` en `client.sealed`, die een spelpagina krijgt van een server met 0.11. `testGame` staat sinds SDK 0.9.0 niet meer in de SDK die de server serveert, maar in de test-entry van het pakket. Haal de types voor je eigen kopie uit SDK 0.9.0, zoals hieronder.
 
@@ -586,3 +586,32 @@ Hernoem zo'n sleutel, bijvoorbeeld `aantal rondes` naar `aantal_rondes`, en pas 
 4. Je icoon heeft een effen tegel als achtergrond, en je doos op `/home/games` heeft een kleur die bij je spel past.
 5. Verwijst je spel naar de site, dan noemt het **Mijn stapels** en het **Album**, niet meer **Mijn sets**.
 6. Heb je iets aangepast, dan heeft je spel een nieuwe `version` en is het geüpload met `--activate`.
+
+## Van 0.13.0 naar 0.13.1
+
+Mini Engine 0.13.1 is een patch op 0.13.0: je logt ook in met je e-mailadres, en het **Album** heeft zoveel bladzijden als nodig. Er kwam geen nieuwe SDK en geen nieuwe CLI: bij 0.13.1 horen SDK 0.9.0 en CLI 0.11.0, en de server serveert dezelfde `/sdk/mini-engine.js` als 0.13.0.
+
+### Wat je moet doen
+
+Voor een bestaand spel niets.
+
+### Nieuw, als je wilt
+
+| Sinds | Wat | Lees verder |
+| --- | --- | --- |
+| 0.13.1 | Inloggen met je e-mailadres: in het veld **Gebruikersnaam** op `/home/account` en in `username` van `POST /api/v1/accounts/login` mag ook het e-mailadres van het account staan | [Inloggen](api/accounts.md#post-api-v1-accounts-login) |
+| 0.13.1 | Het **Album** heeft zoveel bladzijden als nodig, met **Vorige** en **Volgende**: eerst de stickers, dan de stempels, spel voor spel, twee bladzijden naast elkaar op een breed scherm en één op een telefoon | [Op de site](concepten/achievements.md#op-de-site-stickers-stempels-en-het-album) |
+
+### Geen actie nodig
+
+- Het veld in de API blijft `username`. Een eigen app en `api.login()` uit de SDK werken zonder wijziging, en kunnen nu ook een adres doorgeven.
+- Een adres werkt alleen als het account het bevestigde, of als dat account het als enige onbevestigd opgaf.
+- Een geweigerde login blijft `401 unauthorized`, met voor elke reden precies hetzelfde antwoord. De tekst van de melding is duidelijker geworden; kijk in je eigen code naar `code`, niet naar de tekst.
+- Het slot van tien mislukte inlogpogingen geldt per account, met de gebruikersnaam en met het adres samen.
+- Een link naar het album, `/home/account/achievements#spel-<id>`, werkt zoals in 0.13.0. Het album slaat open op de bladzijde van je spel, met de hele lijst van je stickers of stempels.
+
+### Checklist
+
+1. De CLI is 0.11.0 en `types/mini-engine.d.ts` komt uit SDK 0.9.0, zoals bij 0.13.0. Er is niets nieuws te installeren.
+2. `me doctor` meldt Mini Engine 0.13.1 op de server.
+3. Toont je eigen app iets bij een mislukte login, dan kijkt die naar `code` (`unauthorized`), niet naar de tekst van de melding.
