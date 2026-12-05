@@ -186,12 +186,19 @@ Deze documentatie hoort bij deze versies:
 
 | Onderdeel | Versie |
 | --- | --- |
-| Mini Engine | 0.13.1 (`GET /api/health` geeft de versie van de server) |
-| Mini Engine SDK | 0.9.0, ook op `/sdk/mini-engine.js` van de server (zonder `testGame`) |
-| me-CLI | 0.11.0 |
+| Mini Engine | 0.13.2 (`GET /api/health` geeft de versie van de server) |
+| Mini Engine SDK | 0.9.1; op `/sdk/mini-engine.js` van de server dezelfde client als 0.9.0 (zonder `testGame`) |
+| me-CLI | 0.11.1 |
 | API-referentie (pdf) | Editie 0.6, de openbare editie |
 
 Wat je met een bestaand spel doet bij een nieuwe versie, staat bij [upgraden](../upgraden.md).
+
+Nieuw in 0.13.2:
+
+- `contents` in `GET /api/v1/games` en `GET /api/v1/games/{id}`: wat er volgens het manifest in de doos zit, als lijst van 1 tot 6 objecten met `kind` en eventueel `count` en `label`. Zonder `contents` in het manifest ontbreekt het veld. Zie [wat er in de doos zit](games.md#wat-er-in-de-doos-zit).
+- Een upload met een ongeldige `contents` geeft `400 invalid_request`. Een versie die al op de server stond, blijft laden, zonder het veld.
+
+Alles uit 0.13.1 werkt nog: een manifest zonder `contents` is geldig, en clients die het veld niet kennen, slaan het over.
 
 Nieuw in 0.13.1:
 
