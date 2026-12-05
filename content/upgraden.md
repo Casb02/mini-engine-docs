@@ -1,14 +1,14 @@
 ---
 title: Upgraden
 nav_title: Upgraden
-description: Wat je met een bestaand spel doet bij de overstap van Mini Engine 0.4 naar 0.5, van 0.5 naar 0.6, van 0.6 naar 0.7, van 0.7 naar 0.8, van 0.8 naar 0.9, van 0.9 naar 0.10, van 0.10 naar 0.11 en van 0.11 naar 0.12, en welke SDK en CLI daarbij horen.
+description: Wat je met een bestaand spel doet bij de overstap van Mini Engine 0.4 naar 0.5, van 0.5 naar 0.6, van 0.6 naar 0.7, van 0.7 naar 0.8, van 0.8 naar 0.9, van 0.9 naar 0.10, van 0.10 naar 0.11, van 0.11 naar 0.12 en van 0.12 naar 0.13, en welke SDK en CLI daarbij horen.
 section: Start
 order: 2
 ---
 
 # Upgraden
 
-Mini Engine, de SDK en de CLI krijgen af en toe een nieuwe versie. Op deze pagina staat per stap wat je met een bestaand spel moet doen, wat er nieuw is als je het wilt gebruiken, en wat vanzelf goed gaat. Sla je een versie over, loop dan de stappen na elkaar door. Van 0.4 naar 0.12 zijn het er acht.
+Mini Engine, de SDK en de CLI krijgen af en toe een nieuwe versie. Op deze pagina staat per stap wat je met een bestaand spel moet doen, wat er nieuw is als je het wilt gebruiken, en wat vanzelf goed gaat. Sla je een versie over, loop dan de stappen na elkaar door. Van 0.4 naar 0.13 zijn het er negen.
 
 Een spel dat werkte, blijft werken. Manifests, kamers en sets van een oudere versie blijven geldig, en nieuwe velden zijn optioneel. De meeste stappen gaan over je gereedschap, je links en hoe je spel op een telefoon past.
 
@@ -47,8 +47,9 @@ Deze versies horen bij elkaar:
 | 0.10.0 | 0.8.0 | 0.10.0 |
 | 0.11.0 | 0.9.0 | 0.11.0 |
 | 0.12.0 | 0.9.0 | 0.11.0 |
+| 0.13.0 | 0.9.0 | 0.11.0 |
 
-De client in de SDK bleef van 0.5.0 tot en met 0.6.0 gelijk; die versies brachten types, startsjablonen en skills. SDK 0.7.0 geeft `ApiClient` drie methoden voor afbeeldingen erbij, en SDK 0.7.1 een om ruimte voor afbeeldingen aan te vragen. In SDK 0.7.2 sturen `getGames()` en `getGame(id)` de accountsessie mee, zodat ook [privéspellen](publiceren/overzicht.md#privespellen) meekomen. Mini Engine 0.6 en 0.7 serveren de client van SDK 0.5.2, die verder gelijk is; Mini Engine 0.8 serveert SDK 0.7.0, Mini Engine 0.9 SDK 0.7.2, Mini Engine 0.10 SDK 0.8.0, en Mini Engine 0.11 en 0.12 SDK 0.9.0, ook op `/sdk/mini-engine.d.ts`. SDK 0.8.0 verwerkt de kleine frames van Mini Engine 0.10 zelf in `client.room` en geeft de websocketclient [timers](concepten/timers.md) en de klok van de server: `client.timers` en `client.clock`. Een spelpagina heeft de methoden van SDK 0.7 niet nodig: afbeeldingen uploadt een speler in de set-editor, en privéspellen toont de site zelf. `client.timers` en `client.clock` gebruikt een spelpagina wel; die krijgt ze van een server met 0.10. SDK 0.9.0 geeft de websocketclient [rust](concepten/rust.md) en [verzegelde enveloppen](concepten/enveloppen.md): `client.attention()` en `client.sealed`, die een spelpagina krijgt van een server met 0.11. `testGame` staat sinds SDK 0.9.0 niet meer in de SDK die de server serveert, maar in de test-entry van het pakket. Haal de types voor je eigen kopie uit SDK 0.9.0, zoals hieronder.
+De client in de SDK bleef van 0.5.0 tot en met 0.6.0 gelijk; die versies brachten types, startsjablonen en skills. SDK 0.7.0 geeft `ApiClient` drie methoden voor afbeeldingen erbij, en SDK 0.7.1 een om ruimte voor afbeeldingen aan te vragen. In SDK 0.7.2 sturen `getGames()` en `getGame(id)` de accountsessie mee, zodat ook [privéspellen](publiceren/overzicht.md#privespellen) meekomen. Mini Engine 0.6 en 0.7 serveren de client van SDK 0.5.2, die verder gelijk is; Mini Engine 0.8 serveert SDK 0.7.0, Mini Engine 0.9 SDK 0.7.2, Mini Engine 0.10 SDK 0.8.0, en Mini Engine 0.11, 0.12 en 0.13 SDK 0.9.0, ook op `/sdk/mini-engine.d.ts`. SDK 0.8.0 verwerkt de kleine frames van Mini Engine 0.10 zelf in `client.room` en geeft de websocketclient [timers](concepten/timers.md) en de klok van de server: `client.timers` en `client.clock`. Een spelpagina heeft de methoden van SDK 0.7 niet nodig: afbeeldingen uploadt een speler in de set-editor, en privéspellen toont de site zelf. `client.timers` en `client.clock` gebruikt een spelpagina wel; die krijgt ze van een server met 0.10. SDK 0.9.0 geeft de websocketclient [rust](concepten/rust.md) en [verzegelde enveloppen](concepten/enveloppen.md): `client.attention()` en `client.sealed`, die een spelpagina krijgt van een server met 0.11. `testGame` staat sinds SDK 0.9.0 niet meer in de SDK die de server serveert, maar in de test-entry van het pakket. Haal de types voor je eigen kopie uit SDK 0.9.0, zoals hieronder.
 
 Een nieuwere CLI en SDK werken met Mini Engine 0.5 en nieuwer. Wat een nieuwere versie van de server vraagt, staat er in deze documentatie steeds bij, zoals *sinds 0.5.1*. Zie ook [versies](sdk/overzicht.md#versies) bij de SDK.
 
@@ -538,3 +539,50 @@ Niets. Je spel, je gereedschap en je types blijven zoals bij 0.11. In Discord dr
 3. Wil je je spel in Discord, dan is het openbaar, heeft het `playing` in `host_modes`, en staat het in de kiezer van de server.
 4. Je spel vangt een geweigerd fullscreen, klembord, wake lock of autoplay op, en past in een groot liggend venster en op een telefoon.
 5. Heb je iets aangepast, dan heeft je spel een nieuwe `version` en is het geüpload met `--activate`.
+
+## Van 0.12 naar 0.13
+
+Mini Engine 0.13 geeft miniengine.nl een nieuwe site: de **Speeltafel**, in [merk v1.2](branding.md), dat sinds deze versie blauw is. Elk spel staat er als een doos, met je eigen icoon als deksel. De kleur van die doos kiest de server uit je icoon, uit twintig doos-kleuren, en geeft hem mee als `box_color`. Achievements heten op de site stickers en stempels, en eigen sets heten stapels. Er kwam geen nieuwe SDK en geen nieuwe CLI: bij 0.13 horen SDK 0.9.0 en CLI 0.11.0, en de server serveert dezelfde `/sdk/mini-engine.js` als 0.11 en 0.12.
+
+### Wat je moet doen
+
+Voor een bestaand spel niets. Je spelpagina's, je manifest en je types blijven zoals bij 0.12, en een versie die al op de server staat, blijft laden en spelen.
+
+Eén regel is nieuw, voor je volgende upload: **eenvoudige sleutels in je schema's**. Sinds 0.13 weigert de server een upload waarin een instelling in `settings_schema` of een veld in het `schema` van een [soort set](concepten/eigen-sets.md#het-schemadialect) een naam heeft die niet voldoet aan `^[A-Za-z0-9_-]{1,64}$`: 1 tot 64 tekens, alleen letters zonder accent, cijfers, `_` en `-`. Bij een soort set geldt dat voor elk veld, ook in de `items` van een lijst. De pagina's van Mini Engine maken van die namen de velden van **Dek de tafel** en van het formulier op **Mijn stapels**, en een naam met een spatie, een aanhalingsteken of een `<` kan daar niet veilig in staan.
+
+De server antwoordt dan met `400 invalid_request`, en de fout noemt de sleutel:
+
+```text
+settings_schema, instelling "aantal rondes": een sleutel bestaat uit 1–64 letters, cijfers, _ of -.
+set-soort vragen, veld "twee woorden": een sleutel bestaat uit 1–64 letters, cijfers, _ of -.
+```
+
+Hernoem zo'n sleutel, bijvoorbeeld `aantal rondes` naar `aantal_rondes`, en pas `required`, `default_settings` en je spelcode mee aan. Wat mensen in het formulier lezen, zet je in `title`; daar mogen spaties en accenten wel. CLI 0.11.0 kent deze regel nog niet: `me dev` en de controle vooraf van `me game upload` laten zo'n sleutel door, en pas de server weigert hem. Een versie die al op de server staat, houdt haar sleutels en blijft spelen; de server noteert er alleen een waarschuwing over in zijn eigen log.
+
+### Nieuw, als je wilt
+
+| Sinds | Wat | Lees verder |
+| --- | --- | --- |
+| 0.13.0 | De site Speeltafel: op `/home`, `/home/games` en de pagina voor een nieuwe kamer staat elk spel als een doos, met je `icon` als deksel | [Op de doos](game-bouwen/package-en-manifest.md#op-de-doos) |
+| 0.13.0 | `box_color`: de server kiest de kleur van je doos uit de tegel van je icoon, uit twintig doos-kleuren. Het veld staat in `GET /api/v1/games` en in de lijsten met je eigen spellen | [De kleur van de doos](api/games.md#de-kleur-van-de-doos) |
+| 0.13.0 | Achievements heten op de site stickers (van ingebouwde spellen) en stempels (van eigen spellen), en staan in het **Album** | [Op de site](concepten/achievements.md#op-de-site-stickers-stempels-en-het-album) |
+| 0.13.0 | Merk v1.2: blauw, met nieuwe woordmerken, een nieuw brandbook en nieuwe logobestanden | [Branding](branding.md) |
+
+### Geen actie nodig
+
+- Een spel zonder `icon`, of met een icoon zonder effen tegel die de hele viewBox vult, krijgt een doos-kleur uit zijn id, en nooit de grijze doos. Alleen een tegel zonder tint (grijs, zwart of wit) geeft de grijze doos Bes. Wil je dat je doos bij je spel past, geef je icoon dan een effen `<rect>` als achtergrond; zie [icon](game-bouwen/package-en-manifest.md#icon).
+- Bestaande spellen krijgen hun doos-kleur bij de eerste start van 0.13, zonder nieuwe upload. De server bewaart de kleur niet, maar rekent hem uit bij elke upload en elke start. Een `box_color` in je manifest negeert hij.
+- Op de site heten eigen sets stapels: **Mijn sets** heet nu **Mijn stapels**, en **Mijn spellen** op de accountpagina heet **Mijn dozen**. Op de doos van een eigen spel staat hoeveel stempels erin zitten, op die van een ingebouwd spel hoeveel stickers. In het manifest, de API, de SDK en de adressen blijven het `achievements` en `sets`; `/home/sets` en `/home/account/achievements` werken zoals in 0.12.
+- Je spelpagina's houden hun eigen sfeer. Zolang je spel laadt, toont de kamer *Even de tafel dekken…*. Daarna tekent de kamer niets meer om je spel heen: alleen een effen grond, in je `theme-color` zoals sinds 0.6.5, of anders donkerblauw. Het iframe, de websocket en de rolpagina's werken zoals in 0.12.
+- Merk v1.2 geldt voor de site, de mails en de deelafbeeldingen. Die afbeeldingen, `/og/games/<id>.png` en `/og/rooms/<code>.png`, tekenen de doos in dezelfde kleur. Gebruik je het logo van Mini Engine, bijvoorbeeld in je README, haal dan de nieuwe bestanden bij [branding](branding.md).
+- De SDK op `/sdk/mini-engine.js` is dezelfde SDK 0.9.0 als in 0.11 en 0.12. De types van SDK 0.9.0 kennen `box_color` nog niet; een spelpagina heeft het veld ook niet nodig. Op de sleutels na zijn het manifest en de regels voor uploads gelijk gebleven, net als snapshots, realtime, timers, rust, enveloppen, achievements, eigen sets, privéspellen en Discord.
+- CLI 0.11.0 blijft de nieuwste, dus `me doctor` meldt geen nieuwere CLI.
+
+### Checklist
+
+1. De CLI is 0.11.0 en `types/mini-engine.d.ts` komt uit SDK 0.9.0, zoals bij 0.11 en 0.12. Er is niets nieuws te installeren.
+2. `me doctor` meldt Mini Engine 0.13.0 op de server.
+3. De namen in `properties` van je `settings_schema` en in de schema's van je `set_kinds`, ook in `items`, bestaan uit 1–64 letters, cijfers, `_` of `-`.
+4. Je icoon heeft een effen tegel als achtergrond, en je doos op `/home/games` heeft een kleur die bij je spel past.
+5. Verwijst je spel naar de site, dan noemt het **Mijn stapels** en het **Album**, niet meer **Mijn sets**.
+6. Heb je iets aangepast, dan heeft je spel een nieuwe `version` en is het geüpload met `--activate`.

@@ -186,12 +186,19 @@ Deze documentatie hoort bij deze versies:
 
 | Onderdeel | Versie |
 | --- | --- |
-| Mini Engine | 0.12.0 (`GET /api/health` geeft de versie van de server) |
+| Mini Engine | 0.13.0 (`GET /api/health` geeft de versie van de server) |
 | Mini Engine SDK | 0.9.0, ook op `/sdk/mini-engine.js` van de server (zonder `testGame`) |
 | me-CLI | 0.11.0 |
 | API-referentie (pdf) | Editie 0.6, de openbare editie |
 
 Wat je met een bestaand spel doet bij een nieuwe versie, staat bij [upgraden](../upgraden.md).
+
+Nieuw in 0.13:
+
+- `box_color`: de kleur van de doos van een spel op de site, een van twintig namen, die de server kiest uit de achtergrond van het icoon. Het veld staat in `GET /api/v1/games`, in `GET /api/v1/games/{id}` en in `DevGame`, en ontbreekt als de server de achtergrond niet kan lezen. Zie [de kleur van de doos](games.md#de-kleur-van-de-doos).
+- Een upload met een sleutel in `settings_schema` of in het schema van een soort set die niet voldoet aan `^[A-Za-z0-9_-]{1,64}$`, geeft `400 invalid_request`, met de sleutel in de fout. Een versie die al op de server stond, blijft laden. Zie [upgraden](../upgraden.md#van-0-12-naar-0-13).
+
+Alles uit 0.12 werkt nog: manifests, kamers en sets blijven geldig, en clients die `box_color` niet kennen, slaan het over.
 
 Nieuw in 0.10:
 
