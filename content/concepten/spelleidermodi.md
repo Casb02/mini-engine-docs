@@ -17,7 +17,7 @@ De spelleidermodus (`host_mode`) bepaalt wie de maker van de kamer is: een spele
 | `tv` | Host zonder spelersplek, `player_id: null` | Het apparaat dat de kamer maakt, is de tv. Het toont het spel en speelt niet mee; iedereen speelt op de telefoon. Sinds 0.5.2, alleen voor eigen spellen. |
 | `moderator` | Host zonder spelersplek, `player_id: null` | Een aparte spelleider bedient het spel en speelt niet mee, zoals een quizmaster. |
 
-Op de pagina voor een nieuwe kamer kies je uit de modi die het spel aanbiedt: *Niemand* (`hostless`), *Iedereen doet mee* (`playing`), *TV* (`tv`) of *Ik, als spelleider* (`moderator`). Bij *TV* vraagt het formulier geen naam en staat het aparte gedeelde scherm uit: de tv is zelf het scherm.
+Op de pagina voor een nieuwe kamer kies je onder **Dek de tafel**, bij *Wie leidt het spel?*, uit de modi die het spel aanbiedt: *Niemand* (`hostless`), *Iedereen doet mee* (`playing`), *TV* (`tv`) of *Ik, als spelleider* (`moderator`). Bij *TV* vraagt het formulier geen naam en staat het aparte gedeelde scherm uit: de tv is zelf het scherm.
 
 ## Welk spel ondersteunt wat?
 

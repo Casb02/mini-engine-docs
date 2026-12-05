@@ -20,6 +20,8 @@ node build.mjs
 
 `build.mjs` zet `content/**/*.md` om naar `site/`, met `template.html` als enige sjabloon, en kopieert `static/` (stijl, lettertypes, logo's, favicon, downloads) mee. De afhankelijkheden zijn [marked](https://marked.js.org/) en highlight.js, allebei vastgezet.
 
+De stijl staat in `static/site.css` en volgt huisstijl v1.2 in de stille toon: een effen grond zonder gloed, vlakken met een haarlijn, koppen in Space Grotesk 500 en knoppen met een lip. Alleen de startpagina is een Speeltafel, met één zachte gloed en het tv-scherm met letterblokjes. Licht en donker volgen het systeem. Er is geen `backdrop-filter`, geen blur en geen eindeloze animatie; elke syntaxkleur haalt AA op de achtergrond van een codeblok.
+
 Voor AI-agents schrijft de build elke pagina ook als Markdown, op hetzelfde pad met `.md` (`site/sdk/overzicht.md` naast `site/sdk/overzicht.html`), plus `site/llms.txt` (inhoudsopgave volgens [llmstxt.org](https://llmstxt.org)) en `site/llms-full.txt` (alle pagina's in één bestand). In die versie zijn de front matter vervangen door titel, beschrijving, sectie en adres, ruwe HTML-blokken omgezet naar Markdown, en wijzen links absoluut naar `SITE_URL` in `build.mjs`. Elke HTML-pagina linkt in de `<head>` (`rel="alternate"`) en in de voettekst naar haar `.md`.
 
 ## Lokaal bekijken
@@ -81,4 +83,4 @@ De site wordt gebouwd met `build.mjs` en gepubliceerd met GitHub Pages. Bij elke
 
 ## Licenties
 
-De lettertypes Space Grotesk en DM Sans vallen onder de SIL Open Font License 1.1; de licentieteksten staan naast de bestanden in `static/fonts/`. Logo's en kleuren komen uit het merkpakket van Mini Engine (merk v1.0).
+De lettertypes Space Grotesk en DM Sans vallen onder de SIL Open Font License 1.1; de licentieteksten staan naast de bestanden in `static/fonts/`. Logo's en kleuren komen uit het merkpakket van Mini Engine (merk v1.2).

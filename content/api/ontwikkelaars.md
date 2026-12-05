@@ -25,11 +25,14 @@ Een **DevGame**:
   "active_version": "1.1.0",
   "created_at": 1792660000,
   "updated_at": 1792663600,
-  "versions": [Release, …]
+  "versions": [Release, …],
+  "box_color": "violet"
 }
 ```
 
 `private` en `invites` zijn er sinds 0.9: of de game [privé](../publiceren/overzicht.md#privespellen) is, en het aantal accounts dat je hebt uitgenodigd. Ook `GET /api/v1/accounts/games` geeft ze.
+
+`box_color` is er sinds 0.13: de [kleur van de doos](games.md#de-kleur-van-de-doos) die de server uit het icoon van de actieve versie haalt. Zonder icoon met een eigen tegel ontbreekt het veld.
 
 Een **Release**:
 
@@ -129,7 +132,7 @@ De eerste versie van een nieuwe game wordt altijd actief; latere versies alleen 
 
 | Fout | Wanneer |
 | --- | --- |
-| 400 `invalid_request` | Ongeldig pakket: manifest, rolpagina's, settingsschema, pad, base64, versienaam, `runtime` niet `host`, of te groot. Sinds 0.9 ook `"private": true` in het manifest zonder `"private": true` in het verzoek |
+| 400 `invalid_request` | Ongeldig pakket: manifest, rolpagina's, settingsschema, pad, base64, versienaam, `runtime` niet `host`, of te groot. Sinds 0.9 ook `"private": true` in het manifest zonder `"private": true` in het verzoek. Sinds 0.13 ook een sleutel in `settings_schema` of in het schema van een soort set die niet voldoet aan `^[A-Za-z0-9_-]{1,64}$`; de fout noemt de sleutel |
 | 403 `forbidden` | De game is van een andere ontwikkelaar. Zit je aan je limiet, dan krijg je sinds 0.9 eerst `quota_games` |
 | 409 `game_id_taken` | Het id hoort bij een ingebouwde game; sinds 0.7 alleen nog `common-dice` |
 | 409 `version_exists` | Deze versie bestaat al voor deze game |

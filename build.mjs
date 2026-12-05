@@ -208,7 +208,12 @@ function renderMarkdown(page) {
   let html = marked.parse(page.body.replace(/\{\{root\}\}/g, rootFor(page.out)));
   html = html
     .replace(/<table>/g, '<div class="table-wrap" tabindex="0"><table>')
-    .replace(/<\/table>/g, '</table></div>');
+    .replace(/<\/table>/g, '</table></div>')
+    // Een pad in een tabelcel mag op een smal scherm na een schuine streep breken; site.css houdt het
+    // op een breed scherm op één regel.
+    .replace(/<td(?: [^>]*)?>[\s\S]*?<\/td>/g, (cell) =>
+      cell.replace(/<code>([^<]*)<\/code>/g, (_, code) => `<code>${code.replace(/\//g, '/<wbr>')}</code>`),
+    );
   // Links in ruwe HTML-blokken (bijvoorbeeld op de startpagina) krijgen dezelfde .md → .html-vertaling.
   html = html.replace(/href="([^"#:]+\.md(?:#[^"]*)?)"/g, (_, href) => `href="${resolveHref(page, href)}"`);
   return { html, headings };

@@ -29,7 +29,7 @@ Maakt een kamer. **Toegang:** iedereen. Met een optionele accountsleutel koppelt
 | Veld | Verplicht | Regel |
 | --- | --- | --- |
 | `game_id` | ja | Een geïnstalleerd spel dat aanstaat. Een privéspel alleen met de accountsleutel van de eigenaar of een genodigde (sinds 0.9) |
-| `name` | nee | Naam van een meespelende maker, 1 tot 24 tekens; standaard `Spelleider`. Op de pagina voor een nieuwe kamer is dit het veld *Jouw naam* |
+| `name` | nee | Naam van een meespelende maker, 1 tot 24 tekens; standaard `Spelleider`. Op de pagina voor een nieuwe kamer is dit het naamkaartje *Jouw naam aan tafel* (tot 0.13 het veld *Jouw naam*) |
 | `max_players` | nee | Binnen `min_players` en `max_players` van het spel. Standaard het maximum van het spel, begrensd op 24. Een meespelende maker telt mee |
 | `settings` | nee | Wordt over `default_settings` gelegd en daarna gecontroleerd |
 | `config` | nee | Weggelaten velden: de standaardmodus van het spel, `display_enabled` gelijk aan `has_display`, `allow_late_join: false` |

@@ -56,7 +56,7 @@ me game prune mijn-spel --keep 3     # houdt de actieve, de nieuwste 3 en versie
 
 ## Aan en uit
 
-`me game disable mijn-spel` haalt de game van `/home` en uit de spellenlijst van `api.getGames()`. Nieuwe kamers kunnen dan niet meer, lopende kamers spelen door met hun eigen versie. `me game enable` zet hem terug. Sinds 0.5.1 kan dat ook op de accountpagina, onder **Mijn spellen**; zie [aan of uit vanaf de accountpagina](overzicht.md#aan-of-uit-vanaf-de-accountpagina).
+`me game disable mijn-spel` haalt de game van `/home` en uit de spellenlijst van `api.getGames()`. Nieuwe kamers kunnen dan niet meer, lopende kamers spelen door met hun eigen versie. `me game enable` zet hem terug. Sinds 0.5.1 kan dat ook op de accountpagina, met de schakelaar onder **Mijn dozen** (tot 0.13 **Mijn spellen**); zie [aan of uit vanaf de accountpagina](overzicht.md#aan-of-uit-vanaf-de-accountpagina).
 
 Uit is iets anders dan privé. Een game die uit staat, kan niemand starten, ook jij niet. Een [privégame](overzicht.md#privespellen) (sinds 0.9) staat wel aan, maar alleen voor jou en de accounts die je uitnodigt; meedoen kan iedereen met de code. Ook dan houden kamers hun versie, en een nieuwe versie wordt actief zoals hierboven.
 

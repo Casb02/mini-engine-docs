@@ -10,7 +10,7 @@ order: 1
 
 Mini Engine heeft een JSON-API onder `/api/v1` en een websocket per kamer. `v1` is de routeversie; deze pagina's horen bij Mini Engine 0.10. Een spel praat er meestal via de [SDK](../sdk/overzicht.md) mee, en de [CLI](../publiceren/cli.md) gebruikt de routes voor ontwikkelaars. Deze sectie beschrijft wat er over de lijn gaat, voor wie zelf een client schrijft of wil weten wat de SDK doet.
 
-[Download de API-referentie (pdf)]({{root}}downloads/MiniEngine-API-v0.6.pdf) voor een afdrukbare versie: editie 0.6, de openbare editie, met alles wat een client, een game of de CLI gebruikt. De wijzigingen van 0.7 tot en met 0.10 staan nog niet in de pdf, wel op deze pagina's.
+[Download de API-referentie (pdf)]({{root}}downloads/MiniEngine-API-v0.6.pdf) voor een afdrukbare versie: editie 0.6, de openbare editie, met alles wat een client, een game of de CLI gebruikt. De wijzigingen van 0.7 tot en met 0.13 staan nog niet in de pdf, wel op deze pagina's.
 
 ## Basis
 
@@ -131,7 +131,7 @@ connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; o
 | `GET /rooms/{code}/assets/{path}` | Kamercode | De assets van de versie die de kamer speelt, ook van een privéspel (sinds 0.9) |
 | `GET /sdk/mini-engine.js` | Openbaar | De SDK-bundle |
 | `GET /sdk/mini-engine.d.ts` | Openbaar | TypeScript-declaraties van de SDK (`text/plain`) |
-| `GET /home`, `/home/games`, `/home/new/{id}`, `/home/join`, `/home/account`, `/home/sets`, `/home/sets/{id}` | Openbaar | De pagina's van Mini Engine: start, alle spellen, kamer maken, meedoen, account, mijn sets. Elk id dat geen openbaar, speelbaar spel is, geeft in `/home/new/{id}` een 404 met de pagina (sinds 0.9; daarvoor een JSON-fout). Zie [pagina's van Mini Engine](games.md#pagina-s-van-mini-engine). |
+| `GET /home`, `/home/games`, `/home/new/{id}`, `/home/join`, `/home/account`, `/home/account/achievements`, `/home/sets`, `/home/sets/{id}` | Openbaar | De pagina's van Mini Engine: start, alle spellen, kamer maken, meedoen, account, het album, mijn stapels. Elk id dat geen openbaar, speelbaar spel is, geeft in `/home/new/{id}` een 404 met de pagina (sinds 0.9; daarvoor een JSON-fout). Zie [pagina's van Mini Engine](games.md#pagina-s-van-mini-engine). |
 | `GET /demo/…` | Openbaar | Doorverwijzing naar hetzelfde pad onder `/home` |
 | `POST /api/v1/rooms` | Gast of account; bij een privéspel de eigenaar of een genodigde | 201 met hostsleutel |
 | `POST /api/v1/rooms/{code}/join` | Gast of account | 201 met spelerssleutel |
@@ -186,12 +186,19 @@ Deze documentatie hoort bij deze versies:
 
 | Onderdeel | Versie |
 | --- | --- |
-| Mini Engine | 0.12.0 (`GET /api/health` geeft de versie van de server) |
+| Mini Engine | 0.13.0 (`GET /api/health` geeft de versie van de server) |
 | Mini Engine SDK | 0.9.0, ook op `/sdk/mini-engine.js` van de server (zonder `testGame`) |
 | me-CLI | 0.11.0 |
 | API-referentie (pdf) | Editie 0.6, de openbare editie |
 
 Wat je met een bestaand spel doet bij een nieuwe versie, staat bij [upgraden](../upgraden.md).
+
+Nieuw in 0.13:
+
+- `box_color`: de kleur van de doos van een spel op de site, een van twintig namen, die de server kiest uit de achtergrond van het icoon. Het veld staat in `GET /api/v1/games`, in `GET /api/v1/games/{id}` en in `DevGame`, en ontbreekt als de server de achtergrond niet kan lezen. Zie [de kleur van de doos](games.md#de-kleur-van-de-doos).
+- Een upload met een sleutel in `settings_schema` of in het schema van een soort set die niet voldoet aan `^[A-Za-z0-9_-]{1,64}$`, geeft `400 invalid_request`, met de sleutel in de fout. Een versie die al op de server stond, blijft laden. Zie [upgraden](../upgraden.md#van-0-12-naar-0-13).
+
+Alles uit 0.12 werkt nog: manifests, kamers en sets blijven geldig, en clients die `box_color` niet kennen, slaan het over.
 
 Nieuw in 0.10:
 
@@ -244,7 +251,7 @@ Nieuw in 0.7:
 
 Nieuw in 0.6:
 
-- De web-app toont spellen als kaarten: het icoon groot op de eigen kleur van het spel, de eerste zin van de beschrijving, en het aantal spelers, tv, eigen sets en achievements. De kaart neemt de kleur van de rand van de icoontegel over; houd die rand dus effen. Zie [op de spelkaart](../game-bouwen/package-en-manifest.md#op-de-spelkaart).
+- De web-app toont spellen als kaarten: het icoon groot op de eigen kleur van het spel, de eerste zin van de beschrijving, en het aantal spelers, tv, eigen sets en achievements. De kaart neemt de kleur van de rand van de icoontegel over; houd die rand dus effen. Zie [op de spelkaart](../game-bouwen/package-en-manifest.md#op-de-doos).
 - De pagina met alle spellen heet `/home/games` (tot 0.6.1 `/home/spellen`). Na het bewaren van een set opent `/home/sets/{id}?saved` (was `?opgeslagen`).
 - Sinds 0.6.1 heeft een geüpload spel `author`, de weergavenaam van wie het uploadde. Een pagina onder `/home` heeft linkvoorbeelden, en `/og/games/{id}.png` is een deelafbeelding van je spel. Zie [linkvoorbeelden](../publiceren/overzicht.md#linkvoorbeelden).
 - Sinds 0.6.1 houdt de kamerpagina het scherm aan; een spel hoeft dat niet meer zelf te doen. Sinds 0.6.3 toont `?wake` achter de kamerlink hoe dat gaat.
@@ -260,7 +267,7 @@ Nieuw in 0.5.1 en 0.5.2:
 
 - Een eigen spel kan de maker laten meespelen: `playing` in `host_modes` bij `runtime: "host"`. Dat is het gewone geval; `me game new` zet sinds 0.5.2 `["playing", "tv"]` met `playing` als standaard. Met `tv` is de maker een tv zonder spelersplek. De plek van de maker staat altijd klaar, verdient achievements zoals elke speler, en het snapshotveld `host_player_id` wijst de maker aan. Een manifest zonder `host_modes` blijft `["moderator"]`. Zie [spelleidermodi](../concepten/spelleidermodi.md#meespelen-in-een-eigen-spel).
 - Een spel kan een eigen icoon meenemen met het manifestveld `icon`; `GET /api/v1/games` geeft het mee. Zie [package en manifest](../game-bouwen/package-en-manifest.md#icon).
-- Je zet je eigen spellen aan of uit op de accountpagina, met `GET /api/v1/accounts/games` en `PUT /api/v1/accounts/games/{id}`. Zie [Mijn spellen](accounts.md#mijn-spellen).
+- Je zet je eigen spellen aan of uit op de accountpagina, met `GET /api/v1/accounts/games` en `PUT /api/v1/accounts/games/{id}`. Zie [Mijn dozen](accounts.md#mijn-dozen).
 - De startpagina toont bij meer dan vier spellen een keuze, met een link naar de pagina met alle spellen.
 - Een QR-code om mee te doen: het gedeelde scherm toont hem naast de code, en spelleider en spelers hebben een knop *Toon QR*. Een klik op de kamercode kopieert de uitnodigingslink. De uitnodiging noemt alleen het adres van de server, zoals *Doe mee op miniengine.nl met code HWKRTZ*. MiniEngineUI in SDK 0.5.1 doet hetzelfde voor eigen spellen; zie [bouwen met AI](../ai/bouwen-met-ai.md#miniengineui).
 - Eigen spellen tonen de instellingen als tekst: de maker kiest ze in het formulier voor een nieuwe kamer. Zie [instellingen liggen vast](../game-bouwen/package-en-manifest.md#instellingen-liggen-vast-tijdens-het-spelen).
