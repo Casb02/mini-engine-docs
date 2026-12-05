@@ -71,7 +71,7 @@ Verhuist een pagina, zet het oude adres dan in `REDIRECTS` in `build.mjs`, met d
 
 ## Downloads
 
-De API-referentie (`static/downloads/MiniEngine-API-v0.6.pdf`, de openbare editie), het brandbook (`static/downloads/MiniEngine-Brandbook.pdf`) en de logobestanden (`static/downloads/MiniEngine-logos.zip`) staan in `DOWNLOADS` in `build.mjs`. De build en de linkcontrole falen als een ervan ontbreekt. De kop en de voettekst linken naar de pdf uit `PDF` in `build.mjs`; zet een nieuwe editie ernaast en pas `PDF` aan. De pdf komt uit het merkpakket en beschrijft alleen wat een client, een game of de CLI gebruikt.
+De API-referentie (`static/downloads/MiniEngine-API-v0.13.pdf`, de openbare editie voor Mini Engine 0.13.2), het brandbook (`static/downloads/MiniEngine-Brandbook.pdf`) en de logobestanden (`static/downloads/MiniEngine-logos.zip`) staan in `DOWNLOADS` in `build.mjs`. De build en de linkcontrole falen als een ervan ontbreekt. De kop en de voettekst linken naar de pdf uit `PDF` in `build.mjs`. De pdf komt uit het merkpakket van Mini Engine en wordt daar gemaakt, niet in deze repository; hij beschrijft alleen wat een client, een game of de CLI gebruikt. Een nieuwe editie vervangt de oude: zet hem in `static/downloads/`, pas `PDF` aan en haal de oude weg. Een patch werkt dezelfde editie bij, met dezelfde bestandsnaam.
 
 ## URL's en BASE
 

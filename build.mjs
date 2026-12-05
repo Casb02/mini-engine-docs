@@ -42,7 +42,7 @@ const GROUPS = {
 };
 
 // De API-referentie als pdf: de openbare editie. Kop- en voettekst linken ernaar.
-const PDF = 'downloads/MiniEngine-API-v0.6.pdf';
+const PDF = 'downloads/MiniEngine-API-v0.13.pdf';
 
 // Downloads die altijd in static/ moeten staan. De build en de linkcontrole falen zonder.
 const DOWNLOADS = [PDF, 'downloads/MiniEngine-Brandbook.pdf', 'downloads/MiniEngine-logos.zip'];

@@ -10,7 +10,7 @@ order: 1
 
 Mini Engine heeft een JSON-API onder `/api/v1` en een websocket per kamer. `v1` is de routeversie; deze pagina's horen bij Mini Engine 0.10. Een spel praat er meestal via de [SDK](../sdk/overzicht.md) mee, en de [CLI](../publiceren/cli.md) gebruikt de routes voor ontwikkelaars. Deze sectie beschrijft wat er over de lijn gaat, voor wie zelf een client schrijft of wil weten wat de SDK doet.
 
-[Download de API-referentie (pdf)]({{root}}downloads/MiniEngine-API-v0.6.pdf) voor een afdrukbare versie: editie 0.6, de openbare editie, met alles wat een client, een game of de CLI gebruikt. De wijzigingen van 0.7 tot en met 0.13 staan nog niet in de pdf, wel op deze pagina's.
+[Download de API-referentie (pdf)]({{root}}downloads/MiniEngine-API-v0.13.pdf) voor een afdrukbare versie: editie 0.13, de openbare editie, met alles wat een client, een game of de CLI gebruikt. De pdf volgt Mini Engine 0.13.2, SDK 0.9.1 en CLI 0.11.1.
 
 ## Basis
 
@@ -189,7 +189,7 @@ Deze documentatie hoort bij deze versies:
 | Mini Engine | 0.13.2 (`GET /api/health` geeft de versie van de server) |
 | Mini Engine SDK | 0.9.1; op `/sdk/mini-engine.js` van de server dezelfde client als 0.9.0 (zonder `testGame`) |
 | me-CLI | 0.11.1 |
-| API-referentie (pdf) | Editie 0.6, de openbare editie |
+| API-referentie (pdf) | Editie 0.13, de openbare editie; volgt 0.13.2 |
 
 Wat je met een bestaand spel doet bij een nieuwe versie, staat bij [upgraden](../upgraden.md).
 
