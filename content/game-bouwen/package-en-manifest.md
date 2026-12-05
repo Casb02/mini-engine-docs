@@ -141,6 +141,7 @@ Zo ontwerp je een icoon dat in de lijst past:
 
 - Een vierkant `viewBox="0 0 48 48"`.
 - Een volle tegel met een eigen achtergrond en afgeronde hoeken (`rx="12"`). Houd de rand van die tegel effen en dekkend: het deksel neemt de kleur van de rand over, zodat je tekening los op het deksel staat.
+- Teken die tegel als een effen `<rect>` met een eigen `fill` (of een verloop) die de hele viewBox vult. Sinds 0.13 kiest de server daaruit ook de [kleur van de doos](../api/games.md#de-kleur-van-de-doos) van je spel op de site. Met alleen losse vormen krijgt je doos een kleur uit het id.
 - Eén of twee eenvoudige vormen in de kleuren van je spel.
 - Geen tekst, geen lettertypes en geen verwijzingen naar andere bestanden, ook geen ingesloten afbeeldingen.
 
@@ -153,7 +154,7 @@ Zo ontwerp je een icoon dat in de lijst past:
 
 ### Op de doos
 
-Sinds 0.13 tonen `/home` en `/home/games` elk spel als een doos, in een van de acht doos-kleuren van Mini Engine (tot 0.13 was dat een spelkaart). De hele doos opent de pagina voor een nieuwe kamer. Wat erop staat, komt uit je manifest:
+Sinds 0.13 tonen `/home` en `/home/games` elk spel als een doos, in een van de twintig [doos-kleuren](../api/games.md#de-kleur-van-de-doos) van Mini Engine (tot 0.13 was dat een spelkaart). De server kiest de kleur uit de tegel van je `icon`. De hele doos opent de pagina voor een nieuwe kamer. Wat erop staat, komt uit je manifest:
 
 | Op de doos | Komt uit |
 | --- | --- |

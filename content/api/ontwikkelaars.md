@@ -25,11 +25,14 @@ Een **DevGame**:
   "active_version": "1.1.0",
   "created_at": 1792660000,
   "updated_at": 1792663600,
-  "versions": [Release, …]
+  "versions": [Release, …],
+  "box_color": "violet"
 }
 ```
 
 `private` en `invites` zijn er sinds 0.9: of de game [privé](../publiceren/overzicht.md#privespellen) is, en het aantal accounts dat je hebt uitgenodigd. Ook `GET /api/v1/accounts/games` geeft ze.
+
+`box_color` is er sinds 0.13: de [kleur van de doos](games.md#de-kleur-van-de-doos) die de server uit het icoon van de actieve versie haalt. Zonder icoon met een eigen tegel ontbreekt het veld.
 
 Een **Release**:
 
