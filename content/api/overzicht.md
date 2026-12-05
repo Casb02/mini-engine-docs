@@ -8,7 +8,7 @@ order: 1
 
 # HTTP API-overzicht
 
-Mini Engine heeft een JSON-API onder `/api/v1` en een websocket per kamer. `v1` is de routeversie; deze pagina's horen bij Mini Engine 0.10. Een spel praat er meestal via de [SDK](../sdk/overzicht.md) mee, en de [CLI](../publiceren/cli.md) gebruikt de routes voor ontwikkelaars. Deze sectie beschrijft wat er over de lijn gaat, voor wie zelf een client schrijft of wil weten wat de SDK doet.
+Mini Engine heeft een JSON-API onder `/api/v1` en een websocket per kamer. `v1` is de routeversie; deze pagina's horen bij Mini Engine 0.13.2. Een spel praat er meestal via de [SDK](../sdk/overzicht.md) mee, en de [CLI](../publiceren/cli.md) gebruikt de routes voor ontwikkelaars. Deze sectie beschrijft wat er over de lijn gaat, voor wie zelf een client schrijft of wil weten wat de SDK doet.
 
 [Download de API-referentie (pdf)]({{root}}downloads/MiniEngine-API-v0.13.pdf) voor een afdrukbare versie: editie 0.13, de openbare editie, met alles wat een client, een game of de CLI gebruikt. De pdf volgt Mini Engine 0.13.2, SDK 0.9.1 en CLI 0.11.1.
 
@@ -179,6 +179,15 @@ connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; o
 | `DELETE /api/v1/dev/games/{id}/versions/{version}` | Dev-key | Versie verwijderen |
 
 Details per groep: [spellen](games.md), [kamers](kamers.md), [accounts](accounts.md), [ontwikkelaars](ontwikkelaars.md), [websocket](websocket.md) en [limieten](limieten.md).
+
+## OpenAPI-specificatie
+
+De openbare routes staan ook in een [OpenAPI-specificatie]({{root}}openapi.json): met parameters, bodies, antwoorden, foutcodes, de sleutels per route en schema's voor onder meer het manifest, de snapshot en `DevGame`. Open hem in een tool als Swagger UI, Redoc of Postman, of genereer er een client mee.
+
+- Het adres blijft gelijk: `https://docs.miniengine.nl/openapi.json` volgt altijd de nieuwste versie van de server, nu Mini Engine 0.13.2.
+- Het is OpenAPI 3.2.0, als JSON.
+- De websocket staat er alleen als upgrade in; de berichten staan bij [websocket](websocket.md).
+- De pagina's van de site, het beheer en de routes van de [Discord-activiteit](../concepten/discord.md) staan er niet in.
 
 ## Versies
 

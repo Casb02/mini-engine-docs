@@ -1,0 +1,6159 @@
+{
+  "openapi": "3.2.0",
+  "$self": "https://docs.miniengine.nl/openapi.json",
+  "info": {
+    "title": "Mini Engine HTTP API",
+    "version": "0.13.2",
+    "summary": "De openbare HTTP-API van Mini Engine, voor wie een client, een game of een tool bouwt.",
+    "description": "De openbare HTTP-API van Mini Engine 0.13.2: spellen en assets, kamers, accounts, eigen sets, afbeeldingen en de routes voor ontwikkelaars. Bij deze versie horen de SDK 0.9.1 en de me-CLI 0.11.1.\n\nUitleg in zinnen staat op [docs.miniengine.nl](https://docs.miniengine.nl/api/overzicht.html). De API-referentie als pdf staat op [docs.miniengine.nl/downloads/MiniEngine-API-v0.13.pdf](https://docs.miniengine.nl/downloads/MiniEngine-API-v0.13.pdf). Dit bestand staat altijd op [docs.miniengine.nl/openapi.json](https://docs.miniengine.nl/openapi.json) en volgt de nieuwste versie van de server.\n\n**Basis.** Verzoeken en antwoorden zijn JSON, met `Content-Type: application/json` bij een body. Onbekende velden in een body worden geweigerd. Een body is hoogstens 96 KiB; een afbeelding mag 10 MiB zijn en een upload van een game 16 MiB. Kamercodes zijn niet hoofdlettergevoelig. Tijden zijn Unix-seconden, behalve waar milliseconden staat.\n\n**Sleutels.** Elke sleutel gaat als `Authorization: Bearer <token>`. Er zijn accountsessies, dev-keys en kamersleutels (host, speler, scherm); gebruik ze nooit door elkaar en zet ze nooit in een queryparameter.\n\n**Fouten.** Elke fout heeft de vorm `{\"error\": {\"code\": \"…\", \"message\": \"…\"}}`. `code` is stabiel en bedoeld voor je code, `message` is Nederlandse uitleg voor mensen. Een body die geen geldige JSON is of niet de verwachte velden heeft, geeft `invalid_json` met status 400, 413, 415 of 422. Een onbekende route geeft `404 not_found`, een verkeerde methode `405 method_not_allowed`.\n\n**Origin.** Heeft een verzoek een `Origin`-header, dan moet die bij de `Host` van het verzoek horen, anders volgt `403 origin_forbidden`. Verzoeken zonder `Origin`, zoals van `curl`, gaan gewoon door.\n\n**Websocket.** Elke kamer heeft een websocket op `/api/v1/rooms/{code}/ws`. OpenAPI beschrijft alleen de upgrade; de berichten staan op de [websocketpagina](https://docs.miniengine.nl/api/websocket.html).\n\nNiet in dit bestand: de beheerroutes en de interne routes van de server, de pagina's van de website zelf, en de routes van de Discord-activiteit, die alleen op de host van die activiteit bestaan.",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    }
+  },
+  "externalDocs": {
+    "description": "Mini Engine Docs, de API in zinnen",
+    "url": "https://docs.miniengine.nl/api/overzicht.html"
+  },
+  "servers": [
+    {
+      "url": "https://miniengine.nl",
+      "name": "miniengine.nl",
+      "description": "De Mini Engine-server van miniengine.nl."
+    }
+  ],
+  "tags": [
+    {
+      "name": "Spellen en assets",
+      "summary": "Spellen en assets",
+      "description": "De spellencatalogus, rolpagina's, de bestanden van een spel en de SDK. Openbaar; een accountsessie laat ook je privéspellen zien.",
+      "externalDocs": {
+        "url": "https://docs.miniengine.nl/api/games.html"
+      }
+    },
+    {
+      "name": "Kamers",
+      "summary": "Kamers",
+      "description": "Kamers maken, meedoen, lezen, spelen en beheren. Behalve maken, meedoen en de openbare info vragen deze routes een kamersleutel. Muterende routes geven de snapshot voor jouw rol terug.",
+      "externalDocs": {
+        "url": "https://docs.miniengine.nl/api/kamers.html"
+      }
+    },
+    {
+      "name": "Timers en enveloppen",
+      "summary": "Timers en enveloppen",
+      "parent": "Kamers",
+      "description": "Timers die de server bewaakt (sinds 0.10) en verzegelde enveloppen voor antwoorden (sinds 0.11), voor de host van een eigen spel (`runtime: \"host\"`). Ze verhogen `version` nooit.",
+      "externalDocs": {
+        "url": "https://docs.miniengine.nl/api/kamers.html#timers"
+      }
+    },
+    {
+      "name": "Websocket",
+      "summary": "Websocket",
+      "description": "De websocket van een kamer. De berichten passen niet in OpenAPI; ze staan op de websocketpagina.",
+      "externalDocs": {
+        "url": "https://docs.miniengine.nl/api/websocket.html"
+      }
+    },
+    {
+      "name": "Accounts",
+      "summary": "Accounts",
+      "description": "Registreren, inloggen, e-mailbevestiging, het eigen account, statistieken, gespeelde kamers en je eigen geüploade spellen aan- of uitzetten. Accounts zijn optioneel.",
+      "externalDocs": {
+        "url": "https://docs.miniengine.nl/api/accounts.html"
+      }
+    },
+    {
+      "name": "Achievements",
+      "summary": "Achievements",
+      "description": "Achievements bekijken die een account verdiende, en er als host van een eigen spel een toekennen.",
+      "externalDocs": {
+        "url": "https://docs.miniengine.nl/concepten/achievements.html"
+      }
+    },
+    {
+      "name": "Sets",
+      "summary": "Eigen sets",
+      "description": "Eigen inhoud voor een spel, zoals een vragenlijst, bewaard op een account. Vraagt een accountsessie; een bevestigd e-mailadres is niet nodig.",
+      "externalDocs": {
+        "url": "https://docs.miniengine.nl/api/accounts.html#sets"
+      }
+    },
+    {
+      "name": "Afbeeldingen",
+      "summary": "Afbeeldingen",
+      "description": "Afbeeldingen voor eigen sets (sinds 0.8): uploaden, bekijken, verwijderen en ruimte aanvragen.",
+      "externalDocs": {
+        "url": "https://docs.miniengine.nl/api/accounts.html#afbeeldingen"
+      }
+    },
+    {
+      "name": "Ontwikkelaars",
+      "summary": "Ontwikkelaars",
+      "description": "Je eigen games uploaden en beheren met een dev-key (`med_…`). De me-CLI gebruikt precies deze routes.",
+      "externalDocs": {
+        "url": "https://docs.miniengine.nl/api/ontwikkelaars.html"
+      }
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Gezondheid en versie van de server",
+        "description": "Altijd 200 zolang de server draait.",
+        "tags": [
+          "Spellen en assets"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "De status en de versie van Mini Engine op de server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error",
+            "description": "Zoals bij elke route: `403 origin_forbidden` als de `Origin`-header niet bij de server hoort, of `405 method_not_allowed` bij een verkeerde methode."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/games": {
+      "get": {
+        "operationId": "getGames",
+        "summary": "Alle spellen die je mag zien",
+        "description": "Alle spellen die aanstaan en die je mag zien, en de hoogstens vier uitgelichte spellen. Met een accountsessie staan ook de privéspellen van dat account erin. Een ongeldige of verlopen sessie, een dev-key of een andere sleutel telt als bezoeker: nooit 401.",
+        "tags": [
+          "Spellen en assets"
+        ],
+        "security": [
+          {},
+          {
+            "accountSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De spellen en de uitgelichte spellen.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameList"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error",
+            "description": "Zoals bij elke route: `403 origin_forbidden` als de `Origin`-header niet bij de server hoort, of `405 method_not_allowed` bij een verkeerde methode."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/games/{id}": {
+      "get": {
+        "operationId": "getGame",
+        "summary": "Eén spel",
+        "description": "De metadata van één spel, in dezelfde vorm als in de lijst. Een privéspel dat je niet mag zien, geeft hetzelfde antwoord als een onbekend id. Met `room` van een lopende kamer van dit spel: de versie die die kamer speelt, voor iedereen, ook als het spel privé is of uit staat.",
+        "tags": [
+          "Spellen en assets"
+        ],
+        "security": [
+          {},
+          {
+            "accountSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GameId"
+          },
+          {
+            "$ref": "#/components/parameters/RoomQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De metadata van het spel.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameMetadata"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "`game_not_found`: onbekend, uit, geblokkeerd, of een privéspel dat je niet mag zien."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/games/{id}/{role}": {
+      "get": {
+        "operationId": "getRolePage",
+        "summary": "De HTML van een rolpagina",
+        "description": "De HTML van `host.html`, `player.html` of `display.html`. De kamerpagina laadt deze route in een iframe met `?room=CODE`; dan komt de HTML uit de versie van die kamer, met de assetadressen van die versie. Zonder kamer alleen voor wie het spel mag zien.",
+        "tags": [
+          "Spellen en assets"
+        ],
+        "security": [
+          {},
+          {
+            "accountSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GameId"
+          },
+          {
+            "name": "role",
+            "in": "path",
+            "required": true,
+            "description": "De rol.",
+            "schema": {
+              "$ref": "#/components/schemas/Role"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/RoomQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De HTML van de rolpagina.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "`game_not_found`, of `game_page_not_found` als het spel geen pagina voor deze rol heeft."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/games/{id}/assets/{path}": {
+      "get": {
+        "operationId": "getGameAsset",
+        "summary": "Een bestand van de actieve versie",
+        "description": "Een bestand uit de map `assets/` van de actieve versie van een spel dat je mag zien, met een `Content-Type` op basis van de extensie. Van een privéspel alleen met de accountsessie van de eigenaar of een genodigde, ook terwijl er een kamer van loopt. `Cache-Control: public, no-cache` (`private, no-cache` bij een privéspel).",
+        "tags": [
+          "Spellen en assets"
+        ],
+        "security": [
+          {},
+          {
+            "accountSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GameId"
+          },
+          {
+            "$ref": "#/components/parameters/AssetPath"
+          },
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/AssetFile"
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "`game_not_found` of `asset_not_found`."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/releases/{id}/{version}/assets/{path}": {
+      "get": {
+        "operationId": "getReleaseAsset",
+        "summary": "Een bestand van een versie",
+        "description": "Een bestand van de actieve versie van een spel dat je mag zien, of van een versie die een lopende kamer van een openbaar spel speelt. Voor pagina's van vóór 0.10; de browser vraagt het elke keer na (`public, no-cache`).",
+        "tags": [
+          "Spellen en assets"
+        ],
+        "security": [
+          {},
+          {
+            "accountSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GameId"
+          },
+          {
+            "$ref": "#/components/parameters/ReleaseVersion"
+          },
+          {
+            "$ref": "#/components/parameters/AssetPath"
+          },
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/AssetFile"
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "`asset_not_found`, ook voor een privéspel zonder sessie of een onbekend spel."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/releases/{id}/{version}/{hash}/assets/{path}": {
+      "get": {
+        "operationId": "getReleaseAssetByHash",
+        "summary": "Een bestand van een versie, op het adres met de hash",
+        "description": "Sinds 0.10 laden de rolpagina's van een kamer van een openbaar spel hun bestanden van dit adres. `hash` zijn de eerste 32 tekens van de `content_hash` van de versie, dus het adres verandert nooit: `public, max-age=31536000, immutable` (bij een geüpload spel met `s-maxage=600`). Bij een geüpload spel geeft een andere hash `404 asset_not_found`; bij het ingebouwde spel geeft een oude hash het bestand van nu met `public, no-cache`.",
+        "tags": [
+          "Spellen en assets"
+        ],
+        "security": [
+          {},
+          {
+            "accountSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GameId"
+          },
+          {
+            "$ref": "#/components/parameters/ReleaseVersion"
+          },
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "description": "De eerste 32 tekens van de `content_hash` van de versie.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/AssetPath"
+          },
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/AssetFile"
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "`asset_not_found`."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/rooms/{code}/assets/{path}": {
+      "get": {
+        "operationId": "getRoomAsset",
+        "summary": "Een bestand van de versie van een kamer",
+        "description": "Sinds 0.9: de bestanden van de versie die een lopende kamer speelt, voor wie de code heeft, ook van een privéspel. In tekstbestanden (HTML, CSS, JavaScript, JSON, SVG) wijzen absolute paden `/games/{id}/assets/…` naar dit adres. `Cache-Control: private, no-cache`.",
+        "tags": [
+          "Spellen en assets"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RoomCode"
+          },
+          {
+            "$ref": "#/components/parameters/AssetPath"
+          },
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/AssetFile"
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "`room_not_found` of `asset_not_found`."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/sdk/mini-engine.js": {
+      "get": {
+        "operationId": "getSdk",
+        "summary": "De SDK-module",
+        "description": "De SDK die de server serveert. Spelpagina's importeren hem met `import { MiniEngine } from '/sdk/mini-engine.js'`. `Cache-Control: public, no-cache`, zodat een nieuwe SDK direct na een deploy werkt.",
+        "tags": [
+          "Spellen en assets"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De JavaScript-module.",
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            },
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error",
+            "description": "Zoals bij elke route: `403 origin_forbidden` als de `Origin`-header niet bij de server hoort, of `405 method_not_allowed` bij een verkeerde methode."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/sdk/mini-engine.d.ts": {
+      "get": {
+        "operationId": "getSdkTypes",
+        "summary": "De TypeScript-declaraties van de SDK",
+        "tags": [
+          "Spellen en assets"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De declaraties, als platte tekst.",
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error",
+            "description": "Zoals bij elke route: `403 origin_forbidden` als de `Origin`-header niet bij de server hoort, of `405 method_not_allowed` bij een verkeerde methode."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/media/{id}": {
+      "get": {
+        "operationId": "getMedia",
+        "summary": "Een afbeelding uit een eigen set",
+        "description": "Openbaar: het id is niet te raden, en gasten en het scherm moeten de afbeelding kunnen laden. Het antwoord heeft `Cache-Control: public, max-age=31536000, immutable` en `Content-Security-Policy: default-src 'none'; sandbox`. Een afbeelding verandert nooit.",
+        "tags": [
+          "Afbeeldingen"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MediaId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De afbeelding, met het opgeslagen `Content-Type`.",
+            "content": {
+              "image/jpeg": {},
+              "image/png": {}
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "`media_not_found` voor een onbekende of ongeldige id."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/rooms": {
+      "post": {
+        "operationId": "createRoom",
+        "summary": "Een kamer maken",
+        "description": "Maakt een kamer en geeft de hostsleutel. Met een accountsessie koppelt de server het account aan de plek van de maker en onthoudt hij het als account van de host; dat is nodig om in een eigen spel achievements toe te kennen. Een privéspel maakt alleen een kamer voor zijn eigenaar en genodigden. De server kijkt eerst of je het spel mag zien en pas daarna naar de sleutel: bij een spel dat je niet mag zien geeft ook een ongeldige sessie `404 game_not_found`.",
+        "tags": [
+          "Kamers"
+        ],
+        "security": [
+          {},
+          {
+            "accountSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRoomRequest"
+              },
+              "examples": {
+                "commonDice": {
+                  "summary": "Common Dice zonder spelleider",
+                  "value": {
+                    "game_id": "common-dice",
+                    "name": "Hessel",
+                    "max_players": 12,
+                    "settings": {
+                      "dice_count": 5,
+                      "sides": 6
+                    },
+                    "config": {
+                      "host_mode": "hostless",
+                      "display_enabled": true,
+                      "allow_late_join": false
+                    }
+                  }
+                },
+                "tv": {
+                  "summary": "Een eigen spel op de tv",
+                  "value": {
+                    "game_id": "vier-pionnen",
+                    "config": {
+                      "host_mode": "tv"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "De kamer is gemaakt; dit is de sleutel van de host.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Credential"
+                },
+                "example": {
+                  "code": "HWKRTZ",
+                  "token": "3f1d0c9a8b7e46d2a1c5e9f07b3d2c18e4a6b9c0d7f2e5a1b8c3d6e9f0a2b4c7",
+                  "role": "host",
+                  "player_id": "5f0c2a1e-8d3b-4c7a-9e2f-1b6d4a8c0e37",
+                  "display_token": "9e2f1b6d4a8c0e375f0c2a1e8d3b4c7a3f1d0c9a8b7e46d2a1c5e9f07b3d2c18"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "`invalid_request`: onbekende modus, capaciteit, instellingen of config; later aansluiten of scherm bij een spel dat het niet ondersteunt; een set van een ander spel of met inhoud die niet past."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "`unauthorized`: ongeldige accountsessie, of `set_id` zonder accountsessie."
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "`game_not_found` of `set_not_found`."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "`release_changed`: het spel kreeg net een nieuwe versie; probeer het opnieuw."
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge",
+            "description": "`set_too_large`, of `invalid_json` bij een te grote body."
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidJson"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited",
+            "description": "`rate_limit`: 60 nieuwe kamers en deelnames per minuut per IP-adres."
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable",
+            "description": "`room_limit`: de server heeft al het maximale aantal kamers."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/rooms/{code}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/RoomCode"
+        }
+      ],
+      "get": {
+        "operationId": "getRoom",
+        "summary": "De snapshot voor jouw rol",
+        "tags": [
+          "Kamers"
+        ],
+        "security": [
+          {
+            "hostToken": []
+          },
+          {
+            "playerToken": []
+          },
+          {
+            "displayToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Snapshot"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/RoomNotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteRoom",
+        "summary": "De kamer verwijderen",
+        "description": "Verwijdert de kamer en sluit alle verbindingen met de reden `room_deleted`.",
+        "tags": [
+          "Kamers"
+        ],
+        "security": [
+          {
+            "hostToken": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "De kamer is verwijderd."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/RoomNotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/rooms/{code}/info": {
+      "get": {
+        "operationId": "roomInfo",
+        "summary": "Openbare informatie over een kamer",
+        "description": "Openbaar. Geen namen van spelers en geen spelstand; wel de versie die de kamer speelt en welke eigen set ze gebruikt, zonder de inhoud.",
+        "tags": [
+          "Kamers"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RoomCode"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De openbare informatie.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomInfo"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/RoomNotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/rooms/{code}/join": {
+      "post": {
+        "operationId": "joinRoom",
+        "summary": "Meedoen als speler",
+        "description": "Doet mee en geeft een spelerssleutel. Een account is niet nodig, ook niet in een kamer van een privéspel. Met een accountsessie koppelt de server het account aan de plek; één account heeft hoogstens één plek per kamer.",
+        "tags": [
+          "Kamers"
+        ],
+        "security": [
+          {},
+          {
+            "accountSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RoomCode"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinRoomRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Je doet mee; dit is je spelerssleutel.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Credential"
+                },
+                "example": {
+                  "code": "HWKRTZ",
+                  "token": "8d2a4c6e0b1f3a5c7e9d2b4f6a8c0e1d3f5a7c9e2b4d6f8a0c1e3d5f7a9b2c4e",
+                  "role": "player",
+                  "player_id": "8d2a4c6e-0b1f-4a5c-9e7d-2b4f6a8c0e1d"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "`invalid_request`: de naam."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/RoomNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "`room_started`, `room_full`, `name_taken` of `already_joined`."
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidJson"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited",
+            "description": "`rate_limit`: 60 nieuwe kamers en deelnames per minuut per IP-adres."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/rooms/{code}/leave": {
+      "post": {
+        "operationId": "leaveRoom",
+        "summary": "De kamer verlaten",
+        "description": "De speler verlaat de kamer en zijn sleutel wordt ingetrokken. De hostsleutel kan dit niet.",
+        "tags": [
+          "Kamers"
+        ],
+        "security": [
+          {
+            "playerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RoomCode"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Je hebt de kamer verlaten."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "`forbidden`: geen speler."
+          },
+          "404": {
+            "$ref": "#/components/responses/RoomNotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/rooms/{code}/game-data": {
+      "get": {
+        "operationId": "gameData",
+        "summary": "De geheime speldata",
+        "description": "Speelt de kamer met een eigen set, dan de inhoud van die set, zoals de maker hem opsloeg. Anders de `data.json` van de versie die de kamer speelt, of `null` als het spel er geen heeft.",
+        "tags": [
+          "Kamers"
+        ],
+        "security": [
+          {
+            "hostToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RoomCode"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De speldata, elke JSON-waarde.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "De inhoud van de set of van `data.json`, of `null`."
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/RoomNotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/rooms/{code}/ready": {
+      "post": {
+        "operationId": "setReady",
+        "summary": "Klaarstatus zetten",
+        "description": "Voor een deelnemer met een spelersplek, alleen in de lobby. Bij een eigen spel staat de plek van een meespelende maker altijd klaar. Klaarzetten verhoogt de versie niet.",
+        "tags": [
+          "Kamers"
+        ],
+        "security": [
+          {
+            "playerToken": []
+          },
+          {
+            "hostToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RoomCode"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Snapshot"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "`forbidden`: geen spelersplek."
+          },
+          "404": {
+            "$ref": "#/components/responses/RoomNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "`room_started`."
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidJson"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/rooms/{code}/actions": {
+      "post": {
+        "operationId": "sendAction",
+        "summary": "Een actie sturen",
+        "description": "Bij een serverspel voor deelnemers en de host, volgens de spelregels; dan is de wijziging bij 200 al opgeslagen. Bij een eigen spel alleen voor spelers, ook niet voor een meespelende maker; 200 betekent dan dat de actie in de wachtrij van de verbonden host staat. Het scherm stuurt nooit acties.",
+        "tags": [
+          "Kamers"
+        ],
+        "security": [
+          {
+            "playerToken": []
+          },
+          {
+            "hostToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RoomCode"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionRequest"
+              },
+              "example": {
+                "name": "roll",
+                "data": {
+                  "held": [
+                    0,
+                    2
+                  ]
+                },
+                "action_id": "3d6c1b0e-9a2f-4e7d-8c1b-0e9a2f4e7d8c"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Snapshot"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/RoomNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "`host_offline` of `game_not_running`."
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidJson"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/rooms/{code}/state": {
+      "put": {
+        "operationId": "setState",
+        "summary": "De volledige spelstand vervangen",
+        "description": "Alleen de host, alleen bij `runtime: \"host\"`. Vervangt de hele stand; weggelaten `host_state` wordt `null`, weggelaten `player_states` wordt `{}`.",
+        "tags": [
+          "Kamers"
+        ],
+        "security": [
+          {
+            "hostToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RoomCode"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StateUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Snapshot"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "`invalid_request`: onbekende speler, of dieper dan 64 niveaus."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "`forbidden`: geen host, of een serverspel."
+          },
+          "404": {
+            "$ref": "#/components/responses/RoomNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "`version_conflict`: lees de snapshot opnieuw."
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge",
+            "description": "`state_too_large`: groter dan 64 KiB."
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidJson"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/rooms/{code}/settings": {
+      "put": {
+        "operationId": "setSettings",
+        "summary": "Alle instellingen vervangen",
+        "description": "Alleen de host. Het object is hoogstens 8 KiB; de server controleert het tegen het schema van het spel en tegen de spelregels.",
+        "tags": [
+          "Kamers"
+        ],
+        "security": [
+          {
+            "hostToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RoomCode"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Snapshot"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/RoomNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "`version_conflict`."
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidJson"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/rooms/{code}/config": {
+      "put": {
+        "operationId": "configureRoom",
+        "summary": "De kameropties wijzigen",
+        "description": "Alleen de host, alleen in de lobby. `host_mode` ligt vast. Het scherm uitzetten trekt de schermsleutel blijvend in.",
+        "tags": [
+          "Kamers"
+        ],
+        "security": [
+          {
+            "hostToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RoomCode"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Snapshot"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/RoomNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "`version_conflict` of `room_started`."
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidJson"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/rooms/{code}/lifecycle": {
+      "post": {
+        "operationId": "setLifecycle",
+        "summary": "De levensloop wijzigen",
+        "description": "Alleen de host. Toegestaan: `lobby → running`, `running → finished`, `finished → lobby`. Starten vraagt dat alle deelnemers klaarstaan. Terug naar de lobby geeft een nieuw `round_id`, reset klaarstatus en spelstand en wist alle timers en enveloppen.",
+        "tags": [
+          "Kamers"
+        ],
+        "security": [
+          {
+            "hostToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RoomCode"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LifecycleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Snapshot"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/RoomNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "`invalid_transition` of `players_not_ready`."
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidJson"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/rooms/{code}/display-token": {
+      "post": {
+        "operationId": "displayToken",
+        "summary": "Een nieuwe schermsleutel",
+        "description": "Alleen de host, alleen als het scherm aanstaat. De vorige schermsleutel werkt daarna niet meer. Deel hem via het fragment van de schermlink: `/room/CODE/display#TOKEN`.",
+        "tags": [
+          "Kamers"
+        ],
+        "security": [
+          {
+            "hostToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RoomCode"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De nieuwe schermsleutel.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisplayToken"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/RoomNotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/rooms/{code}/players/{player_id}": {
+      "delete": {
+        "operationId": "kickPlayer",
+        "summary": "Een speler verwijderen",
+        "description": "Alleen de host. Verwijdert de speler en trekt diens sleutel in. De maker kan zijn eigen spelersplek niet verwijderen.",
+        "tags": [
+          "Kamers"
+        ],
+        "security": [
+          {
+            "hostToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RoomCode"
+          },
+          {
+            "name": "player_id",
+            "in": "path",
+            "required": true,
+            "description": "Het id van de spelersplek.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "De speler is verwijderd."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "`room_not_found` of `player_not_found`."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/rooms/{code}/achievements": {
+      "post": {
+        "operationId": "awardAchievement",
+        "summary": "Een achievement toekennen",
+        "description": "Alleen de host, alleen bij `runtime: \"host\"`, tijdens of na het spel. De speler moet een account hebben, de kamer moet met een account gemaakt zijn, en de speler mag niet het account van de host hebben, behalve op de plek van een meespelende maker (`host_player_id`). De server bewaart de achievement met `source: \"game\"` en stuurt de kamer het websocketbericht `achievement`. Had de speler hem al, dan verandert er niets.",
+        "tags": [
+          "Achievements",
+          "Kamers"
+        ],
+        "security": [
+          {
+            "hostToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RoomCode"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AwardRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Toegekend, of de speler had hem al.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AwardResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "`forbidden` (geen host, of een serverspel) of `not_eligible` (gast, kamer zonder account gemaakt, of je eigen account op een andere plek dan `host_player_id`)."
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "`room_not_found`, `player_not_found` of `achievement_unknown`."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "`game_not_running`: de kamer staat in de lobby."
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidJson"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited",
+            "description": "`rate_limit`: meer dan 30 per kamer per minuut."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/rooms/{code}/timers/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/RoomCode"
+        },
+        {
+          "$ref": "#/components/parameters/RoomItemId"
+        }
+      ],
+      "put": {
+        "operationId": "setTimer",
+        "summary": "Een timer zetten of vervangen",
+        "description": "Sinds 0.10. Alleen de host, alleen bij `runtime: \"host\"`. De deadline is het moment waarop de server het verzoek verwerkt, plus `ms`. Een bestaande id wordt vervangen. Een kamer heeft hoogstens 16 timers; is ze vol, dan maakt de bevestigde afgelopen timer plaats die het eerst afliep. Als de timer afloopt, krijgt de host over de websocket `timer.fired`, tot hij dat met `timer.ack` bevestigt.",
+        "tags": [
+          "Timers en enveloppen"
+        ],
+        "security": [
+          {
+            "hostToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TimerRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Snapshot"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "`invalid_request`: id, `ms` of `data` buiten de grenzen."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "`forbidden`: geen host, of een serverspel."
+          },
+          "404": {
+            "$ref": "#/components/responses/RoomNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "`timer_limit`: 16 timers en geen ervan afgelopen en bevestigd."
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidJson"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited",
+            "description": "`rate_limit`: zetten en wissen samen 60 keer per minuut per IP-adres."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "clearTimer",
+        "summary": "Een timer wissen",
+        "description": "Wist een timer, lopend of afgelopen. Alleen de host, alleen bij `runtime: \"host\"`. Een onbekende id verandert niets en geeft ook 200.",
+        "tags": [
+          "Timers en enveloppen"
+        ],
+        "security": [
+          {
+            "hostToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Snapshot"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "`invalid_request`: de id."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/RoomNotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/rooms/{code}/sealed/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/RoomCode"
+        },
+        {
+          "$ref": "#/components/parameters/RoomItemId"
+        }
+      ],
+      "put": {
+        "operationId": "startSealed",
+        "summary": "Een envelop beginnen",
+        "description": "Sinds 0.11. Begint een envelop, of begint hem opnieuw, leeg. Alleen de host, alleen bij `runtime: \"host\"`. Een kamer heeft hoogstens 8 enveloppen. Elke speler krijgt bij de start een eigen aandeel van de 64 KiB van de kamer: 8192 bytes (of `max_bytes`), of minder als er minder vrij is. De envelop gaat open zodra de laatste inlevert, als de deadline verstrijkt of als de host hem opent; dan krijgt de host over de websocket `sealed.revealed`.",
+        "tags": [
+          "Timers en enveloppen"
+        ],
+        "security": [
+          {
+            "hostToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SealedStartRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Snapshot"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "`invalid_request`: id, `ms`, `data`, `key`, `max_bytes` of `players`."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "`forbidden`: geen host, of een serverspel."
+          },
+          "404": {
+            "$ref": "#/components/responses/RoomNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "`sealed_limit`: de kamer heeft al 8 enveloppen."
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge",
+            "description": "`sealed_too_large`: te weinig ruimte per speler."
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidJson"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited",
+            "description": "`rate_limit`: de vier envelop-routes samen 120 keer per minuut per IP-adres."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "clearSealed",
+        "summary": "Een envelop wissen",
+        "description": "Wist een envelop, dicht of open. Alleen de host, alleen bij `runtime: \"host\"`. Een onbekende id verandert niets en geeft ook 200.",
+        "tags": [
+          "Timers en enveloppen"
+        ],
+        "security": [
+          {
+            "hostToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Snapshot"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "`invalid_request`: de id."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/RoomNotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/rooms/{code}/sealed/{id}/submit": {
+      "post": {
+        "operationId": "submitSealed",
+        "summary": "Inleveren in een envelop",
+        "description": "Voor een stoel die de envelop noemt, ook de host met zijn eigen stoel. Tot de envelop opengaat vervangt een nieuwe inzending de vorige, behalve met `once`. Elke poging telt mee voor de 20 per speler per envelop. Wie het laatst inlevert, opent de envelop.",
+        "tags": [
+          "Timers en enveloppen"
+        ],
+        "security": [
+          {
+            "playerToken": []
+          },
+          {
+            "hostToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RoomCode"
+          },
+          {
+            "$ref": "#/components/parameters/RoomItemId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SealedSubmitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Snapshot"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "`invalid_request`: `null` of dieper dan 64 niveaus."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "`forbidden`: de envelop noemt je niet, het scherm, een host zonder stoel, of een serverspel."
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "`room_not_found` of `sealed_not_found`."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "`sealed_closed` (al open) of `sealed_submitted` (met `once`)."
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge",
+            "description": "`sealed_too_large`: groter dan `max_bytes`."
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidJson"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited",
+            "description": "`rate_limit`: meer dan 20 pogingen in deze envelop, of te veel verzoeken."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/rooms/{code}/sealed/{id}/reveal": {
+      "post": {
+        "operationId": "revealSealed",
+        "summary": "Een envelop nu openen",
+        "description": "Opent de envelop met wat erin zit. Alleen de host, alleen bij `runtime: \"host\"`. Geen body. Een envelop die al open is, blijft zoals hij was en geeft ook 200.",
+        "tags": [
+          "Timers en enveloppen"
+        ],
+        "security": [
+          {
+            "hostToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RoomCode"
+          },
+          {
+            "$ref": "#/components/parameters/RoomItemId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Snapshot"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "`invalid_request`: de id."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "`room_not_found` of `sealed_not_found`."
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/rooms/{code}/ws": {
+      "get": {
+        "operationId": "connectRoom",
+        "summary": "De websocket van een kamer",
+        "description": "Een websocket-upgrade (`Connection: Upgrade`, `Upgrade: websocket`), in de browser met `new WebSocket('wss://miniengine.nl/api/v1/rooms/CODE/ws')`. De sleutel gaat niet in een header: stuur binnen vijf seconden als eerste tekstframe `{\"type\":\"auth\",\"token\":\"…\"}`, met de sleutel van host, speler of scherm. De server antwoordt met `{\"type\":\"snapshot\",\"room\":{…}}`. Eén sleutel heeft één actieve verbinding; een nieuwe vervangt de oude. Alle berichten, bevestigingen, realtime en sluitredenen staan op de [websocketpagina](https://docs.miniengine.nl/api/websocket.html).",
+        "externalDocs": {
+          "description": "Websocketprotocol",
+          "url": "https://docs.miniengine.nl/api/websocket.html"
+        },
+        "tags": [
+          "Websocket"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RoomCode"
+          }
+        ],
+        "responses": {
+          "101": {
+            "description": "De verbinding is een websocket geworden."
+          },
+          "404": {
+            "$ref": "#/components/responses/RoomNotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable",
+            "description": "`connection_limit`: te veel gelijktijdige websocketverbindingen."
+          },
+          "default": {
+            "description": "Een verzoek zonder geldige websocket-upgrade krijgt een korte foutmelding als platte tekst, geen JSON.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/register": {
+      "post": {
+        "operationId": "register",
+        "summary": "Een account maken",
+        "description": "Maakt een account, geeft een sessie en stuurt een bevestigingsmail. Het account kan meteen inloggen en spelen. Staat de robotcheck aan (zie `GET /api/v1/accounts/config`), dan is `X-Turnstile-Token` nodig, met de actie `register`.",
+        "tags": [
+          "Accounts"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TurnstileToken"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/AccountSession"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "`invalid_request`, `turnstile_required` of `turnstile_failed`."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "`username_taken`, of `email_taken`: het adres is al bevestigd door een ander account."
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidJson"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited",
+            "description": "`rate_limit`: 10 per minuut en 5 mails per tien minuten per IP-adres."
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable",
+            "description": "`turnstile_unavailable`: de robotcheck van Cloudflare was niet bereikbaar."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/login": {
+      "post": {
+        "operationId": "login",
+        "summary": "Inloggen",
+        "description": "Elke login maakt een nieuwe, losse sessie. Sinds 0.13.1 mag in `username` ook het e-mailadres van het account staan: als het account het bevestigde, of als dat account het als enige onbevestigd opgaf.",
+        "tags": [
+          "Accounts"
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/AccountSession"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "`unauthorized` voor elke geweigerde login: een onbekende naam, een onbekend adres, een adres van meerdere accounts en een fout wachtwoord krijgen hetzelfde antwoord."
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidJson"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited",
+            "description": "`rate_limit`: tien mislukte pogingen voor één account, of de grens van het IP-adres."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/me": {
+      "get": {
+        "operationId": "me",
+        "summary": "Het eigen account",
+        "tags": [
+          "Accounts"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Het account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/logout": {
+      "post": {
+        "operationId": "logout",
+        "summary": "Uitloggen",
+        "description": "Trekt alleen deze sessie in; kamersleutels blijven geldig.",
+        "tags": [
+          "Accounts"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "De sessie is ingetrokken."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/stats": {
+      "get": {
+        "operationId": "stats",
+        "summary": "Statistieken",
+        "description": "Resultaten uit afgeronde rondes van een serverspel; sinds 0.7 alleen Common Dice. Er is geen route om zelf scores te posten.",
+        "tags": [
+          "Accounts"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De statistieken.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stats"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/plays": {
+      "get": {
+        "operationId": "plays",
+        "summary": "Gespeelde kamers",
+        "description": "Sinds 0.9.1: de kamers waarin je meespeelde of die je leidde, nieuwste eerst, en per spel hoe vaak. De lijsten noemen alleen spellen die je nu mag zien en starten; `totals` telt elke kamer. `plays` heeft hoogstens 20 kamers.",
+        "tags": [
+          "Accounts"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De gespeelde kamers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plays"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/verify-email": {
+      "post": {
+        "operationId": "verifyEmail",
+        "summary": "Het e-mailadres bevestigen",
+        "description": "Met het token uit de bevestigingslink (`/home/account?verify=<token>`). Werkt alleen voor het ingelogde account waarvoor de link is verstuurd, één keer, binnen 48 uur.",
+        "tags": [
+          "Accounts"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyEmailRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Het adres is bevestigd.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "`invalid_token`: onbekend, verlopen, al gebruikt, voor een ander adres of een ander account."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "`email_taken`: een ander account bevestigde dit adres intussen."
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidJson"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/email": {
+      "put": {
+        "operationId": "setEmail",
+        "summary": "Een e-mailadres toevoegen of wijzigen",
+        "description": "Voegt een adres toe, wijzigt het, of stuurt de link opnieuw als het adres gelijk blijft. Er gaat altijd een nieuwe bevestigingsmail uit. Staat de robotcheck aan, dan is `X-Turnstile-Token` nodig, met de actie `email`.",
+        "tags": [
+          "Accounts"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TurnstileToken"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetEmailRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Het adres is bewaard en de bevestigingsmail is verstuurd.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "`invalid_request` (geen geldig adres), `turnstile_required` of `turnstile_failed`."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "`email_already_verified` (al bevestigd voor dit account) of `email_taken`."
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidJson"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited",
+            "description": "`rate_limit`: al een mail in de afgelopen minuut, of de mailgrens van het IP-adres."
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable",
+            "description": "`turnstile_unavailable`."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/config": {
+      "get": {
+        "operationId": "accountConfig",
+        "summary": "Instellingen voor registreren",
+        "description": "De sitekey van het Cloudflare Turnstile-widget, of `null` als de robotcheck uitstaat; dan is `X-Turnstile-Token` niet nodig.",
+        "tags": [
+          "Accounts"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "De sitekey.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountConfig"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error",
+            "description": "Zoals bij elke route: `403 origin_forbidden` als de `Origin`-header niet bij de server hoort, of `405 method_not_allowed` bij een verkeerde methode."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/achievements": {
+      "get": {
+        "operationId": "achievements",
+        "summary": "Verdiende achievements",
+        "description": "Nieuwste eerst; elke achievement staat er één keer per spel.",
+        "tags": [
+          "Achievements"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De achievements van het account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AchievementList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/sets": {
+      "get": {
+        "operationId": "listSets",
+        "summary": "Je eigen sets",
+        "description": "Jouw sets zonder inhoud (`data`), laatst gewijzigd eerst.",
+        "tags": [
+          "Sets"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "game_id",
+            "in": "query",
+            "required": false,
+            "description": "Alleen sets voor dit spel.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "description": "Alleen sets van deze soort.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De sets.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createSet",
+        "summary": "Een set maken",
+        "description": "`kind` komt uit `set_kinds` van de actieve versie van het spel, en `data` moet aan het schema van die soort voldoen. Past `data` niet, dan noemt de melding het pad.",
+        "tags": [
+          "Sets"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewSet"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "De set, met `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Set"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "`invalid_request`: titel, onbekende soort, inhoud past niet, of een afbeelding die niet van jou is."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "`game_not_found`."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "`quota_sets` (al 50 sets) of `quota_set_media` (meer dan 100 afbeeldingen of 50 MiB)."
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge",
+            "description": "`set_too_large`: `data` is groter dan 64 KiB."
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidJson"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited",
+            "description": "`rate_limit`: maken, wijzigen en verwijderen samen 30 keer per minuut per IP-adres."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/sets/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Het id van de set.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getSet",
+        "summary": "Eén set",
+        "tags": [
+          "Sets"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De set, met `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Set"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "`set_not_found`: onbekend, of van een ander account."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateSet",
+        "summary": "Titel en inhoud van een set vervangen",
+        "description": "Spel en soort liggen vast. De controle is dezelfde als bij maken, tegen de actieve versie van het spel. Kamers die de set al gebruiken, houden hun eigen kopie.",
+        "tags": [
+          "Sets"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "De bijgewerkte set, met `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Set"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "`set_not_found`, of `game_not_found` als je uitnodiging voor een privéspel is ingetrokken."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "`quota_set_media`."
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge",
+            "description": "`set_too_large`."
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidJson"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteSet",
+        "summary": "Een set verwijderen",
+        "description": "Kamers die de set al gebruiken, spelen door.",
+        "tags": [
+          "Sets"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "De set is verwijderd."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "`set_not_found`."
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/media": {
+      "get": {
+        "operationId": "listMedia",
+        "summary": "Je afbeeldingen",
+        "description": "Nieuwste eerst, met de ruimte die ze innemen en je nieuwste aanvraag voor ruimte.",
+        "tags": [
+          "Afbeeldingen"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De afbeeldingen.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "uploadMedia",
+        "summary": "Een afbeelding uploaden",
+        "description": "De body is het bestand zelf, geen JSON, van hoogstens 10 MiB. Elk `Content-Type` mag: de server herkent PNG, JPEG, WebP en GIF aan de inhoud. Hij zet een foto rechtop, verkleint tot hoogstens 1920 pixels aan de lange kant en slaat de afbeelding opnieuw op als PNG (met transparantie) of JPEG, hoogstens 1 MiB. Metadata zoals EXIF en GPS gaat verloren.",
+        "tags": [
+          "Afbeeldingen"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/*": {},
+            "application/octet-stream": {}
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "De afbeelding is bewaard.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaUploadResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "`media_invalid`: leeg, niet te lezen, of meer dan 40 miljoen pixels."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "`quota_media`: je afbeeldingen zouden meer worden dan de ruimte van je account."
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge",
+            "description": "`media_too_large`: groter dan 10 MiB."
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType",
+            "description": "`media_unsupported`: geen PNG, JPEG, WebP of GIF."
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited",
+            "description": "`rate_limit`: meer dan 60 uploads per minuut per IP-adres."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/media/requests": {
+      "post": {
+        "operationId": "requestMediaSpace",
+        "summary": "Ruimte voor afbeeldingen aanvragen",
+        "description": "Sinds 0.8.1. Eén keer per 7 dagen, gerekend vanaf je vorige aanvraag. Een nieuwe aanvraag vervangt een aanvraag die nog openstaat.",
+        "tags": [
+          "Afbeeldingen"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MediaRequestCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "De aanvraag, met `status` `pending`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaRequestResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "`invalid_request`: een bericht van meer dan 500 tekens."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidJson"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited",
+            "description": "`media_request_wait`: je vroeg de afgelopen 7 dagen al."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/media/{id}": {
+      "delete": {
+        "operationId": "deleteMedia",
+        "summary": "Een afbeelding verwijderen",
+        "description": "Verwijdert de afbeelding meteen. Haal haar eerst uit je sets; een kamer die nog met een kopie van een set met deze afbeelding speelt, kan haar daarna niet meer laden.",
+        "tags": [
+          "Afbeeldingen"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MediaId"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "De afbeelding is verwijderd."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "`media_not_found`: onbekend, of van een ander account."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "`media_in_use`: een van je sets gebruikt haar nog."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/games": {
+      "get": {
+        "operationId": "listAccountGames",
+        "summary": "Je eigen geüploade spellen",
+        "description": "Sinds 0.5.1. Dezelfde objecten als bij `GET /api/v1/dev/games`, met een accountsessie in plaats van een dev-key. De accountpagina gebruikt ze voor Mijn dozen.",
+        "tags": [
+          "Accounts"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De spellen van het account; een lege lijst zonder eigen spellen.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevGameList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/games/{id}": {
+      "put": {
+        "operationId": "setAccountGame",
+        "summary": "Een eigen spel aan- of uitzetten",
+        "description": "Werkt als `PUT /api/v1/dev/games/{id}`, maar neemt alleen `enabled`: privé of openbaar maken blijft bij de dev-key, omdat een geüpload spel de accountsessie van een ingelogde speler kan lezen.",
+        "tags": [
+          "Accounts"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GameId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnabledSwitch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Het bijgewerkte spel.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevGame"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "`game_blocked`: aanzetten van een spel dat de beheerder blokkeerde."
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "`game_not_found`: het spel bestaat niet of is niet van jou."
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidJson",
+            "description": "`invalid_json`, ook bij een veld `private`."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/dev/me": {
+      "get": {
+        "operationId": "devMe",
+        "summary": "Wie ben ik",
+        "description": "Het account en de dev-key van het verzoek.",
+        "tags": [
+          "Ontwikkelaars"
+        ],
+        "security": [
+          {
+            "devKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Account en key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevMe"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/DevKeyUnauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/KeyFailures"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/dev/games": {
+      "get": {
+        "operationId": "devListGames",
+        "summary": "Jouw games",
+        "tags": [
+          "Ontwikkelaars"
+        ],
+        "security": [
+          {
+            "devKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De games van je account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevGameList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/DevKeyUnauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/KeyFailures"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/dev/games/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/GameId"
+        }
+      ],
+      "get": {
+        "operationId": "devGetGame",
+        "summary": "Eén game",
+        "tags": [
+          "Ontwikkelaars"
+        ],
+        "security": [
+          {
+            "devKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De game.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevGame"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/DevKeyUnauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "`game_not_found`: onbekend, of van iemand anders."
+          },
+          "429": {
+            "$ref": "#/components/responses/KeyFailures"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "put": {
+        "operationId": "devSetGame",
+        "summary": "Een game aan of uit, privé of openbaar zetten",
+        "description": "Beide velden zijn optioneel, maar er moet er minstens één in staan. Uit betekent: weg uit `GET /api/v1/games`, geen nieuwe kamers en geen HTML of assets zonder kamer; lopende kamers spelen door. Privé maakt de game zichtbaar voor jou en de accounts die je uitnodigt.",
+        "tags": [
+          "Ontwikkelaars"
+        ],
+        "security": [
+          {
+            "devKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GameSwitch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "De bijgewerkte game.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevGame"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "`invalid_request`: geen `enabled` en geen `private`."
+          },
+          "401": {
+            "$ref": "#/components/responses/DevKeyUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "`game_blocked`: de beheerder blokkeerde de game."
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "`game_not_found`."
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidJson"
+          },
+          "429": {
+            "$ref": "#/components/responses/DevWriteLimit"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "devDeleteGame",
+        "summary": "Een game verwijderen",
+        "description": "Verwijdert de game met alle versies.",
+        "tags": [
+          "Ontwikkelaars"
+        ],
+        "security": [
+          {
+            "devKey": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "De game is verwijderd."
+          },
+          "401": {
+            "$ref": "#/components/responses/DevKeyUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "`game_blocked`: alleen de beheerder kan de blokkade opheffen."
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "`game_not_found`."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "`game_in_use`: een kamer speelt de game nog."
+          },
+          "429": {
+            "$ref": "#/components/responses/DevWriteLimit"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/dev/games/{id}/versions": {
+      "post": {
+        "operationId": "devUploadVersion",
+        "summary": "Een nieuwe versie uploaden",
+        "description": "De body is JSON met alle bestanden van het package als base64, hoogstens 16 MiB. De eerste versie van een nieuwe game wordt altijd actief; latere alleen met `\"activate\": true`. Bestaat de game nog niet, dan wordt hij van jou. Het manifest moet bij het `id` in het pad horen; de server controleert het hele package met dezelfde regels als de CLI.",
+        "tags": [
+          "Ontwikkelaars"
+        ],
+        "security": [
+          {
+            "devKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GameId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "De versie is opgeslagen.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: ongeldig package (manifest, rolpagina's, settingsschema, pad, base64, versienaam, `runtime` niet `host`, een ongeldige `contents`, of te groot), of `\"private\": true` in het manifest zonder `private` in het verzoek. `message` noemt de reden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_request",
+                    "message": "Contents: geef 1 tot 6 onderdelen; dit zijn er 7."
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/DevKeyUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "`forbidden`: de game is van een andere ontwikkelaar."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "`game_id_taken` (het id hoort bij een ingebouwde game), `version_exists`, `quota_games` (je gamelimiet) of `quota_releases` (al 10 versies)."
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge",
+            "description": "`invalid_json`: de body is groter dan 16 MiB."
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidJson"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited",
+            "description": "`rate_limit`: 60 wijzigingen per minuut en 20 uploads per tien minuten per IP-adres."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/dev/games/{id}/versions/{version}": {
+      "delete": {
+        "operationId": "devDeleteVersion",
+        "summary": "Een versie verwijderen",
+        "tags": [
+          "Ontwikkelaars"
+        ],
+        "security": [
+          {
+            "devKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GameId"
+          },
+          {
+            "$ref": "#/components/parameters/ReleaseVersion"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "De versie is verwijderd."
+          },
+          "401": {
+            "$ref": "#/components/responses/DevKeyUnauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "`game_not_found` of `release_not_found`."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "`release_active` (de actieve versie) of `release_in_use` (een kamer speelt hem)."
+          },
+          "429": {
+            "$ref": "#/components/responses/DevWriteLimit"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/dev/games/{id}/versions/{version}/activate": {
+      "post": {
+        "operationId": "devActivateVersion",
+        "summary": "Een versie actief maken",
+        "description": "Ook om terug te gaan naar een oudere versie. Lopende kamers houden hun eigen versie.",
+        "tags": [
+          "Ontwikkelaars"
+        ],
+        "security": [
+          {
+            "devKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GameId"
+          },
+          {
+            "$ref": "#/components/parameters/ReleaseVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De game, met de nieuwe actieve versie.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevGame"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/DevKeyUnauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "`game_not_found` of `release_not_found`."
+          },
+          "429": {
+            "$ref": "#/components/responses/DevWriteLimit"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/dev/games/{id}/invites": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/GameId"
+        }
+      ],
+      "get": {
+        "operationId": "devListInvites",
+        "summary": "De uitnodigingen van een game",
+        "description": "Sinds 0.9. Wie je uitnodigt, ziet je game als die privé is en kan er een kamer mee maken.",
+        "tags": [
+          "Ontwikkelaars"
+        ],
+        "security": [
+          {
+            "devKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "De uitnodigingen.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/DevKeyUnauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "`game_not_found`: *Je hebt geen game met dit id.*"
+          },
+          "429": {
+            "$ref": "#/components/responses/KeyFailures"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "devInvite",
+        "summary": "Accounts uitnodigen",
+        "description": "Nodigt 1 tot 50 accounts uit op gebruikersnaam. De server trimt de namen, maakt ze klein en telt een dubbele naam één keer. Alles of niets: klopt één naam niet, dan verandert er niets. Een account dat al was uitgenodigd, geeft geen fout.",
+        "tags": [
+          "Ontwikkelaars"
+        ],
+        "security": [
+          {
+            "devKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "De hele lijst na de wijziging, en wie er nieuw bij kwam.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "`invalid_request`: een lege lijst, meer dan 50 namen, of je eigen account."
+          },
+          "401": {
+            "$ref": "#/components/responses/DevKeyUnauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "`account_not_found` (met de eerste naam die niet bestaat) of `game_not_found`."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "`quota_invites`: de game zou meer dan 50 uitnodigingen krijgen."
+          },
+          "422": {
+            "$ref": "#/components/responses/InvalidJson"
+          },
+          "429": {
+            "$ref": "#/components/responses/DevWriteLimit"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/dev/games/{id}/invites/{username}": {
+      "delete": {
+        "operationId": "devUninvite",
+        "summary": "Een uitnodiging intrekken",
+        "description": "Kamers die al lopen, spelen door.",
+        "tags": [
+          "Ontwikkelaars"
+        ],
+        "security": [
+          {
+            "devKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GameId"
+          },
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "description": "De gebruikersnaam van het uitgenodigde account, zonder `@`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "De uitnodiging is ingetrokken."
+          },
+          "401": {
+            "$ref": "#/components/responses/DevKeyUnauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "`account_not_found`, `invite_not_found` of `game_not_found`."
+          },
+          "429": {
+            "$ref": "#/components/responses/DevWriteLimit"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "accountSession": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "64 kleine hexadecimale tekens",
+        "description": "Een accountsessie uit `POST /api/v1/accounts/register` of `POST /api/v1/accounts/login`. Geldt dertig dagen. Een beheersessie of een dev-key telt hier niet als accountsessie."
+      },
+      "devKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "med_ en 64 kleine hexadecimale tekens",
+        "description": "Een dev-key (`med_…`) van wie de server beheert, alleen voor een account met een bevestigd e-mailadres. Alleen voor de routes onder `/api/v1/dev`. Tien mislukte pogingen met een sleutel in tien minuten per IP-adres geven `429 rate_limit`."
+      },
+      "hostToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "64 kleine hexadecimale tekens",
+        "description": "De kamersleutel van de host, uit `POST /api/v1/rooms`. Speelt de maker mee, dan is dezelfde sleutel ook zijn spelersplek."
+      },
+      "playerToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "64 kleine hexadecimale tekens",
+        "description": "De kamersleutel van een speler, uit `POST /api/v1/rooms/{code}/join`."
+      },
+      "displayToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "64 kleine hexadecimale tekens",
+        "description": "De kamersleutel van het gedeelde scherm: `display_token` uit `POST /api/v1/rooms`, of een nieuwe uit `POST /api/v1/rooms/{code}/display-token`."
+      }
+    },
+    "parameters": {
+      "GameId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "Het id van het spel.",
+        "schema": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]{1,48}$"
+        },
+        "example": "common-dice"
+      },
+      "RoomCode": {
+        "name": "code",
+        "in": "path",
+        "required": true,
+        "description": "De kamercode, zes letters; niet hoofdlettergevoelig.",
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{6}$"
+        },
+        "example": "HWKRTZ"
+      },
+      "RoomQuery": {
+        "name": "room",
+        "in": "query",
+        "required": false,
+        "description": "De code van een lopende kamer van dit spel. Dan geldt de versie die die kamer speelt, ook bij een privéspel. Een onbekende of verlopen kamer, of een kamer van een ander spel, telt niet mee.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "ReleaseVersion": {
+        "name": "version",
+        "in": "path",
+        "required": true,
+        "description": "De versie, zoals `version` in het manifest.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "1.1.0"
+      },
+      "AssetPath": {
+        "name": "path",
+        "in": "path",
+        "required": true,
+        "description": "Het pad onder `assets/`, bijvoorbeeld `app.js` of `img/icon.svg`. Het mag een `/` bevatten; lege delen, `.`, `..` en backslashes geven `404 asset_not_found`.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "RoomItemId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "De id van de timer of envelop, 1 tot 64 tekens uit `A-Z`, `a-z`, `0-9`, `_`, `.`, `:` en `-`.",
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
+        }
+      },
+      "MediaId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "Het id van de afbeelding, 32 kleine hexadecimale tekens.",
+        "schema": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        }
+      },
+      "IfNoneMatch": {
+        "name": "If-None-Match",
+        "in": "header",
+        "required": false,
+        "description": "De `ETag` van een eerder antwoord; komt die overeen, dan volgt 304 zonder inhoud.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "TurnstileToken": {
+        "name": "X-Turnstile-Token",
+        "in": "header",
+        "required": false,
+        "description": "Het token van het Cloudflare Turnstile-widget. Alleen nodig als `GET /api/v1/accounts/config` een `turnstile_site_key` geeft; een token werkt één keer.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "headers": {
+      "ETag": {
+        "description": "De versie van het bestand, voor `If-None-Match`.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "CacheControl": {
+        "description": "Hoe lang een browser of CDN het bestand mag bewaren; hangt af van het adres.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "Een fout, in de gewone foutvorm.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "BadRequest": {
+        "description": "`invalid_request`, of `invalid_json` bij een body die geen geldige JSON is.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "`unauthorized`: geen, een ongeldige of een verlopen sleutel.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "error": {
+                "code": "unauthorized",
+                "message": "Ongeldige of verlopen sessie."
+              }
+            }
+          }
+        }
+      },
+      "DevKeyUnauthorized": {
+        "description": "`unauthorized`: geen, een ongeldige, verlopen of ingetrokken dev-key.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "`forbidden`: niet toegestaan voor jouw rol, of bij dit soort spel.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "error": {
+                "code": "forbidden",
+                "message": "Deze actie is niet toegestaan voor jouw rol."
+              }
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Niet gevonden; `code` zegt wat.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "RoomNotFound": {
+        "description": "`room_not_found`: de kamer bestaat niet of is verlopen.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "error": {
+                "code": "room_not_found",
+                "message": "Deze room bestaat niet of is verlopen."
+              }
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Kan nu niet; `code` zegt waarom.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "PayloadTooLarge": {
+        "description": "Te groot; `code` zegt wat.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "UnsupportedMediaType": {
+        "description": "Een soort inhoud die de server niet aanneemt.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "InvalidJson": {
+        "description": "`invalid_json`: de body heeft niet de verwachte vorm, zoals een onbekend veld, een ontbrekend verplicht veld of een verkeerd type. Zonder `Content-Type: application/json` is de status 415.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "error": {
+                "code": "invalid_json",
+                "message": "Stuur geldige JSON met de verwachte velden en Content-Type application/json."
+              }
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "`rate_limit`: te veel verzoeken van dit IP-adres; probeer het later opnieuw.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "DevWriteLimit": {
+        "description": "`rate_limit`: meer dan 60 wijzigingen per minuut, of tien mislukte pogingen met een sleutel in tien minuten, per IP-adres.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "KeyFailures": {
+        "description": "`rate_limit`: tien mislukte pogingen met een sleutel in tien minuten vanaf dit IP-adres.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "ServiceUnavailable": {
+        "description": "Tijdelijk niet beschikbaar; `code` zegt waarom.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "NotModified": {
+        "description": "Het bestand is niet veranderd sinds de `ETag` uit `If-None-Match`; geen inhoud.",
+        "headers": {
+          "ETag": {
+            "$ref": "#/components/headers/ETag"
+          }
+        }
+      },
+      "AssetFile": {
+        "description": "Het bestand, met een `Content-Type` op basis van de extensie. Tekstbestanden komen gecomprimeerd met brotli of gzip als `Accept-Encoding` dat vraagt.",
+        "headers": {
+          "ETag": {
+            "$ref": "#/components/headers/ETag"
+          },
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "*/*": {}
+        }
+      },
+      "Snapshot": {
+        "description": "De snapshot van de kamer voor de rol van de sleutel.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Snapshot"
+            }
+          }
+        }
+      },
+      "AccountSession": {
+        "description": "Het account en een nieuwe accountsessie.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AccountSession"
+            },
+            "example": {
+              "account": {
+                "id": "0b7e2c4a-6d1f-4e8a-9c3b-5f2a7d0e1c84",
+                "username": "hessel",
+                "display_name": "Hessel",
+                "created_at": 1792656419,
+                "email": "hessel@example.com",
+                "email_verified": false,
+                "admin": false
+              },
+              "token": "4e8a9c3b5f2a7d0e1c840b7e2c4a6d1f9c3b5f2a7d0e1c844e8a0b7e2c4a6d1f"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "description": "De vorm van elke fout.",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/Error"
+          }
+        },
+        "example": {
+          "error": {
+            "code": "version_conflict",
+            "message": "De state is intussen gewijzigd. Gebruik de nieuwste versie."
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Stabiel, voor je code, zoals `invalid_request`, `unauthorized`, `room_not_found` of `version_conflict`. Alle codes staan in het [overzicht](https://docs.miniengine.nl/api/overzicht.html#foutcodes).",
+            "examples": [
+              "invalid_request"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "description": "Nederlandse uitleg voor mensen; kan veranderen."
+          }
+        }
+      },
+      "Health": {
+        "type": "object",
+        "required": [
+          "status",
+          "version",
+          "quarantined_rooms",
+          "compress_queue"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "version": {
+            "type": "string",
+            "description": "De versie van Mini Engine op de server.",
+            "examples": [
+              "0.13.2"
+            ]
+          },
+          "quarantined_rooms": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Sinds 0.10. Kamers die de server bij de laatste start niet kon lezen en apart zette."
+          },
+          "compress_queue": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Sinds 0.10. Bestanden die nog op compressie op de achtergrond wachten; 0 als die klaar is."
+          }
+        }
+      },
+      "HostMode": {
+        "type": "string",
+        "enum": [
+          "moderator",
+          "playing",
+          "tv",
+          "hostless"
+        ],
+        "description": "Wie het spel leidt. `moderator`: een spelleider zonder spelersplek. `playing`: de maker speelt mee. `tv`: het apparaat van de maker is de tv, zonder spelersplek; alleen bij `runtime: \"host\"`. `hostless`: deelnemers bedienen een serverspel; niet bij `runtime: \"host\"`."
+      },
+      "Runtime": {
+        "type": "string",
+        "enum": [
+          "host",
+          "server"
+        ],
+        "description": "`host`: het spel draait in de browser van de host; elk geüpload spel. `server`: de server voert het spel uit; alleen het ingebouwde Common Dice."
+      },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "host",
+          "player",
+          "display"
+        ]
+      },
+      "RoomStatus": {
+        "type": "string",
+        "enum": [
+          "lobby",
+          "running",
+          "finished"
+        ],
+        "description": "De levensloop: `lobby → running → finished → lobby`."
+      },
+      "BoxColor": {
+        "type": "string",
+        "enum": [
+          "kobalt",
+          "violet",
+          "klei",
+          "pruim",
+          "mos",
+          "hout",
+          "zee",
+          "bes",
+          "kers",
+          "kastanje",
+          "zand",
+          "goud",
+          "olijf",
+          "varen",
+          "spar",
+          "hemel",
+          "denim",
+          "indigo",
+          "druif",
+          "heide"
+        ],
+        "description": "Sinds 0.13: de kleur van de doos van een spel op de site, een van twintig namen uit het merk. De server kiest hem uit de achtergrond van het icoon; nooit uit het manifest. Er kunnen later namen bij komen: toon een onbekende naam zoals een spel zonder `box_color`."
+      },
+      "ContentKind": {
+        "type": "string",
+        "enum": [
+          "phones",
+          "controllers",
+          "cards",
+          "dice",
+          "board",
+          "pawns",
+          "tiles",
+          "money",
+          "drawing_sheet",
+          "timer"
+        ],
+        "description": "Sinds 0.13.2: een van de tien dingen die in een doos kunnen zitten. Er kunnen later namen bij komen: sla een onbekende naam over."
+      },
+      "ContentItem": {
+        "type": "object",
+        "description": "Eén ding in de doos. `count` en `label` staan er alleen als het manifest ze geeft.",
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ContentKind"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999,
+            "description": "Hoeveel ervan."
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24,
+            "description": "Een eigen naam, getrimd, zonder stuurtekens; toon die in plaats van de naam van de soort."
+          }
+        },
+        "additionalProperties": false
+      },
+      "Contents": {
+        "type": "array",
+        "description": "Sinds 0.13.2: wat er volgens het manifest in de doos zit, 1 tot 6 onderdelen in de volgorde van het manifest, elk als object en elke soort één keer.",
+        "minItems": 1,
+        "maxItems": 6,
+        "items": {
+          "$ref": "#/components/schemas/ContentItem"
+        }
+      },
+      "ManifestContents": {
+        "type": "array",
+        "description": "`contents` zoals het in `manifest.json` staat: 1 tot 6 onderdelen, elk de naam van een soort (`\"board\"`) of een object `{kind, count?, label?}`, en elke soort één keer. `null` is ongeldig; laat het veld weg als je niets opgeeft.",
+        "minItems": 1,
+        "maxItems": 6,
+        "items": {
+          "oneOf": [
+            {
+              "$ref": "#/components/schemas/ContentKind"
+            },
+            {
+              "$ref": "#/components/schemas/ContentItem"
+            }
+          ]
+        },
+        "examples": [
+          [
+            "board",
+            {
+              "kind": "dice",
+              "count": 2
+            },
+            {
+              "kind": "pawns",
+              "label": "huizen en hotels"
+            }
+          ]
+        ]
+      },
+      "Achievement": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "description"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$",
+            "description": "Uniek binnen het spel."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        }
+      },
+      "SetKind": {
+        "type": "object",
+        "description": "Een soort eigen set die spelers voor dit spel kunnen maken.",
+        "required": [
+          "id",
+          "title",
+          "description",
+          "schema"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "schema": {
+            "type": "object",
+            "description": "Het schema van de inhoud, in het schemadialect voor sets: objecten, lijsten, tekst, getallen en booleans, tot 8 niveaus diep.",
+            "externalDocs": {
+              "url": "https://docs.miniengine.nl/concepten/eigen-sets.html#het-schemadialect"
+            }
+          }
+        }
+      },
+      "SettingsSchema": {
+        "type": "object",
+        "description": "Het instellingenschema: een kleine, strikte subset van JSON Schema. Op het hoogste niveau `type: \"object\"`, `properties`, eventueel `required`, en `additionalProperties: false`. Elke instelling is een `integer`, `number`, `string` of `boolean`, met eventueel `enum`, `minimum`, `maximum` of `maxLength`. Namen van instellingen voldoen sinds 0.13 aan `^[A-Za-z0-9_-]{1,64}$`.",
+        "externalDocs": {
+          "url": "https://docs.miniengine.nl/game-bouwen/package-en-manifest.html#settings-schema"
+        }
+      },
+      "GameMetadata": {
+        "type": "object",
+        "description": "Een spel zoals de catalogus het geeft: de velden uit het manifest van de actieve versie (met `?room=` van de versie van die kamer), met standaardwaarden ingevuld, plus wat de server zelf zet: `author`, `private`, `icon_data` en `box_color`. `contents` staat er altijd als lijst van objecten. Clients slaan velden over die ze niet kennen.",
+        "required": [
+          "id",
+          "title",
+          "description",
+          "version",
+          "min_players",
+          "max_players",
+          "has_display",
+          "supports_late_join",
+          "default_settings",
+          "settings_schema",
+          "runtime",
+          "host_modes",
+          "default_host_mode",
+          "achievements",
+          "set_kinds"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,48}$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string",
+            "description": "De actieve versie, of met `?room=` de versie van die kamer."
+          },
+          "min_players": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "max_players": {
+            "type": "integer",
+            "maximum": 100
+          },
+          "has_display": {
+            "type": "boolean",
+            "description": "Of het spel een gedeeld scherm (`display.html`) heeft."
+          },
+          "supports_late_join": {
+            "type": "boolean",
+            "description": "Of later aansluiten kan; de kamer zet het aan met `allow_late_join`."
+          },
+          "default_settings": {
+            "type": "object",
+            "description": "De standaardinstellingen; voldoen aan `settings_schema`."
+          },
+          "settings_schema": {
+            "$ref": "#/components/schemas/SettingsSchema"
+          },
+          "runtime": {
+            "$ref": "#/components/schemas/Runtime"
+          },
+          "host_modes": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/HostMode"
+            }
+          },
+          "default_host_mode": {
+            "$ref": "#/components/schemas/HostMode"
+          },
+          "achievements": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/Achievement"
+            }
+          },
+          "set_kinds": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "$ref": "#/components/schemas/SetKind"
+            }
+          },
+          "icon": {
+            "type": "string",
+            "description": "Sinds 0.5.1: het pad naar een SVG in `assets/`, zoals in het manifest. Laad het van `/games/{id}/{icon}?v={version}` en toon het als `<img alt=\"\">`. Ontbreekt zonder icoon.",
+            "examples": [
+              "assets/icon.svg"
+            ]
+          },
+          "author": {
+            "type": "string",
+            "description": "Sinds 0.6.1, alleen bij een geüpload spel: de weergavenaam van wie het uploadde. De server zet het."
+          },
+          "private": {
+            "type": "boolean",
+            "const": true,
+            "description": "Sinds 0.9, alleen bij een privéspel. De server zet het, nooit het manifest."
+          },
+          "icon_data": {
+            "type": "string",
+            "description": "Sinds 0.9, alleen bij een privéspel met een icoon: het icoon als `data:`-URL. Het assetadres van een privéspel geeft zonder sessie 404, en een `<img>` stuurt geen sessie mee.",
+            "examples": [
+              "data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDggNDgi…"
+            ]
+          },
+          "box_color": {
+            "$ref": "#/components/schemas/BoxColor"
+          },
+          "contents": {
+            "$ref": "#/components/schemas/Contents"
+          }
+        },
+        "example": {
+          "id": "stratenspel",
+          "title": "Stratenspel",
+          "description": "Koop straten, bouw huizen en laat de rest betalen.",
+          "version": "0.2.0",
+          "min_players": 2,
+          "max_players": 6,
+          "has_display": true,
+          "supports_late_join": false,
+          "default_settings": {
+            "rounds": 10
+          },
+          "settings_schema": {
+            "type": "object",
+            "properties": {
+              "rounds": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20,
+                "title": "Rondes"
+              }
+            },
+            "required": [
+              "rounds"
+            ],
+            "additionalProperties": false
+          },
+          "runtime": "host",
+          "host_modes": [
+            "playing",
+            "tv"
+          ],
+          "default_host_mode": "playing",
+          "achievements": [
+            {
+              "id": "winnaar",
+              "title": "Winnaar",
+              "description": "Win de ronde."
+            }
+          ],
+          "set_kinds": [],
+          "icon": "assets/icon.svg",
+          "author": "Dani",
+          "box_color": "zee",
+          "contents": [
+            {
+              "kind": "board"
+            },
+            {
+              "kind": "dice",
+              "count": 2
+            },
+            {
+              "kind": "pawns",
+              "label": "huizen en hotels"
+            }
+          ]
+        }
+      },
+      "Manifest": {
+        "type": "object",
+        "description": "`manifest.json` in het package van een game, zoals je het uploadt. De catalogus geeft dezelfde velden terug in `GameMetadata`, met standaardwaarden ingevuld. `author`, `private`, `icon_data` en `box_color` zet de server; staan ze in het manifest, dan negeert hij ze, behalve `\"private\": true`: dat weigert de upload als `private` niet ook in het verzoek staat.",
+        "externalDocs": {
+          "url": "https://docs.miniengine.nl/game-bouwen/package-en-manifest.html#velden"
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "version",
+          "min_players",
+          "max_players",
+          "has_display",
+          "default_settings",
+          "settings_schema"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,48}$",
+            "description": "Uniek op de server; hetzelfde als het `id` in het pad van de upload."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Niet leeg, hoogstens 200 bytes."
+          },
+          "description": {
+            "type": "string",
+            "description": "Hoogstens 4000 bytes. De eerste zin staat op de doos onder de titel."
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9.+_-]{0,63}$",
+            "description": "Bij een upload 1 tot 64 tekens; elke versie één keer per game."
+          },
+          "min_players": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Niet groter dan `max_players`."
+          },
+          "max_players": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "has_display": {
+            "type": "boolean",
+            "description": "`true` vraagt een `display.html`."
+          },
+          "supports_late_join": {
+            "type": "boolean",
+            "default": true
+          },
+          "default_settings": {
+            "type": "object",
+            "description": "Moet voldoen aan `settings_schema`."
+          },
+          "settings_schema": {
+            "$ref": "#/components/schemas/SettingsSchema"
+          },
+          "runtime": {
+            "type": "string",
+            "const": "host",
+            "default": "host",
+            "description": "Een geüpload spel is altijd `host`."
+          },
+          "host_modes": {
+            "type": "array",
+            "minItems": 1,
+            "default": [
+              "moderator"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "playing",
+                "tv",
+                "moderator"
+              ]
+            }
+          },
+          "default_host_mode": {
+            "type": "string",
+            "enum": [
+              "playing",
+              "tv",
+              "moderator"
+            ],
+            "default": "moderator",
+            "description": "Moet in `host_modes` staan."
+          },
+          "icon": {
+            "type": "string",
+            "description": "Sinds 0.5.1. Het pad naar een SVG in `assets/`, hoogstens 64 KiB.",
+            "examples": [
+              "assets/icon.svg"
+            ]
+          },
+          "contents": {
+            "$ref": "#/components/schemas/ManifestContents"
+          },
+          "achievements": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/Achievement"
+            }
+          },
+          "set_kinds": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "$ref": "#/components/schemas/SetKind"
+            }
+          }
+        }
+      },
+      "GameList": {
+        "type": "object",
+        "required": [
+          "games",
+          "featured"
+        ],
+        "properties": {
+          "games": {
+            "type": "array",
+            "description": "Alle spellen die aanstaan en die je mag zien, op id.",
+            "items": {
+              "$ref": "#/components/schemas/GameMetadata"
+            }
+          },
+          "featured": {
+            "type": "array",
+            "maxItems": 4,
+            "description": "Sinds 0.7: de id's van hoogstens vier uitgelichte spellen, in de volgorde van de site. Alleen openbare spellen die nu speelbaar zijn, nooit een privéspel; elk id staat ook in `games`.",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "RoomConfig": {
+        "type": "object",
+        "required": [
+          "host_mode",
+          "display_enabled",
+          "allow_late_join"
+        ],
+        "properties": {
+          "host_mode": {
+            "$ref": "#/components/schemas/HostMode"
+          },
+          "display_enabled": {
+            "type": "boolean",
+            "description": "Of het gedeelde scherm aanstaat."
+          },
+          "allow_late_join": {
+            "type": "boolean",
+            "description": "Of spelers tijdens `running` nog kunnen meedoen; vraagt `supports_late_join` van het spel."
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateRoomRequest": {
+        "type": "object",
+        "required": [
+          "game_id"
+        ],
+        "properties": {
+          "game_id": {
+            "type": "string",
+            "description": "Een spel dat aanstaat; een privéspel alleen met de sessie van de eigenaar of een genodigde."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24,
+            "description": "Naam van een meespelende maker; standaard `Spelleider`."
+          },
+          "max_players": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Binnen `min_players` en `max_players` van het spel; standaard het maximum van het spel, begrensd op 24. Een meespelende maker telt mee."
+          },
+          "settings": {
+            "type": "object",
+            "description": "Wordt over `default_settings` gelegd en daarna gecontroleerd."
+          },
+          "config": {
+            "type": "object",
+            "description": "Kameropties. Weggelaten velden: de standaardmodus van het spel, `display_enabled` gelijk aan `has_display`, `allow_late_join: false`.",
+            "properties": {
+              "host_mode": {
+                "$ref": "#/components/schemas/HostMode"
+              },
+              "display_enabled": {
+                "type": "boolean"
+              },
+              "allow_late_join": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          },
+          "set_id": {
+            "type": "string",
+            "description": "Sinds 0.5. Een eigen set van het ingelogde account voor dit spel; vraagt een accountsessie."
+          }
+        },
+        "additionalProperties": false
+      },
+      "JoinRoomRequest": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24,
+            "description": "Zonder stuurtekens en uniek in de kamer, ongeacht hoofdletters."
+          }
+        },
+        "additionalProperties": false,
+        "example": {
+          "name": "Sander"
+        }
+      },
+      "Credential": {
+        "type": "object",
+        "description": "De kamersleutel na maken of meedoen.",
+        "required": [
+          "code",
+          "token",
+          "role",
+          "player_id"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "De kamercode."
+          },
+          "token": {
+            "type": "string",
+            "description": "De kamersleutel; bewaar hem, de server kent alleen een hash."
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "host",
+              "player"
+            ]
+          },
+          "player_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "De spelersplek. `null` voor een host zonder plek (`moderator`, `tv`); bij `playing` en `hostless` heeft ook de host een plek."
+          },
+          "display_token": {
+            "type": "string",
+            "description": "Alleen bij maken, als het scherm aanstaat."
+          }
+        }
+      },
+      "RoomSet": {
+        "type": "object",
+        "description": "De eigen set waarmee een kamer speelt; de inhoud staat nooit in een snapshot.",
+        "required": [
+          "id",
+          "kind",
+          "title"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "RoomInfo": {
+        "type": "object",
+        "description": "Openbare informatie over een kamer, zonder namen en zonder spelstand.",
+        "required": [
+          "code",
+          "game_id",
+          "game_version",
+          "status",
+          "player_count",
+          "max_players",
+          "config",
+          "runtime",
+          "set"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "game_id": {
+            "type": "string"
+          },
+          "game_version": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "De versie die de kamer speelt; `null` voor een kamer van vóór versies."
+          },
+          "status": {
+            "$ref": "#/components/schemas/RoomStatus"
+          },
+          "player_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_players": {
+            "type": "integer"
+          },
+          "config": {
+            "$ref": "#/components/schemas/RoomConfig"
+          },
+          "runtime": {
+            "$ref": "#/components/schemas/Runtime"
+          },
+          "set": {
+            "description": "De eigen set van de kamer, zoals in de snapshot, of `null`. De inhoud staat er nooit in.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RoomSet"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "example": {
+          "code": "HWKRTZ",
+          "game_id": "common-dice",
+          "game_version": "2.0.0",
+          "status": "lobby",
+          "player_count": 3,
+          "max_players": 12,
+          "config": {
+            "host_mode": "hostless",
+            "display_enabled": true,
+            "allow_late_join": false
+          },
+          "runtime": "server",
+          "set": null
+        }
+      },
+      "Player": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "connected",
+          "ready",
+          "account_id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "connected": {
+            "type": "boolean"
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "account_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Het account op deze plek, of `null` voor een gast."
+          }
+        }
+      },
+      "You": {
+        "type": "object",
+        "description": "Wie de sleutel is.",
+        "required": [
+          "role",
+          "player_id"
+        ],
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "player_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "Timer": {
+        "type": "object",
+        "required": [
+          "deadline",
+          "data",
+          "fired"
+        ],
+        "properties": {
+          "deadline": {
+            "type": "integer",
+            "description": "Servertijd in milliseconden sinds de Unix-epoch."
+          },
+          "data": {
+            "description": "Wat de host meegaf, of `null`. Iedere rol ziet het."
+          },
+          "fired": {
+            "type": "boolean",
+            "description": "De deadline is voorbij. De timer blijft staan tot de host hem wist of vervangt."
+          }
+        }
+      },
+      "Envelope": {
+        "type": "object",
+        "description": "Een envelop zoals jouw rol hem mag zien.",
+        "required": [
+          "status",
+          "players",
+          "submitted",
+          "max_bytes",
+          "deadline",
+          "reveal",
+          "once",
+          "data",
+          "key",
+          "started_at",
+          "revealed_at",
+          "reason"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "sealed",
+              "revealed"
+            ]
+          },
+          "players": {
+            "type": "array",
+            "description": "De speler-id's die inleveren.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "submitted": {
+            "type": "array",
+            "description": "Wie al inleverde.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "max_bytes": {
+            "type": "integer",
+            "description": "Hoe groot een inzending per speler mag zijn."
+          },
+          "deadline": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Wanneer hij vanzelf opengaat, in milliseconden servertijd, of `null`."
+          },
+          "reveal": {
+            "type": "string",
+            "enum": [
+              "host",
+              "all"
+            ]
+          },
+          "once": {
+            "type": "boolean"
+          },
+          "data": {
+            "description": "Wat de host meegaf, of `null`. Iedere rol ziet het."
+          },
+          "key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "started_at": {
+            "type": "integer",
+            "description": "Servertijd van de start in milliseconden."
+          },
+          "revealed_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "reason": {
+            "description": "Waarom hij openging, zodra hij open is.",
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "complete",
+                  "deadline",
+                  "host"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mine": {
+            "description": "Alleen voor een stoel die inleverde, met de eigen inzending."
+          },
+          "entries": {
+            "type": "object",
+            "description": "Alle inzendingen per speler-id, pas als de envelop open is: bij `reveal: \"host\"` alleen voor de host, bij `reveal: \"all\"` voor iedere rol.",
+            "additionalProperties": true
+          }
+        }
+      },
+      "Snapshot": {
+        "type": "object",
+        "description": "De kamer zoals de rol van de sleutel haar mag zien. De host krijgt ook `host_state` en `player_states`, en `private_state` als hij meespeelt; een speler krijgt zijn eigen `private_state`; het scherm geen van beide.",
+        "required": [
+          "code",
+          "game_id",
+          "game_version",
+          "status",
+          "version",
+          "max_players",
+          "settings",
+          "host_connected",
+          "host_player_id",
+          "players",
+          "public_state",
+          "runtime",
+          "config",
+          "round_id",
+          "set",
+          "you"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "game_id": {
+            "type": "string"
+          },
+          "game_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/RoomStatus"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "De versie van de spelstand, voor `expected_version`. Presence, readiness, timers en enveloppen verhogen haar niet."
+          },
+          "max_players": {
+            "type": "integer"
+          },
+          "settings": {
+            "type": "object"
+          },
+          "host_connected": {
+            "type": "boolean"
+          },
+          "host_player_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Sinds 0.5.1 de spelersplek van een meespelende maker, anders `null`."
+          },
+          "players": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Player"
+            }
+          },
+          "public_state": {
+            "description": "De openbare spelstand."
+          },
+          "runtime": {
+            "$ref": "#/components/schemas/Runtime"
+          },
+          "config": {
+            "$ref": "#/components/schemas/RoomConfig"
+          },
+          "round_id": {
+            "type": "string",
+            "description": "Nieuw bij elke nieuwe lobby."
+          },
+          "set": {
+            "description": "Sinds 0.5 de eigen set van de kamer, of `null`.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RoomSet"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timers": {
+            "type": "object",
+            "description": "Sinds 0.10, alleen als de kamer timers heeft, per id.",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Timer"
+            }
+          },
+          "you": {
+            "$ref": "#/components/schemas/You"
+          },
+          "host_state": {
+            "description": "Alleen voor de host."
+          },
+          "player_states": {
+            "type": "object",
+            "description": "Alleen voor de host, per speler-id.",
+            "additionalProperties": true
+          },
+          "private_state": {
+            "description": "Voor een speler en een meespelende host; `null` als er niets is."
+          },
+          "sealed": {
+            "type": "object",
+            "description": "Sinds 0.11, alleen als de kamer enveloppen heeft, per id.",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Envelope"
+            }
+          }
+        }
+      },
+      "StateUpdate": {
+        "type": "object",
+        "required": [
+          "expected_version",
+          "public_state"
+        ],
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "public_state": {
+            "description": "Elke JSON-waarde, hoogstens 64 niveaus diep."
+          },
+          "host_state": {
+            "description": "Weggelaten wordt `null`."
+          },
+          "player_states": {
+            "type": "object",
+            "description": "Per bestaande speler-id; weggelaten wordt `{}`.",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false,
+        "example": {
+          "expected_version": 4,
+          "public_state": {
+            "round": 1
+          },
+          "host_state": {
+            "answer": "Venus"
+          },
+          "player_states": {
+            "player-uuid": {
+              "cards": [
+                1,
+                2
+              ]
+            }
+          }
+        }
+      },
+      "SettingsUpdate": {
+        "type": "object",
+        "required": [
+          "expected_version",
+          "settings"
+        ],
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "settings": {
+            "type": "object",
+            "description": "Het volledige instellingenobject."
+          }
+        },
+        "additionalProperties": false
+      },
+      "ConfigUpdate": {
+        "type": "object",
+        "required": [
+          "expected_version",
+          "config"
+        ],
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "config": {
+            "type": "object",
+            "description": "De velden die veranderen; de rest blijft. `host_mode` ligt vast: alleen de huidige waarde mag. Een onbekend veld geeft `400 invalid_request`.",
+            "properties": {
+              "host_mode": {
+                "$ref": "#/components/schemas/HostMode"
+              },
+              "display_enabled": {
+                "type": "boolean"
+              },
+              "allow_late_join": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "example": {
+          "expected_version": 4,
+          "config": {
+            "display_enabled": false,
+            "allow_late_join": true
+          }
+        }
+      },
+      "ReadyRequest": {
+        "type": "object",
+        "required": [
+          "ready"
+        ],
+        "properties": {
+          "ready": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ActionRequest": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,64}$"
+          },
+          "data": {
+            "description": "Hoogstens 8 KiB; een object bij serverspellen. Standaard `null`."
+          },
+          "action_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Zonder stuurtekens. Een herhaling binnen de laatste 256 slaagt zonder tweede effect."
+          }
+        },
+        "additionalProperties": false
+      },
+      "LifecycleRequest": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/RoomStatus"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DisplayToken": {
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "type": "string"
+          }
+        }
+      },
+      "AwardRequest": {
+        "type": "object",
+        "required": [
+          "player_id",
+          "achievement_id"
+        ],
+        "properties": {
+          "player_id": {
+            "type": "string"
+          },
+          "achievement_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AwardResult": {
+        "type": "object",
+        "required": [
+          "player_id",
+          "achievement",
+          "already_earned"
+        ],
+        "properties": {
+          "player_id": {
+            "type": "string"
+          },
+          "achievement": {
+            "$ref": "#/components/schemas/Achievement"
+          },
+          "already_earned": {
+            "type": "boolean",
+            "description": "`true` als de speler hem al had; dan verandert er niets."
+          }
+        }
+      },
+      "TimerRequest": {
+        "type": "object",
+        "required": [
+          "ms"
+        ],
+        "properties": {
+          "ms": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 604800000,
+            "description": "Over hoeveel milliseconden de timer afloopt, 1 seconde tot 7 dagen."
+          },
+          "data": {
+            "description": "Elke JSON-waarde van hoogstens 256 bytes; standaard `null`. Iedere rol ziet het."
+          }
+        },
+        "additionalProperties": false,
+        "example": {
+          "ms": 20000,
+          "data": {
+            "question": 3
+          }
+        }
+      },
+      "SealedStartRequest": {
+        "type": "object",
+        "properties": {
+          "players": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "Speler-id's van stoelen in de kamer; standaard alle stoelen nu.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ms": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 604800000,
+            "description": "Dan gaat de envelop vanzelf open na zoveel milliseconden."
+          },
+          "data": {
+            "description": "Elke JSON-waarde van hoogstens 256 bytes; standaard `null`. Iedere rol ziet het."
+          },
+          "reveal": {
+            "type": "string",
+            "enum": [
+              "host",
+              "all"
+            ],
+            "default": "host",
+            "description": "Wie de inzendingen ziet als hij opengaat."
+          },
+          "once": {
+            "type": "boolean",
+            "default": false,
+            "description": "Een inzending kan niet vervangen worden."
+          },
+          "key": {
+            "type": "string",
+            "description": "1 tot 64 bytes. Heeft de envelop met deze id al deze `key`, dan verandert er niets."
+          },
+          "max_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8192,
+            "description": "Een kleiner aandeel per speler, zodat er ruimte overblijft voor andere enveloppen."
+          }
+        },
+        "additionalProperties": false,
+        "example": {
+          "ms": 60000,
+          "data": {
+            "ronde": 2
+          },
+          "reveal": "host"
+        }
+      },
+      "SealedSubmitRequest": {
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "description": "Elke JSON-waarde behalve `null`, hoogstens `max_bytes` en 64 niveaus diep."
+          }
+        },
+        "additionalProperties": false,
+        "example": {
+          "value": "Een giraf met hoogtevrees"
+        }
+      },
+      "Account": {
+        "type": "object",
+        "required": [
+          "id",
+          "username",
+          "display_name",
+          "created_at",
+          "email",
+          "email_verified",
+          "admin"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{3,24}$"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`null` bij een account zonder adres, of als een ander account hetzelfde adres eerder bevestigde."
+          },
+          "email_verified": {
+            "type": "boolean"
+          },
+          "admin": {
+            "type": "boolean",
+            "description": "Of het account beheerder van de site is."
+          }
+        }
+      },
+      "AccountSession": {
+        "type": "object",
+        "required": [
+          "account",
+          "token"
+        ],
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/Account"
+          },
+          "token": {
+            "type": "string",
+            "description": "De accountsessie, voor `Authorization: Bearer`. Geldt dertig dagen."
+          }
+        }
+      },
+      "AccountResponse": {
+        "type": "object",
+        "required": [
+          "account"
+        ],
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/Account"
+          }
+        }
+      },
+      "RegisterRequest": {
+        "type": "object",
+        "required": [
+          "username",
+          "password",
+          "display_name",
+          "email"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "Getrimd en naar kleine letters; 3 tot 24 ASCII-letters, cijfers of `_`."
+          },
+          "password": {
+            "type": "string",
+            "description": "10 tot 128 bytes UTF-8, exact zoals ingevoerd."
+          },
+          "display_name": {
+            "type": "string",
+            "description": "Getrimd; 1 tot 24 tekens zonder stuurtekens."
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "description": "Getrimd en naar kleine letters."
+          }
+        },
+        "additionalProperties": false,
+        "example": {
+          "username": "hessel",
+          "password": "minstens-tien-bytes",
+          "display_name": "Hessel",
+          "email": "hessel@example.com"
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "De gebruikersnaam, of sinds 0.13.1 het e-mailadres van het account."
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "example": {
+          "username": "hessel",
+          "password": "minstens-tien-bytes"
+        }
+      },
+      "VerifyEmailRequest": {
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Het token uit de bevestigingslink."
+          }
+        },
+        "additionalProperties": false
+      },
+      "SetEmailRequest": {
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          }
+        },
+        "additionalProperties": false
+      },
+      "EmailResult": {
+        "type": "object",
+        "required": [
+          "account",
+          "verification_sent"
+        ],
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/Account"
+          },
+          "verification_sent": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "AccountConfig": {
+        "type": "object",
+        "required": [
+          "turnstile_site_key"
+        ],
+        "properties": {
+          "turnstile_site_key": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "De sitekey van het Turnstile-widget, of `null` als de robotcheck uitstaat."
+          }
+        }
+      },
+      "MatchResult": {
+        "type": "object",
+        "description": "Eén resultaat uit een afgeronde ronde van een serverspel.",
+        "required": [
+          "round_id",
+          "game_id",
+          "player_id",
+          "account_id",
+          "display_name",
+          "score",
+          "won",
+          "counters",
+          "finished_at",
+          "room_code"
+        ],
+        "properties": {
+          "round_id": {
+            "type": "string"
+          },
+          "game_id": {
+            "type": "string"
+          },
+          "player_id": {
+            "type": "string"
+          },
+          "account_id": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string",
+            "description": "De naam op het moment van spelen."
+          },
+          "score": {
+            "type": "integer",
+            "description": "Kan negatief zijn."
+          },
+          "won": {
+            "type": "boolean"
+          },
+          "counters": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "finished_at": {
+            "type": "integer"
+          },
+          "room_code": {
+            "type": "string"
+          }
+        }
+      },
+      "GameStats": {
+        "type": "object",
+        "required": [
+          "game_id",
+          "games_played",
+          "wins",
+          "total_score",
+          "best_score",
+          "counters"
+        ],
+        "properties": {
+          "game_id": {
+            "type": "string"
+          },
+          "games_played": {
+            "type": "integer"
+          },
+          "wins": {
+            "type": "integer"
+          },
+          "total_score": {
+            "type": "integer"
+          },
+          "best_score": {
+            "type": "integer"
+          },
+          "counters": {
+            "type": "object",
+            "description": "Alleen gehele getallen per sleutel, opgeteld.",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "Stats": {
+        "type": "object",
+        "required": [
+          "totals",
+          "games",
+          "recent"
+        ],
+        "properties": {
+          "totals": {
+            "type": "object",
+            "required": [
+              "games_played",
+              "wins"
+            ],
+            "properties": {
+              "games_played": {
+                "type": "integer"
+              },
+              "wins": {
+                "type": "integer"
+              }
+            }
+          },
+          "games": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameStats"
+            }
+          },
+          "recent": {
+            "type": "array",
+            "maxItems": 20,
+            "description": "De laatste twintig resultaten, nieuwste eerst.",
+            "items": {
+              "$ref": "#/components/schemas/MatchResult"
+            }
+          }
+        }
+      },
+      "Play": {
+        "type": "object",
+        "description": "Eén kamer waarin het account meespeelde of die het leidde.",
+        "required": [
+          "game_id",
+          "game_title",
+          "players",
+          "rounds",
+          "won",
+          "hosted",
+          "started_at",
+          "played_at"
+        ],
+        "properties": {
+          "game_id": {
+            "type": "string"
+          },
+          "game_title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "players": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "De meeste plekken aan tafel terwijl het account in een ronde zat; `null` voor kamers van vóór 0.9.1."
+          },
+          "rounds": {
+            "type": "integer"
+          },
+          "won": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Alleen een serverspel bepaalt dit; anders `null`."
+          },
+          "hosted": {
+            "type": "boolean",
+            "description": "Het account leidde de kamer zonder plek (`moderator` of `tv`)."
+          },
+          "started_at": {
+            "type": "integer"
+          },
+          "played_at": {
+            "type": "integer"
+          }
+        }
+      },
+      "GamePlays": {
+        "type": "object",
+        "required": [
+          "game_id",
+          "game_title",
+          "rooms",
+          "rounds",
+          "wins",
+          "played_at"
+        ],
+        "properties": {
+          "game_id": {
+            "type": "string"
+          },
+          "game_title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rooms": {
+            "type": "integer"
+          },
+          "rounds": {
+            "type": "integer"
+          },
+          "wins": {
+            "type": "integer"
+          },
+          "played_at": {
+            "type": "integer",
+            "description": "Wanneer het spel het laatst gespeeld is."
+          }
+        }
+      },
+      "Plays": {
+        "type": "object",
+        "required": [
+          "totals",
+          "plays",
+          "games"
+        ],
+        "properties": {
+          "totals": {
+            "type": "object",
+            "required": [
+              "rooms",
+              "wins",
+              "hosted"
+            ],
+            "properties": {
+              "rooms": {
+                "type": "integer"
+              },
+              "wins": {
+                "type": "integer"
+              },
+              "hosted": {
+                "type": "integer",
+                "description": "De kamers die het account alleen leidde, zonder plek."
+              }
+            }
+          },
+          "plays": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/Play"
+            }
+          },
+          "games": {
+            "type": "array",
+            "description": "Per spel, in de volgorde van de laatste keer spelen.",
+            "items": {
+              "$ref": "#/components/schemas/GamePlays"
+            }
+          }
+        }
+      },
+      "AccountAchievement": {
+        "type": "object",
+        "required": [
+          "game_id",
+          "game_title",
+          "id",
+          "title",
+          "description",
+          "source",
+          "awarded_at"
+        ],
+        "properties": {
+          "game_id": {
+            "type": "string"
+          },
+          "game_title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "De huidige titel van het spel, of `null` als de server het spel niet meer kent."
+          },
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "Zoals bij het verdienen."
+          },
+          "description": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "server",
+              "game"
+            ],
+            "description": "`server`: een serverspel kende hem toe. `game`: de host van een eigen spel, niet door de server gecontroleerd."
+          },
+          "awarded_at": {
+            "type": "integer"
+          }
+        }
+      },
+      "AchievementList": {
+        "type": "object",
+        "required": [
+          "achievements"
+        ],
+        "properties": {
+          "achievements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountAchievement"
+            }
+          }
+        }
+      },
+      "Set": {
+        "type": "object",
+        "description": "Een eigen set. In een lijst ontbreekt `data`.",
+        "required": [
+          "id",
+          "game_id",
+          "kind",
+          "title",
+          "size",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "game_id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "data": {
+            "description": "De inhoud; voldoet aan het schema van de soort."
+          },
+          "size": {
+            "type": "integer",
+            "description": "Het aantal bytes van `data` als JSON."
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "integer"
+          }
+        }
+      },
+      "SetList": {
+        "type": "object",
+        "required": [
+          "sets"
+        ],
+        "properties": {
+          "sets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Set"
+            }
+          }
+        }
+      },
+      "NewSet": {
+        "type": "object",
+        "required": [
+          "game_id",
+          "kind",
+          "title",
+          "data"
+        ],
+        "properties": {
+          "game_id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "Getrimd; 1 tot 80 tekens zonder stuurtekens."
+          },
+          "data": {
+            "description": "Voldoet aan het schema van de soort, hoogstens 64 KiB als JSON. Een afbeeldingsveld is `/media/{id}` van een afbeelding van jouw account."
+          }
+        },
+        "additionalProperties": false
+      },
+      "SetUpdate": {
+        "type": "object",
+        "required": [
+          "title",
+          "data"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "data": {}
+        },
+        "additionalProperties": false
+      },
+      "MediaItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "url",
+          "content_type",
+          "width",
+          "height",
+          "size",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "url": {
+            "type": "string",
+            "description": "`/media/{id}`: de waarde voor een afbeeldingsveld in een set, en het adres voor `<img src>`."
+          },
+          "content_type": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png"
+            ]
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer",
+            "maximum": 1048576
+          },
+          "created_at": {
+            "type": "integer"
+          }
+        }
+      },
+      "MediaRequest": {
+        "type": "object",
+        "description": "Een aanvraag voor ruimte voor afbeeldingen.",
+        "required": [
+          "id",
+          "status",
+          "message",
+          "requested_at",
+          "next_request_at",
+          "decided_at",
+          "granted_mb"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "granted",
+              "rejected"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "description": "Wat je erbij schreef; leeg als je niets meegaf."
+          },
+          "requested_at": {
+            "type": "integer"
+          },
+          "next_request_at": {
+            "type": "integer",
+            "description": "Vanaf dan kun je opnieuw aanvragen, 7 dagen na `requested_at`."
+          },
+          "decided_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "granted_mb": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        }
+      },
+      "MediaList": {
+        "type": "object",
+        "required": [
+          "media",
+          "used_bytes",
+          "limit_bytes",
+          "request"
+        ],
+        "properties": {
+          "media": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MediaItem"
+            }
+          },
+          "used_bytes": {
+            "type": "integer"
+          },
+          "limit_bytes": {
+            "type": "integer",
+            "description": "De ruimte van het account in bytes; kan 0 zijn."
+          },
+          "request": {
+            "description": "Sinds 0.8.1 je nieuwste aanvraag voor ruimte, of `null`.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MediaRequest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "MediaUploadResult": {
+        "type": "object",
+        "required": [
+          "media",
+          "used_bytes",
+          "limit_bytes"
+        ],
+        "properties": {
+          "media": {
+            "$ref": "#/components/schemas/MediaItem"
+          },
+          "used_bytes": {
+            "type": "integer",
+            "description": "Wat je afbeeldingen samen nu innemen, deze meegeteld."
+          },
+          "limit_bytes": {
+            "type": "integer"
+          }
+        }
+      },
+      "MediaRequestCreate": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Waarvoor je de afbeeldingen wilt gebruiken; getrimd."
+          }
+        },
+        "additionalProperties": false
+      },
+      "MediaRequestResult": {
+        "type": "object",
+        "required": [
+          "request"
+        ],
+        "properties": {
+          "request": {
+            "$ref": "#/components/schemas/MediaRequest"
+          }
+        }
+      },
+      "DevAccount": {
+        "type": "object",
+        "required": [
+          "id",
+          "username",
+          "display_name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          }
+        }
+      },
+      "DevMe": {
+        "type": "object",
+        "required": [
+          "account",
+          "token"
+        ],
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/DevAccount"
+          },
+          "token": {
+            "type": "object",
+            "required": [
+              "id",
+              "label",
+              "expires_at"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "expires_at": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "Release": {
+        "type": "object",
+        "description": "Eén versie van een geüploade game.",
+        "required": [
+          "version",
+          "title",
+          "content_hash",
+          "size",
+          "file_count",
+          "created_at",
+          "active",
+          "in_use"
+        ],
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "content_hash": {
+            "type": "string",
+            "description": "SHA-256 over alle bestanden van het package; de eerste 32 tekens staan in het adres van de versie."
+          },
+          "size": {
+            "type": "integer"
+          },
+          "file_count": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "in_use": {
+            "type": "boolean",
+            "description": "`true` zolang een lopende kamer deze versie speelt."
+          }
+        }
+      },
+      "DevGame": {
+        "type": "object",
+        "description": "Een geüploade game zoals de eigenaar hem ziet.",
+        "required": [
+          "id",
+          "title",
+          "enabled",
+          "blocked",
+          "private",
+          "invites",
+          "active_version",
+          "created_at",
+          "updated_at",
+          "versions"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "blocked": {
+            "type": "boolean",
+            "description": "De beheerder blokkeerde de game; aanzetten of verwijderen kan dan niet."
+          },
+          "private": {
+            "type": "boolean",
+            "description": "Sinds 0.9."
+          },
+          "invites": {
+            "type": "integer",
+            "description": "Sinds 0.9. Het aantal uitgenodigde accounts; ze tellen alleen zolang de game privé is."
+          },
+          "active_version": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "integer"
+          },
+          "versions": {
+            "type": "array",
+            "description": "Nieuwste eerst.",
+            "items": {
+              "$ref": "#/components/schemas/Release"
+            }
+          },
+          "box_color": {
+            "$ref": "#/components/schemas/BoxColor"
+          },
+          "contents": {
+            "$ref": "#/components/schemas/Contents"
+          }
+        }
+      },
+      "DevGameList": {
+        "type": "object",
+        "required": [
+          "games"
+        ],
+        "properties": {
+          "games": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DevGame"
+            }
+          }
+        }
+      },
+      "GameSwitch": {
+        "type": "object",
+        "description": "Minstens één van de twee.",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "private": {
+            "type": "boolean",
+            "description": "Sinds 0.9."
+          }
+        },
+        "minProperties": 1,
+        "additionalProperties": false
+      },
+      "EnabledSwitch": {
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UploadRequest": {
+        "type": "object",
+        "required": [
+          "files"
+        ],
+        "properties": {
+          "files": {
+            "type": "object",
+            "description": "Alle bestanden van het package, op relatief pad (met `/`, zonder lege delen, `.`, `..` of backslash), elk als base64. Hoogstens 2 MiB per bestand, 10 MiB en 4096 bestanden samen.",
+            "required": [
+              "manifest.json"
+            ],
+            "properties": {
+              "manifest.json": {
+                "type": "string",
+                "contentEncoding": "base64",
+                "contentMediaType": "application/json",
+                "contentSchema": {
+                  "$ref": "#/components/schemas/Manifest"
+                }
+              }
+            },
+            "additionalProperties": {
+              "type": "string",
+              "contentEncoding": "base64"
+            }
+          },
+          "activate": {
+            "type": "boolean",
+            "description": "Maak deze versie meteen actief. De eerste versie van een nieuwe game wordt altijd actief."
+          },
+          "private": {
+            "type": "boolean",
+            "description": "Sinds 0.9. Een nieuwe game met `true` is privé vanaf het begin. Bij een bestaande game zet `true` of `false` de stand voordat de versie actief kan worden. Zonder het veld blijft de stand zoals hij was."
+          }
+        },
+        "additionalProperties": false,
+        "example": {
+          "files": {
+            "manifest.json": "eyJpZCI6InF1aXotbmlnaHQiLC4uLn0=",
+            "host.html": "PCFkb2N0eXBlIGh0bWw+…",
+            "player.html": "PCFkb2N0eXBlIGh0bWw+…",
+            "assets/app.js": "aW1wb3J0IHsgTWluaUVuZ2luZSB9…"
+          },
+          "activate": true,
+          "private": true
+        }
+      },
+      "UploadResult": {
+        "type": "object",
+        "required": [
+          "game",
+          "release"
+        ],
+        "properties": {
+          "game": {
+            "$ref": "#/components/schemas/DevGame"
+          },
+          "release": {
+            "$ref": "#/components/schemas/Release"
+          }
+        }
+      },
+      "Invite": {
+        "type": "object",
+        "required": [
+          "username",
+          "display_name",
+          "invited_at"
+        ],
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "invited_at": {
+            "type": "integer"
+          }
+        }
+      },
+      "InviteList": {
+        "type": "object",
+        "required": [
+          "private",
+          "invites"
+        ],
+        "properties": {
+          "private": {
+            "type": "boolean"
+          },
+          "invites": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Invite"
+            }
+          }
+        }
+      },
+      "InviteRequest": {
+        "type": "object",
+        "required": [
+          "usernames"
+        ],
+        "properties": {
+          "usernames": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "description": "Kale gebruikersnamen, zonder `@`.",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "example": {
+          "usernames": [
+            "dani",
+            "sander"
+          ]
+        }
+      },
+      "InviteResult": {
+        "type": "object",
+        "required": [
+          "private",
+          "invites",
+          "added"
+        ],
+        "properties": {
+          "private": {
+            "type": "boolean"
+          },
+          "invites": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Invite"
+            }
+          },
+          "added": {
+            "type": "array",
+            "description": "Wie er nieuw bij kwam.",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -38,7 +38,7 @@ Open `http://localhost:4173/`. De server bedient de site ook op `http://localhos
 npm run check          # bouwen + linkcontrole
 ```
 
-`scripts/check-links.mjs` volgt elke interne `href`, `src` en `srcset`, inclusief ankers, en controleert dat de vaste downloads er staan. In de `.md`-bestanden, `llms.txt` en `llms-full.txt` controleert hij elk absoluut adres op de site. Externe links slaat hij over. Een kapotte link of een ontbrekende download laat de controle falen.
+`scripts/check-links.mjs` volgt elke interne `href`, `src` en `srcset`, inclusief ankers, en controleert dat de vaste downloads er staan. In de `.md`-bestanden, `llms.txt` en `llms-full.txt` controleert hij elk absoluut adres op de site. Externe links slaat hij over. Een kapotte link of een ontbrekende download laat de controle falen. Ook de [OpenAPI-specificatie](#openapi) controleert hij.
 
 ## Schrijven
 
@@ -72,6 +72,18 @@ Verhuist een pagina, zet het oude adres dan in `REDIRECTS` in `build.mjs`, met d
 ## Downloads
 
 De API-referentie (`static/downloads/MiniEngine-API-v0.13.pdf`, de openbare editie voor Mini Engine 0.13.2), het brandbook (`static/downloads/MiniEngine-Brandbook.pdf`) en de logobestanden (`static/downloads/MiniEngine-logos.zip`) staan in `DOWNLOADS` in `build.mjs`. De build en de linkcontrole falen als een ervan ontbreekt. De kop en de voettekst linken naar de pdf uit `PDF` in `build.mjs`. De pdf komt uit het merkpakket van Mini Engine en wordt daar gemaakt, niet in deze repository; hij beschrijft alleen wat een client, een game of de CLI gebruikt. Een nieuwe editie vervangt de oude: zet hem in `static/downloads/`, pas `PDF` aan en haal de oude weg. Een patch werkt dezelfde editie bij, met dezelfde bestandsnaam.
+
+## OpenAPI
+
+`static/openapi.json` is de OpenAPI-specificatie (3.2.0) van de openbare HTTP-API. De build zet hem in de root van de site, op `https://docs.miniengine.nl/openapi.json`; dat adres blijft gelijk en heeft altijd de nieuwste versie. Werk het bestand bij met elke versie van Mini Engine: `info.version` is de versie van de server. De voettekst en `content/api/overzicht.md` linken ernaar, via `OPENAPI` in `build.mjs`.
+
+Het bestand is JSON en niet YAML, zodat de linkcontrole het zonder extra afhankelijkheid kan lezen. `scripts/check-links.mjs` eist dat het bestaat, geldig JSON is, een OpenAPI 3-document met paden is, unieke `operationId`'s heeft, dat elke `$ref` ergens naar wijst, en dat elk adres op `https://docs.miniengine.nl/` erin bestaat, ankers inbegrepen. Voor een volledige controle tegen de OpenAPI-standaard:
+
+```sh
+npx @redocly/cli lint static/openapi.json
+```
+
+Net als de rest van de site beschrijft de specificatie alleen wat een client, een game of de CLI gebruikt: geen beheerroutes, geen interne routes en geen pagina's van de site.
 
 ## URL's en BASE
 
