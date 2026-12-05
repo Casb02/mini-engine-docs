@@ -182,6 +182,8 @@ const { token } = await api.login({ username: 'hessel', password: 'jouw-wachtwoo
 api.accountToken = token;
 ```
 
+Sinds Mini Engine 0.13.1 mag `username` ook het e-mailadres van het account zijn, zoals `{ username: 'hessel@example.com', password }`. Dat werkt als het account het adres bevestigde, of als dat account het als enige onbevestigd opgaf. Het veld blijft `username`, ook in de types van SDK 0.9.0. Een server ouder dan 0.13.1 geeft bij een adres `unauthorized`. Zie [inloggen](../api/accounts.md#post-api-v1-accounts-login).
+
 ### verifyEmail(token)
 
 ```ts

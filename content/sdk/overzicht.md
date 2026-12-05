@@ -21,7 +21,7 @@ De Mini Engine SDK is een getypeerde browser- en Node-client zonder runtime-afha
 
 ## Versies
 
-Deze documentatie hoort bij SDK 0.9.0, CLI 0.11.0 en Mini Engine 0.13. De SDK en de CLI werken met Mini Engine 0.5 en nieuwer. Wat een nieuwere versie van Mini Engine vraagt, staat er steeds bij, zoals *sinds 0.5.1*:
+Deze documentatie hoort bij SDK 0.9.0, CLI 0.11.0 en Mini Engine 0.13.1. De SDK en de CLI werken met Mini Engine 0.5 en nieuwer. Wat een nieuwere versie van Mini Engine vraagt, staat er steeds bij, zoals *sinds 0.5.1*:
 
 | Onderdeel | Vanaf Mini Engine |
 | --- | --- |
@@ -42,6 +42,7 @@ Deze documentatie hoort bij SDK 0.9.0, CLI 0.11.0 en Mini Engine 0.13. De SDK en
 | [Verzegelde enveloppen](../concepten/enveloppen.md): `client.sealed`, het event `sealed`, en in `defineGame` `ctx.seal`, `ctx.reveal`, `on.sealed` en `game.submit` (SDK 0.9.0) | 0.11 |
 | [Spelen in Discord](../concepten/discord.md): een openbaar spel met `playing` in `host_modes` kan in de kiezer van de Discord-activiteit staan; de SDK blijft 0.9.0 | 0.12 |
 | [De kleur van de doos](../api/games.md#de-kleur-van-de-doos): `box_color` in de spellenlijst, die de server uit je icoon kiest; de types van SDK 0.9.0 kennen het veld nog niet | 0.13 |
+| [Inloggen met een e-mailadres](api-client.md#login-input): in `username` van `login(input)` mag ook het e-mailadres van het account staan; de SDK blijft 0.9.0 | 0.13.1 |
 
 Heb je al een spel voor een oudere versie, kijk dan bij [upgraden](../upgraden.md) wat je moet doen.
 

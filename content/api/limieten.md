@@ -153,7 +153,7 @@ Zie [uitnodigingen](ontwikkelaars.md#uitnodigingen).
 | Nieuw getekende linkafbeeldingen onder `/og/` (vanaf 0.6.1) | 30 per minuut |
 | Verkeerde dev-key (401 op `/dev`) | na 10 in 10 minuten wordt dat adres 10 minuten geweigerd, ook met de goede sleutel |
 
-Daarboven volgt `429 rate_limit`. De tellers zijn per IP-adres, en per /64-blok voor IPv6. Registreren telt zowel mee voor de accountgrens als voor de mailgrens. Daarnaast wacht een gebruikersnaam een kwartier na tien mislukte inlogpogingen, van welk adres ook; een geslaagde login zet de teller terug.
+Daarboven volgt `429 rate_limit`. De tellers zijn per IP-adres, en per /64-blok voor IPv6. Registreren telt zowel mee voor de accountgrens als voor de mailgrens. Daarnaast wacht een account een kwartier na tien mislukte inlogpogingen, van welk IP-adres ook. Sinds 0.13.1 kan inloggen ook met het e-mailadres van het account; de pogingen tellen per account, met de gebruikersnaam en met het adres samen. Een geslaagde login zet de teller terug.
 
 ## Accounts
 
