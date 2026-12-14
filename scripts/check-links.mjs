@@ -103,6 +103,28 @@ for (const file of agentFiles) {
   }
 }
 
+// De instructies voor agents in agent/ staan niet op de site maar op GitHub; de plakprompt op start-met-ai wijst naar
+// hun vaste adres op main. Elk adres naar deze repository op GitHub, in de site en in die instructies, moet naar een
+// bestand in de repository wijzen, en elk adres op de site in die instructies moet in site/ bestaan.
+const REPO_URL = /https:\/\/(?:raw\.githubusercontent\.com\/Casb02\/mini-engine-docs\/main|github\.com\/Casb02\/mini-engine-docs\/blob\/main)\/([^)\s#<>"'\x60]+)/g;
+const SITE_ADDRESS = new RegExp(`${SITE_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^)\\s#<>"\\x60]*)`, 'g');
+const instructions = existsSync(join(ROOT, 'agent')) ? await walk(join(ROOT, 'agent'), '.md') : [];
+// In gewone zinnen staat er soms een leesteken achter een adres; dat hoort er niet bij.
+const pathOf = (match) => decodeURIComponent(match[1].replace(/[.,;:!?]+$/, ''));
+for (const file of [...pages, ...agentFiles.filter((path) => existsSync(path)), ...instructions]) {
+  const rel = relative(ROOT, file).split(sep).join('/');
+  const text = await readFile(file, 'utf8');
+  for (const match of text.matchAll(REPO_URL)) {
+    checked++;
+    if (!existsSync(join(ROOT, pathOf(match)))) problems.push(`${rel}: ${match[0]} wijst naar een bestand dat niet in deze repository staat`);
+  }
+  if (!instructions.includes(file)) continue;
+  for (const match of text.matchAll(SITE_ADDRESS)) {
+    checked++;
+    if (!existsSync(join(SITE, pathOf(match) || 'index.html'))) problems.push(`${rel}: ontbrekend doel: ${match[0]}`);
+  }
+}
+
 // De OpenAPI-specificatie (OPENAPI in build.mjs; dat hij bestaat, staat al bij de downloads): geldige JSON, een
 // OpenAPI 3-document met info en paden, unieke operationId's, elke $ref wijst ergens naar in het document, en
 // elk adres op de site, zoals een docs-pagina of de pdf, bestaat, ankers inbegrepen.

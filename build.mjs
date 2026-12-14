@@ -21,7 +21,7 @@ hljs.registerLanguage('javascript', javascript);
 hljs.registerLanguage('json', json);
 hljs.registerLanguage('typescript', typescript);
 hljs.registerLanguage('yaml', yaml);
-const CODE_LABELS = { sh: 'Shell', bash: 'Shell', shell: 'Shell', js: 'JavaScript', javascript: 'JavaScript', ts: 'TypeScript', typescript: 'TypeScript', json: 'JSON', http: 'HTTP', yaml: 'YAML' };
+const CODE_LABELS = { prompt: 'Opdracht', sh: 'Shell', bash: 'Shell', shell: 'Shell', js: 'JavaScript', javascript: 'JavaScript', ts: 'TypeScript', typescript: 'TypeScript', json: 'JSON', http: 'HTTP', yaml: 'YAML' };
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const CONTENT = join(ROOT, 'content');

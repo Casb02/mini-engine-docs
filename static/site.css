@@ -544,6 +544,11 @@ pre.code code {
   margin: 0;
   padding-top: 2.6rem;
 }
+/* Een tekst om te plakken (```prompt), zoals de opdracht voor een AI-agent: hij breekt af, zodat je hem helemaal leest. */
+pre.code code.language-prompt {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .code-lang {
   position: absolute;
   top: 0.8rem;

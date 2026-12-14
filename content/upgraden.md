@@ -3,7 +3,7 @@ title: Upgraden
 nav_title: Upgraden
 description: Wat je met een bestaand spel doet bij de overstap van Mini Engine 0.4 naar 0.5, van 0.5 naar 0.6, van 0.6 naar 0.7, van 0.7 naar 0.8, van 0.8 naar 0.9, van 0.9 naar 0.10, van 0.10 naar 0.11, van 0.11 naar 0.12, van 0.12 naar 0.13, van 0.13.0 naar 0.13.1 en van 0.13.1 naar 0.13.2, en welke SDK en CLI daarbij horen.
 section: Start
-order: 2
+order: 3
 ---
 
 # Upgraden
