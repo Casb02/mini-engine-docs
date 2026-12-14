@@ -11,9 +11,11 @@ toc_depth: 3
 Met de CLI uit [Casb02/mini-engine-cli](https://github.com/Casb02/mini-engine-cli) maak, test en publiceer je een spel voor Mini Engine. Hij heeft Node.js 22 of nieuwer nodig en geen andere afhankelijkheden. Het commando heet `me`; `miniengine` werkt ook.
 
 ```sh
-npm install -g github:Casb02/mini-engine-cli
+npm install -g https://github.com/Casb02/mini-engine-cli/archive/refs/heads/main.tar.gz
 me --help
 ```
+
+Dit adres is de nieuwste versie op GitHub, als archief. Het werkt zonder git, ook op Windows. Heb je git, dan doet `npm install -g github:Casb02/mini-engine-cli` hetzelfde. Op Windows in PowerShell typ je `npm.cmd` en `me.cmd` als het uitvoerbeleid scripts blokkeert.
 
 De CLI is openbaar en valt onder de MIT-licentie. Elk commando heeft `--help`, bijvoorbeeld `me game upload --help`.
 
@@ -329,7 +331,7 @@ Sinds CLI 0.6.0. Loopt alles langs wat je nodig hebt, als lijst met ✓ en ✗. 
 
 Met `--json` krijg je dezelfde lijst als JSON (`ok` en `checks`). De exitcode is 1 als er iets op te lossen is.
 
-Alleen de versie van de CLI zie je met `me --version`. Meldt `me doctor` een nieuwere CLI of andere skills, werk ze dan bij met `npm install -g github:Casb02/mini-engine-cli` en `me skill install --force`. Wat je bij een nieuwe versie van Mini Engine met je spel doet, staat bij [upgraden](../upgraden.md).
+Alleen de versie van de CLI zie je met `me --version`. Meldt `me doctor` een nieuwere CLI of andere skills, werk ze dan bij met `npm install -g https://github.com/Casb02/mini-engine-cli/archive/refs/heads/main.tar.gz` en `me skill install --force`. Wat je bij een nieuwe versie van Mini Engine met je spel doet, staat bij [upgraden](../upgraden.md).
 
 ## Instellingen
 

@@ -59,8 +59,10 @@ Een nieuwere CLI en SDK werken met Mini Engine 0.5 en nieuwer. Wat een nieuwere 
 Dit doe je bij elke stap. De nieuwste CLI brengt de startsjablonen en de skills van de nieuwste SDK mee.
 
 ```sh
-npm install -g github:Casb02/mini-engine-cli   # de nieuwste CLI
-me skill install --force                        # de AI-skills uit die CLI, over de oude heen
+# de nieuwste CLI
+npm install -g https://github.com/Casb02/mini-engine-cli/archive/refs/heads/main.tar.gz
+# de AI-skills uit die CLI, over de oude heen
+me skill install --force
 ```
 
 `--force` overschrijft ook wat je zelf in een skill hebt aangepast. Zonder `--force` blijft een oudere skill staan; `me doctor` meldt dat verschil.
@@ -227,7 +229,7 @@ Mini Engine 0.8.0 brengt afbeeldingen in eigen sets: een speler zet bijvoorbeeld
 **Werk de CLI bij naar 0.8.0 en installeer de skills opnieuw**, zoals [hierboven](#je-gereedschap-bijwerken):
 
 ```sh
-npm install -g github:Casb02/mini-engine-cli
+npm install -g https://github.com/Casb02/mini-engine-cli/archive/refs/heads/main.tar.gz
 me skill install --force
 ```
 
@@ -297,7 +299,7 @@ Mini Engine 0.9.0 brengt privéspellen: een spel dat alleen jij en de accounts d
 **Werk de CLI bij naar 0.9.0 en installeer de skills opnieuw**, zoals [hierboven](#je-gereedschap-bijwerken):
 
 ```sh
-npm install -g github:Casb02/mini-engine-cli
+npm install -g https://github.com/Casb02/mini-engine-cli/archive/refs/heads/main.tar.gz
 me skill install --force
 ```
 
@@ -374,7 +376,7 @@ Voor de kleine frames meestal niets. Je spelpagina's laden de SDK van de server;
 **Werk de CLI bij naar 0.10.0 en installeer de skills opnieuw**, zoals [hierboven](#je-gereedschap-bijwerken):
 
 ```sh
-npm install -g github:Casb02/mini-engine-cli
+npm install -g https://github.com/Casb02/mini-engine-cli/archive/refs/heads/main.tar.gz
 me skill install --force
 ```
 
@@ -445,7 +447,7 @@ Voor je spelpagina's meestal niets. Een spel dat `attention` niet aanroept, werk
 **Werk de CLI bij naar 0.11.0 en installeer de skills opnieuw**, zoals [hierboven](#je-gereedschap-bijwerken):
 
 ```sh
-npm install -g github:Casb02/mini-engine-cli
+npm install -g https://github.com/Casb02/mini-engine-cli/archive/refs/heads/main.tar.gz
 me skill install --force
 ```
 
