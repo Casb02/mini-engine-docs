@@ -8,7 +8,7 @@ toc_depth: 3
 
 # Ontwikkelaars
 
-Deze routes staan onder `/api/v1/dev` en verwachten een dev-key: `Authorization: Bearer med_…`. Een ongeldige, verlopen of ingetrokken key geeft 401 `unauthorized`. Je krijgt een key van wie de server beheert, en alleen voor een account met een bevestigd e-mailadres. De [me-CLI](../publiceren/cli.md) gebruikt precies deze routes.
+Deze routes staan onder `/api/v1/dev` en verwachten een dev-key: `Authorization: Bearer med_…`. Een ongeldige, verlopen of ingetrokken key geeft 401 `unauthorized`, en sinds 0.14 ook de key van een account dat de beheerder blokkeerde. Je krijgt een key van wie de server beheert, en alleen voor een account met een bevestigd e-mailadres. De [me-CLI](../publiceren/cli.md) gebruikt precies deze routes.
 
 ## Objecten
 
@@ -21,6 +21,7 @@ Een **DevGame**:
   "enabled": true,
   "blocked": false,
   "private": true,
+  "official": false,
   "invites": 2,
   "active_version": "1.1.0",
   "created_at": 1792660000,
@@ -31,6 +32,8 @@ Een **DevGame**:
 ```
 
 `private` en `invites` zijn er sinds 0.9: of de game [privé](../publiceren/overzicht.md#privespellen) is, en het aantal accounts dat je hebt uitgenodigd. Ook `GET /api/v1/accounts/games` geeft ze.
+
+`official` is er sinds 0.14, altijd als `true` of `false`: of wie de site beheert de game [officieel](games.md#officiele-spellen) maakte. De site noemt de maker van een officiële game niet; jij blijft de eigenaar en beheert hem zoals altijd. Zelf zet je het niet: een `official` in de body geeft 422 `invalid_json`.
 
 `box_color` is er sinds 0.13: de [kleur van de doos](games.md#de-kleur-van-de-doos) die de server uit het icoon van de actieve versie haalt. Zonder icoon met een eigen tegel ontbreekt het veld.
 
@@ -86,7 +89,7 @@ Sinds 0.9 kan de body ook `private` hebben. Beide velden zijn optioneel, maar er
 { "private": true }
 ```
 
-- `private: true` maakt de game privé: alleen jij en de accounts die je uitnodigt, zien hem en maken er een kamer mee. Stond hij bij de uitgelichte spellen, dan gaat hij eruit.
+- `private: true` maakt de game privé: alleen jij en de accounts die je uitnodigt, zien hem en maken er een kamer mee. Stond hij bij de uitgelichte spellen, dan gaat hij eruit. Sinds 0.14 gaat ook het keurmerk [officieel](games.md#officiele-spellen) eraf, en dat komt niet terug als je hem weer openbaar maakt.
 - `private: false` maakt hem weer openbaar. De uitnodigingen blijven bewaard en tellen weer als je hem opnieuw privé maakt.
 - Alleen een echte verandering komt in het [logboek](#in-het-logboek); twee keer privé maken geeft één regel.
 - Geen `enabled` en geen `private`: 400 `invalid_request`, *Geef enabled of private mee.* Onbekende velden: 422 `invalid_json`. Een server ouder dan 0.9 antwoordt op `private` ook met 422 `invalid_json`.
@@ -221,7 +224,7 @@ Wie de server beheert, ziet in het logboek wat er met games gebeurt. Sinds 0.9 s
 
 | Actie | Wanneer | Op de beheerpagina |
 | --- | --- | --- |
-| `game.private` | Een bestaande game wordt privé, met `PUT` of bij een upload | *@cas maakte Zeeslag privé*, met *en haalde het uit de uitgelichte spellen* als de game uitgelicht was |
+| `game.private` | Een bestaande game wordt privé, met `PUT` of bij een upload; sinds 0.14 met `"official": true` in de details als de game daardoor niet meer officieel is | *@cas maakte Zeeslag privé*, met *en haalde het uit de uitgelichte spellen* als de game uitgelicht was |
 | `game.public` | Een privégame wordt openbaar | *@cas maakte Zeeslag openbaar* |
 | `game.invite` | Per nieuwe uitnodiging | *@cas nodigde @dani uit voor Zeeslag* |
 | `game.uninvite` | Een uitnodiging wordt ingetrokken | *@cas trok de uitnodiging van @dani voor Zeeslag in* |

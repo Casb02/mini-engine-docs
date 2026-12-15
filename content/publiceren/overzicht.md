@@ -91,7 +91,11 @@ Het werkt hetzelfde als `me game disable <id>` en `me game enable <id>` uit de [
 
 Je spel staat als [doos](../game-bouwen/package-en-manifest.md#op-de-doos) op `/home/games`, onder **Alle spellen**: met je icoon als deksel, je titel, *door* met de weergavenaam van je account, en de eerste zin van je `description`. Sinds 0.7 kunnen mensen daar zoeken, op titel, beschrijving, maker en id. Een zoekopdracht staat in de link, zoals `/home/games?q=quiz`. Een klik op de doos opent `/home/new/<id>`: de doos ligt open, en naast de beschrijving staat **Dek de tafel**, waar iemand een kamer maakt met jouw spel.
 
-Wie de site beheert, kan sinds 0.7 tot vier spellen uitlichten. Die staan eerst op de startpagina en bovenaan op `/home/games`. Zelf stel je dat niet in.
+Wie de site beheert, kan sinds 0.7 tot vier spellen uitlichten. Die staan eerst op de startpagina en bovenaan op `/home/games`. Zelf stel je dat niet in. Sinds 0.14 is `/home/games` één kast zonder kopjes: eerst de uitgelichte spellen, daarna de rest.
+
+Sinds 0.14 kan wie de site beheert een spel ook [officieel](../api/games.md#officiele-spellen) maken. De site noemt de maker dan niet meer: op de doos staat een stempel *Officieel* in plaats van *door …*, en op `/home/new/<id>` staat *Gekozen door Mini Engine.* Jij blijft de eigenaar en doet alles met je spel zoals eerder: versies uploaden en activeren, aan en uit zetten, uitnodigen en verwijderen. Op je accountpagina staat bij het spel *Officieel, de site noemt geen maker*. Maak je een officieel spel privé, dan gaat het keurmerk eraf. Ook dit stel je zelf niet in.
+
+Heeft je spel `tv` in `host_modes`, dan kun je er sinds 0.14 een [eigen lobby](../concepten/lobbys.md) voor maken: een vast adres met je eigen logo en kleuren, voor een spelavond waar gasten met een QR-code meedoen.
 
 Een [privéspel](#privespellen) staat er sinds 0.9 alleen voor jou en je genodigden, als jullie zijn ingelogd: met het label **Privé** op de doos en op de pagina voor een nieuwe kamer. Op de startpagina komt het na de uitgelichte spellen. Uitlichten kan niet.
 

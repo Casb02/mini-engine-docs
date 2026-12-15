@@ -71,6 +71,7 @@ Sinds 0.13.1 mag in `username` ook het e-mailadres van het account staan:
 **Fouten:**
 
 - `401 unauthorized` voor elke geweigerde login. Een onbekende gebruikersnaam, een onbekend adres, een adres van meerdere accounts en een fout wachtwoord krijgen precies hetzelfde antwoord. Kijk naar `code`, niet naar de tekst van de melding.
+- `403 account_blocked` (sinds 0.14) als de beheerder het account blokkeerde. Dat antwoord komt pas na het juiste wachtwoord; met een fout wachtwoord blijft het `401 unauthorized`.
 - `429 rate_limit` na tien mislukte pogingen voor één account, met de gebruikersnaam of met het adres, of als het IP-adres zijn grens bereikte; zie [limieten](limieten.md#aanvragen-per-ip-adres).
 
 ## GET /api/v1/accounts/me
@@ -463,7 +464,7 @@ Sinds 0.5.1. Wie met een [dev-key](ontwikkelaars.md) spellen uploadde, zet ze oo
 
 ### GET /api/v1/accounts/games
 
-De geüploade spellen van jouw account. **Antwoord** `200`: `{ "games": [DevGame, …] }`, dezelfde objecten als bij [`GET /api/v1/dev/games`](ontwikkelaars.md#get-api-v1-dev-games), sinds 0.9 met `private` en `invites`. Een account zonder eigen spellen krijgt een lege lijst. De accountpagina toont bij een privéspel het label **Privé**, en sinds 0.13 hoeveel accounts er zijn uitgenodigd.
+De geüploade spellen van jouw account. **Antwoord** `200`: `{ "games": [DevGame, …] }`, dezelfde objecten als bij [`GET /api/v1/dev/games`](ontwikkelaars.md#get-api-v1-dev-games), sinds 0.9 met `private` en `invites`, en sinds 0.14 met `official`. Een account zonder eigen spellen krijgt een lege lijst. De accountpagina toont bij een privéspel het label **Privé**, en sinds 0.13 hoeveel accounts er zijn uitgenodigd. Bij een [officieel spel](games.md#officiele-spellen) staat sinds 0.14 *Officieel, de site noemt geen maker*.
 
 **Fouten:** `401 unauthorized`.
 

@@ -13,14 +13,14 @@ Deze routes zijn openbaar en hebben geen sleutel nodig. Sinds 0.9 mag je bij `GE
 ## GET /api/health
 
 ```json
-{ "status": "ok", "version": "0.13.2", "quarantined_rooms": 0 }
+{ "status": "ok", "version": "0.14.0", "quarantined_rooms": 0 }
 ```
 
 `version` is de versie van Mini Engine op de server. `me doctor` toont hem ook; zie [upgraden](../upgraden.md#eerst-welke-versie-heb-ik). `quarantined_rooms` (sinds 0.10) telt de kamers die de server bij het starten niet kon lezen en apart zette, geteld bij die start; meer dan 0 is iets voor wie de server beheert.
 
 ## GET /api/v1/games
 
-Alle spellen die aanstaan en die je mag zien, met metadata, instellingenschema, icoon, achievements en soorten sets, sinds 0.13.2 wat er in de doos zit, en sinds 0.7 de uitgelichte spellen. Hier het ingebouwde Common Dice en een ingekort geüpload spel:
+Alle spellen die aanstaan en die je mag zien, met metadata, instellingenschema, icoon, achievements en soorten sets, sinds 0.13.2 wat er in de doos zit, sinds 0.14 of een spel officieel is, en sinds 0.7 de uitgelichte spellen. Hier het ingebouwde Common Dice en een ingekort geüpload spel:
 
 ```json
 {
@@ -53,7 +53,8 @@ Alle spellen die aanstaan en die je mag zien, met metadata, instellingenschema, 
         { "id": "dubbel-zes", "title": "Dubbel zes", "description": "Gooi minstens twee zessen in één worp." },
         { "id": "hoogste-worp", "title": "Hoogste worp", "description": "Gooi de hoogste worp van de ronde." }
       ],
-      "set_kinds": []
+      "set_kinds": [],
+      "official": true
     },
     {
       "id": "quiz-bij-dani",
@@ -95,7 +96,7 @@ Ontbrekende manifestvelden krijgen hier hun standaardwaarde: `runtime: "host"`, 
 { "id": "vier-pionnen", "title": "Vier pionnen", "version": "0.2.0", "icon": "assets/icon.svg", "…": "…" }
 ```
 
-Sinds 0.6.1 heeft een geüpload spel ook `author`: de weergavenaam van het account dat het uploadde. De server zet dat veld, en een `author` in het manifest wordt genegeerd. Het ingebouwde spel heeft het veld niet. De site toont het als "door …" op de spelkaart en "Gemaakt door …" op de pagina voor een nieuwe kamer.
+Sinds 0.6.1 heeft een geüpload spel ook `author`: de weergavenaam van het account dat het uploadde. De server zet dat veld, en een `author` in het manifest wordt genegeerd. Het ingebouwde spel heeft het veld niet, en sinds 0.14 een [officieel spel](#officiele-spellen) ook niet. De site toont het als "door …" op de doos en "Gemaakt door …" op de pagina voor een nieuwe kamer.
 
 
 `achievements` en `set_kinds` zijn er sinds 0.5. Ze komen uit de actieve versie van het spel. Een kamer die een oudere versie speelt, gebruikt de achievements en soorten sets van die versie.
@@ -116,6 +117,24 @@ Op de site staat elk spel als een doos in een van twintig doos-kleuren. Sinds 0.
 - De types van de SDK kennen `box_color` nog niet.
 
 Hoe je een icoon maakt dat een goede doos-kleur geeft, staat bij [package en manifest](../game-bouwen/package-en-manifest.md#icon).
+
+### Officiële spellen
+
+Sinds 0.14 kan wie de site beheert een geüpload spel officieel maken: Mini Engine staat erachter. In de spellenlijst staat het dan zo:
+
+```json
+{ "id": "vier-pionnen", "title": "Vier pionnen", "version": "0.2.0", "official": true, "…": "…" }
+```
+
+- `official` staat er alleen bij een officieel spel, en is dan `true`. Bij elk ander spel ontbreekt het veld, net als `private`.
+- Het ingebouwde spel is altijd officieel.
+- Bij een officieel spel laat de server `author` weg. De site noemt de maker dan nergens: op de doos staat een stempel *Officieel* met het symbool, op het deksel ligt een zegel, en op `/home/new/{id}` staat *Gekozen door Mini Engine.*
+- De maker blijft de eigenaar. Hij uploadt en activeert versies, zet het spel aan of uit en kan het verwijderen, zoals altijd. Een nieuwe versie blijft officieel.
+- De server zet het veld, nooit het manifest: een `official` of `author` in het manifest wordt genegeerd. Als maker vraag je het niet aan; wie de site beheert, kiest.
+- Een privéspel is nooit officieel. Maak je een officieel spel privé, dan gaat het keurmerk eraf, en het komt niet terug als je het spel weer openbaar maakt.
+- Ook in `GET /api/v1/games/{id}` en met `?room=`. In het [DevGame-object](ontwikkelaars.md#objecten) staat `official` altijd, als `true` of `false`.
+- De types van SDK 0.9.1 kennen `official` nog niet, en noemen `author` gewoon optioneel.
+- Of een spel stickers of stempels geeft, hangt niet af van `official`: een ingebouwd spel (`runtime: "server"`) geeft stickers, een eigen spel stempels, ook als het officieel is.
 
 ### Wat er in de doos zit
 
@@ -204,12 +223,16 @@ import { MiniEngine, loadSession } from '/sdk/mini-engine.js';
 | --- | --- |
 | `/` | Doorverwijzing naar `/home` |
 | `/home` | De startpagina: **Doe mee** met een kamercode in zes letterblokjes, of pak zelf een doos om een kamer te maken (sinds 0.13; daarvoor tegels en spelkaarten). Sinds 0.7 staan de uitgelichte spellen eerst, aangevuld tot vier spellen; bij meer spellen is die aanvulling willekeurig, met een link naar `/home/games`. Sinds 0.9 komen na de uitgelichte spellen eerst de privéspellen die je mag zien, met het label **Privé** |
-| `/home/games` | **Alle spellen** die aanstaan, als dozen (sinds 0.13; daarvoor kaarten): het icoon als deksel, de maker, de eerste zin van de beschrijving, en in de hoekjes het aantal spelers, tv, eigen sets en stickers. De hele doos opent `/home/new/{id}`. Sinds 0.7 staan de uitgelichte spellen bovenaan, en zoekt een zoekveld in titel, beschrijving, maker en id, zonder op hoofdletters of accenten te letten; de zoekopdracht staat in `?q=`. Sinds 0.9 staan er voor wie is ingelogd ook de eigen privéspellen en die waarvoor het account is uitgenodigd, met het label **Privé**; het aantal spellen in het linkvoorbeeld telt alleen openbare spellen. Tot 0.6.1 heette deze pagina `/home/spellen` |
-| `/home/new/{id}` | Een kamer maken voor een spel. Sinds 0.13 ligt links de doos open, met het deksel ernaast, de hele beschrijving en de stickers of stempels in de doos, en rechts **Dek de tafel**: je naam, wie het spel leidt, een eigen set, de spelregels en **Maak kamer**. Sinds 0.13.2 liggen in de open doos de eerste vier onderdelen uit [`contents`](#wat-er-in-de-doos-zit), met de regel *In de doos: …* eronder; zonder `contents` liggen er kaarten, zonder regel. Sinds 0.9 geeft elk id dat geen openbaar, speelbaar spel is (onbekend, uit, geblokkeerd of privé) een 404 met deze pagina en het gewone linkvoorbeeld van *Nieuwe kamer*, zonder het id. Het script haalt het spel daarna op met je sessie: de eigenaar en genodigden zien het formulier, met **Privé** en de zin *Dit is een privéspel. Alleen de maker en wie is uitgenodigd, kunnen er een kamer mee maken. Meedoen kan iedereen met de code.* Ieder ander ziet *Dit spel bestaat niet.*, en wie niet is ingelogd, een link om in te loggen. Tot 0.9 gaf een onbekend spel hier een JSON-fout |
-| `/home/join` | **Doe mee**: de kamercode in letterblokjes en je naam op een naamkaartje (*Hoe heet je?*), met `?room=CODE` al ingevuld. Sinds 0.13 toont de pagina de tafel van de kamer, met een stoel per speler. Sinds 0.9 noemt de pagina ook een privéspel, met `GET /api/v1/games/{id}?room=CODE` |
-| `/home/account` | Inloggen of een account maken. Daarna je naam met je pion, het scoreblok, *Laatst gespeeld*, je stickers en **Mijn stapels** (sinds 0.13 in deze vorm); sinds 0.5.1 ook **Mijn dozen** voor wie zelf spellen uploadde (tot 0.13 **Mijn spellen**), sinds 0.9 met het label **Privé** bij een privéspel |
+| `/home/games` | **Alle spellen** die aanstaan, als dozen (sinds 0.13; daarvoor kaarten): het icoon als deksel, de maker (sinds 0.14 bij een officieel spel het stempel *Officieel*), de eerste zin van de beschrijving, en in de hoekjes het aantal spelers, tv, eigen sets en stickers. De hele doos opent `/home/new/{id}`. Sinds 0.14 is het één kast zonder kopjes: eerst de uitgelichte spellen, daarna de rest. Sinds 0.7 staan de uitgelichte spellen bovenaan, en zoekt een zoekveld in titel, beschrijving, maker en id, zonder op hoofdletters of accenten te letten; de zoekopdracht staat in `?q=`. Sinds 0.9 staan er voor wie is ingelogd ook de eigen privéspellen en die waarvoor het account is uitgenodigd, met het label **Privé**; het aantal spellen in het linkvoorbeeld telt alleen openbare spellen. Tot 0.6.1 heette deze pagina `/home/spellen` |
+| `/home/new/{id}` | Een kamer maken voor een spel. Sinds 0.13 ligt links de doos open, met het deksel ernaast, de hele beschrijving en de stickers of stempels in de doos, en rechts **Dek de tafel**: je naam, wie het spel leidt, een eigen set, de spelregels en **Maak kamer**. Sinds 0.13.2 liggen in de open doos de eerste vier onderdelen uit [`contents`](#wat-er-in-de-doos-zit), met de regel *In de doos: …* eronder; zonder `contents` liggen er kaarten, zonder regel. Sinds 0.14 staat bij een [officieel spel](#officiele-spellen) het stempel *Officieel* met *Gekozen door Mini Engine.* in plaats van *Gemaakt door …*, en begint het naamveld leeg, ook als je bent ingelogd. Sinds 0.9 geeft elk id dat geen openbaar, speelbaar spel is (onbekend, uit, geblokkeerd of privé) een 404 met deze pagina en het gewone linkvoorbeeld van *Nieuwe kamer*, zonder het id. Het script haalt het spel daarna op met je sessie: de eigenaar en genodigden zien het formulier, met **Privé** en de zin *Dit is een privéspel. Alleen de maker en wie is uitgenodigd, kunnen er een kamer mee maken. Meedoen kan iedereen met de code.* Ieder ander ziet *Dit spel bestaat niet.*, en wie niet is ingelogd, een link om in te loggen. Tot 0.9 gaf een onbekend spel hier een JSON-fout |
+| `/home/join` | **Doe mee**: de kamercode in letterblokjes en je naam op een naamkaartje (*Hoe heet je?*), met `?room=CODE` al ingevuld. Sinds 0.13 toont de pagina de tafel van de kamer, met een stoel per speler. Sinds 0.9 noemt de pagina ook een privéspel, met `GET /api/v1/games/{id}?room=CODE`. Sinds 0.14 begint het naamveld leeg, ook als je bent ingelogd, en gaat de code van een kamer van een [lobby](../concepten/lobbys.md) door naar die lobby |
+| `/home/account` | Inloggen of een account maken. Daarna je naam met je pion, het scoreblok, *Laatst gespeeld*, je stickers en **Mijn stapels** (sinds 0.13 in deze vorm); sinds 0.5.1 ook **Mijn dozen** voor wie zelf spellen uploadde (tot 0.13 **Mijn spellen**), sinds 0.9 met het label **Privé** bij een privéspel. Sinds 0.14 staat daar ook de knop **Lobby's**, als je eigen spellen hebt |
 | `/home/account/achievements` | Sinds 0.7.1. Het **Album** (sinds 0.13 onder die naam): je stickers van ingebouwde spellen en je stempels van eigen spellen, per spel, met wat elk spel nog voor je heeft. Sinds 0.13.1 over zoveel bladzijden als nodig, twee naast elkaar op een breed scherm en één op een telefoon, met **Vorige** en **Volgende**. Met `#spel-{id}` opent het de bladzijde en de hele lijst van dat spel. Zie [achievements](../concepten/achievements.md#op-de-site-stickers-stempels-en-het-album) |
 | `/home/sets`, `/home/sets/{id}` | **Mijn stapels** (tot 0.13 **Mijn sets**): eigen sets bekijken, maken en bewerken (sinds 0.5); sinds 0.13 ligt elke set er als een stapel kaarten. Na het bewaren opent `/home/sets/{id}?saved`. Sinds 0.9 ook voor een privéspel waarvan je eigenaar of genodigde bent |
+| `/home/account/lobbies` | Sinds 0.14. Je [eigen lobby's](../concepten/lobbys.md#een-lobby-maken): maken, bewerken, de QR-code, de host-link en de logomaker. Een lobby maken kan alleen met eigen spellen |
+| `/l/{slug}` | Sinds 0.14. De lobby voor gasten, op de telefoon: naam invullen, wachten aan tafel en daarna het spel. Met `#CODE` erachter is de code van de tv al ingevuld. Een onbekende lobby geeft 404. Zie [eigen lobby's](../concepten/lobbys.md#zo-komen-gasten-binnen) |
+| `/l/{slug}/host` | Sinds 0.14. Het [host-scherm](../concepten/lobbys.md#het-host-scherm) van een lobby, voor de tv: QR-code, code, namen en **Start**, en tijdens het spel de hostpagina van het spel |
+| `/l/{slug}/print` | Sinds 0.14. De [printkaart](../concepten/lobbys.md#de-qr-code-en-de-printkaart) van een lobby: een A4 met logo, titel, welkomsttekst, QR-code en adres |
 | `/demo/…` | Oude adressen; ze sturen door naar hetzelfde pad onder `/home`, met de query erbij |
 | `/room/{code}/{role}` | De kamerinterface die de rolpagina van het spel in een iframe laadt. Ze houdt het scherm aan (sinds 0.6.1), maakt het iframe zo groot als het zichtbare deel van het venster en neemt de `theme-color` van het spel over (sinds 0.6.5). Met `?wake` toont ze hoe dat gaat. Een host- of spelerslink in een tabblad zonder die plek gaat naar de andere rol van dat tabblad, of naar `/home/join?room=CODE` (sinds 0.6.4). Zie [pagina's per rol](../game-bouwen/rolpaginas.md#hoe-een-pagina-laadt) |
 | `/og/games/{id}.png` | Sinds 0.6.1: de deelafbeelding van een spel dat aanstaat, getekend uit het icoon, de titel en het aantal spelers. Een privéspel geeft sinds 0.9 `404 game_not_found`, ook voor de eigenaar. Zie [linkvoorbeelden](../publiceren/overzicht.md#linkvoorbeelden) |
