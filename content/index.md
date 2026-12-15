@@ -49,6 +49,7 @@ Je hebt Node.js 22 of nieuwer nodig. Om je spel online te zetten heb je daarnaas
 ## Waar wil je beginnen?
 
 <ul class="routes">
+  <li><a href="start-met-ai.md"><strong>Maak een spel met je AI-agent</strong><span>Plak één opdracht in Codex, Claude Code of Cursor. Je agent installeert alles, vraagt naar je idee en je stijl en zet het eerste spel klaar.</span></a></li>
   <li><a href="game-bouwen/eerste-game.md"><strong>Je eerste game</strong><span>Maak in vijf minuten een speelbaar stemspel en speel het meteen op je eigen computer.</span></a></li>
   <li><a href="concepten/kamers-en-rollen.md"><strong>De concepten</strong><span>Kamers, rollen, state, acties, realtime, timers, enveloppen, achievements en eigen sets: hoe de onderdelen samenwerken.</span></a></li>
   <li><a href="publiceren/overzicht.md"><strong>Publiceren met de CLI</strong><span>Zet je spel online met een dev-key en het commando me, met versies en terugrollen.</span></a></li>

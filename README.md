@@ -24,6 +24,16 @@ De stijl staat in `static/site.css` en volgt huisstijl v1.2 in de stille toon: e
 
 Voor AI-agents schrijft de build elke pagina ook als Markdown, op hetzelfde pad met `.md` (`site/sdk/overzicht.md` naast `site/sdk/overzicht.html`), plus `site/llms.txt` (inhoudsopgave volgens [llmstxt.org](https://llmstxt.org)) en `site/llms-full.txt` (alle pagina's in één bestand). In die versie zijn de front matter vervangen door titel, beschrijving, sectie en adres, ruwe HTML-blokken omgezet naar Markdown, en wijzen links absoluut naar `SITE_URL` in `build.mjs`. Elke HTML-pagina linkt in de `<head>` (`rel="alternate"`) en in de voettekst naar haar `.md`.
 
+## Instructies voor agents
+
+`agent/START.md` zijn de instructies waarmee een AI-agent voor iemand die niet technisch is alles regelt: de CLI installeren, vragen naar het idee en de stijl, het eerste spel maken met een `AGENTS.md` erbij en het starten met `me dev`. Het bestand staat niet op de site. De plakprompt op `content/start-met-ai.md` haalt het op van GitHub:
+
+```text
+https://raw.githubusercontent.com/Casb02/mini-engine-docs/main/agent/START.md
+```
+
+Dat adres zit in prompts die mensen al hebben geplakt of bewaard. Verplaats of hernoem het bestand dus niet. Werk de inhoud bij als de CLI verandert, en verhoog dan de versieregel bovenaan. De linkcontrole eist dat elk adres naar deze repository op GitHub naar een bestaand bestand wijst, en dat de adressen op de site in `agent/` bestaan.
+
 ## Lokaal bekijken
 
 ```sh
@@ -62,6 +72,7 @@ toc: false                       # optioneel: geen inhoudsopgave
 - Link naar andere pagina's met hun relatieve `.md`-pad, bijvoorbeeld `[runtimes](../concepten/runtimes.md)`. De build maakt er `.html` van en stopt bij een link naar een onbekende pagina.
 - Gebruik `{{root}}` voor bestanden uit `static/`, bijvoorbeeld `{{root}}brand/woordmerk-licht.svg`.
 - Ruwe HTML mag, maar de Markdown-versie voor agents kent alleen wat de pagina's nu gebruiken: lijsten, links met `<strong>`-titel en `<span>`-uitleg, afbeeldingen, nadruk, code, en een illustratie met `role="img"` (die wordt haar `aria-label`). Kijk na een nieuw soort blok even in `site/<pagina>.md`.
+- Elk codeblok krijgt een kopieerknop. Een tekst om te plakken, zoals de opdracht voor een AI-agent op `start-met-ai.md`, zet je in een ```` ```prompt ````-blok: dat heet *Opdracht* en breekt af in plaats van te scrollen.
 - Koppen krijgen automatisch een id en een ankerlink. De inhoudsopgave verschijnt bij drie of meer `##`-koppen.
 - Schrijf in het Nederlands, rustig en in zinnen, met sentence case. Merkregels: `content/branding.md`.
 

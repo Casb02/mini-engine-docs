@@ -10,6 +10,8 @@ order: 4
 
 Een AI-codeeragent kan een Mini Engine-spel prima opzetten, zolang hij de regels kent: wie de scheidsrechter is, wat er in welke state hoort, en dat de SDK nooit automatisch opnieuw probeert. De SDK levert die kennis mee als *skills*: mappen met een `SKILL.md` volgens de [Agent Skills-specificatie](https://agentskills.io/specification), die een agent inleest zodra de taak erom vraagt.
 
+Wil je niets zelf installeren? Bij [maak een spel met je AI-agent](../start-met-ai.md) staat één opdracht om te plakken. Daarmee installeert de agent de CLI, zet hij de skills in je spel, vraagt hij naar je idee en je stijl en start hij het eerste spel.
+
 ## De skills
 
 De skills staan in de map `skills/` van de SDK-repository en gaan mee in het pakket. Na `npm install @casb02/mini-engine-sdk` vind je ze ook in `node_modules/@casb02/mini-engine-sdk/skills/`. De CLI heeft dezelfde skills aan boord.
@@ -72,7 +74,7 @@ Je kunt hem ook bij naam aanroepen: `/build-mini-engine-game`.
 
 ## Andere agents
 
-- **Agents die het SKILL.md-formaat lezen**, zoals Codex, Gemini CLI en Copilot CLI, zoeken ook in `~/.agents/skills/`. Kopieer of koppel dezelfde mappen daarheen, of naar de plek die je agent documenteert.
+- **Agents die het SKILL.md-formaat lezen**, zoals Codex, Gemini CLI en Copilot CLI, zoeken ook in `~/.agents/skills/`, en per project in `.agents/skills/`. Kopieer of koppel dezelfde mappen daarheen, of naar de plek die je agent documenteert. `me skill install --path .agents/skills` zet ze in de map van je spel; als verborgen map gaat die niet mee bij een upload.
 - **Agents zonder skills** wijs je direct naar het bestand: *Lees skills/build-mini-engine-game/SKILL.md in de Mini Engine SDK en volg het.*
 - Geef de agent ook `types/mini-engine.d.ts` uit de SDK. Daarin staan alle methoden en types exact.
 

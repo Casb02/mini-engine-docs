@@ -16,7 +16,7 @@ De CLI maakt met `me init` een compleet, speelbaar spel uit een startsjabloon: e
 - De [me-CLI](../publiceren/cli.md), sinds 0.6.0 voor `me init`.
 
 ```sh
-npm install -g github:Casb02/mini-engine-cli
+npm install -g https://github.com/Casb02/mini-engine-cli/archive/refs/heads/main.tar.gz
 ```
 
 ## In vijf minuten
