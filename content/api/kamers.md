@@ -81,7 +81,15 @@ Doet mee als speler. **Toegang:** iedereen; met een optionele accountsleutel. Oo
 
 Namen zijn 1 tot 24 tekens zonder controletekens en uniek binnen de kamer, ongeacht hoofdletters. De body mag geen `account_id` bevatten.
 
-**Fouten:** `400 invalid_request` (naam), `401 unauthorized`, `404 room_not_found`, `409 room_started`, `409 room_full`, `409 name_taken`, `409 already_joined`, `429 rate_limit`.
+Sinds 0.14 kan een kamer bij een [eigen lobby](../concepten/lobbys.md) horen. Gasten doen dan mee via de lobby, niet via deze route. De server antwoordt `409 lobby_room`, met in de fout ook `url`, het pad naar de lobby met de code erachter:
+
+```json
+{ "error": { "code": "lobby_room", "message": "Deze kamer hoort bij een lobby. Doe mee via miniengine.nl/l/kerst.", "url": "/l/kerst#HWKRTZ" } }
+```
+
+Stuur de speler naar dat pad op dezelfde server; `/home/join` doet dat ook. Is de lobby geblokkeerd, dan ontbreekt `url`.
+
+**Fouten:** `400 invalid_request` (naam), `401 unauthorized`, `404 room_not_found`, `409 room_started`, `409 room_full`, `409 name_taken`, `409 already_joined`, `409 lobby_room` (sinds 0.14, een kamer van een lobby), `429 rate_limit`.
 
 ## Lezen
 

@@ -37,7 +37,7 @@ const api = new ApiClient({
 getGames(): Promise<{ games: GameInfo[] }>
 ```
 
-Alle spellen die aanstaan, met hun metadata, instellingenschema, icoon, achievements en soorten sets, uit de actieve versie van elk spel. Ontbrekende manifestvelden krijgen hier hun standaardwaarde: `runtime: "host"`, `host_modes: ["moderator"]`, `default_host_mode: "moderator"`, `supports_late_join: true`, en lege lijsten voor `achievements` en `set_kinds`. `icon` ontbreekt als het spel er geen heeft, en `contents` (sinds Mini Engine 0.13.2) als het manifest het niet geeft. `contents` staat er altijd als lijst objecten; zie [wat er in de doos zit](../api/games.md#wat-er-in-de-doos-zit).
+Alle spellen die aanstaan, met hun metadata, instellingenschema, icoon, achievements en soorten sets, uit de actieve versie van elk spel. Ontbrekende manifestvelden krijgen hier hun standaardwaarde: `runtime: "host"`, `host_modes: ["moderator"]`, `default_host_mode: "moderator"`, `supports_late_join: true`, en lege lijsten voor `achievements` en `set_kinds`. `icon` ontbreekt als het spel er geen heeft, en `contents` (sinds Mini Engine 0.13.2) als het manifest het niet geeft. Sinds Mini Engine 0.14 heeft een [officieel spel](../api/games.md#officiele-spellen) `official: true` en geen `author`; de types van SDK 0.9.1 kennen `official` nog niet. `contents` staat er altijd als lijst objecten; zie [wat er in de doos zit](../api/games.md#wat-er-in-de-doos-zit).
 
 Sinds SDK 0.7.2 stuurt `getGames()` `api.accountToken` mee als die er is. Mini Engine 0.9 geeft dan ook de [privéspellen](../publiceren/overzicht.md#privespellen) van dat account en de spellen waarvoor het is uitgenodigd, met `private: true` en het icoon als `data:`-URL in `icon_data`. Zonder `accountToken` krijg je alleen openbare spellen. Een ongeldige of verlopen sleutel geeft ook gewoon de openbare lijst, en een oudere server negeert de sleutel. De losse functie [`getGames()`](#losse-functies) stuurt nooit een accountsleutel mee.
 
@@ -113,7 +113,7 @@ joinRoom(code: string, name: string): Promise<RoomCredentials>
 
 Doet mee als speler, met een `accountToken` als die er is. Geeft `{ code, token, role: 'player', player_id }`. Namen zijn 1 tot 24 tekens zonder controletekens en uniek binnen de kamer, ongeacht hoofdletters.
 
-**Fouten:** `invalid_request` (naam), `unauthorized`, `room_not_found`, `room_started` (het spel loopt en later aansluiten staat uit), `room_full`, `name_taken`, `already_joined` (dit account heeft al een plek), `rate_limit`.
+**Fouten:** `invalid_request` (naam), `unauthorized`, `room_not_found`, `room_started` (het spel loopt en later aansluiten staat uit), `room_full`, `name_taken`, `already_joined` (dit account heeft al een plek), `lobby_room` (sinds Mini Engine 0.14: de kamer hoort bij een [eigen lobby](../concepten/lobbys.md); stuur de speler naar `/home/join?room=CODE`, die doorstuurt naar de lobby), `rate_limit`.
 
 ### getRoom(code, token)
 
@@ -182,7 +182,7 @@ const { token } = await api.login({ username: 'hessel', password: 'jouw-wachtwoo
 api.accountToken = token;
 ```
 
-Sinds Mini Engine 0.13.1 mag `username` ook het e-mailadres van het account zijn, zoals `{ username: 'hessel@example.com', password }`. Dat werkt als het account het adres bevestigde, of als dat account het als enige onbevestigd opgaf. Het veld blijft `username`, ook in de types van SDK 0.9.0. Een server ouder dan 0.13.1 geeft bij een adres `unauthorized`. Zie [inloggen](../api/accounts.md#post-api-v1-accounts-login).
+Sinds Mini Engine 0.13.1 mag `username` ook het e-mailadres van het account zijn, zoals `{ username: 'hessel@example.com', password }`. Dat werkt als het account het adres bevestigde, of als dat account het als enige onbevestigd opgaf. Het veld blijft `username`, ook in de types van SDK 0.9.0. Een server ouder dan 0.13.1 geeft bij een adres `unauthorized`. Sinds Mini Engine 0.14 geeft een account dat de beheerder blokkeerde `account_blocked`. Zie [inloggen](../api/accounts.md#post-api-v1-accounts-login).
 
 ### verifyEmail(token)
 
@@ -294,7 +294,7 @@ deleteSet(id: string): Promise<null>
 
 Sinds SDK 0.7.0, voor Mini Engine 0.8. Afbeeldingen voor de afbeeldingsvelden van [eigen sets](../concepten/eigen-sets.md#afbeeldingen). Alle methoden gebruiken `api.accountToken`. Een server ouder dan 0.8 kent deze routes niet en antwoordt met een 404.
 
-Mini Engine 0.8 serveert op `/sdk/mini-engine.js` SDK 0.7.0, met deze methoden, Mini Engine 0.9 SDK 0.7.2, Mini Engine 0.10 SDK 0.8.0, en Mini Engine 0.11, 0.12 en 0.13 SDK 0.9.0. Een spelpagina heeft ze meestal niet nodig: spelers uploaden hun afbeeldingen in het formulier op **Mijn stapels**. In een eigen project gebruik je het [npm-pakket](overzicht.md#in-een-eigen-project) 0.9.1.
+Mini Engine 0.8 serveert op `/sdk/mini-engine.js` SDK 0.7.0, met deze methoden, Mini Engine 0.9 SDK 0.7.2, Mini Engine 0.10 SDK 0.8.0, Mini Engine 0.11 tot en met 0.13.1 SDK 0.9.0, en Mini Engine 0.13.2 en 0.14 SDK 0.9.1, met dezelfde methoden. Een spelpagina heeft ze meestal niet nodig: spelers uploaden hun afbeeldingen in het formulier op **Mijn stapels**. In een eigen project gebruik je het [npm-pakket](overzicht.md#in-een-eigen-project) 0.9.1.
 
 ### uploadMedia(file, options?)
 

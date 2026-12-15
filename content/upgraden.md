@@ -1,14 +1,14 @@
 ---
 title: Upgraden
 nav_title: Upgraden
-description: Wat je met een bestaand spel doet bij de overstap van Mini Engine 0.4 naar 0.5, van 0.5 naar 0.6, van 0.6 naar 0.7, van 0.7 naar 0.8, van 0.8 naar 0.9, van 0.9 naar 0.10, van 0.10 naar 0.11, van 0.11 naar 0.12, van 0.12 naar 0.13, van 0.13.0 naar 0.13.1 en van 0.13.1 naar 0.13.2, en welke SDK en CLI daarbij horen.
+description: Wat je met een bestaand spel doet bij de overstap van Mini Engine 0.4 naar 0.5, van 0.5 naar 0.6, van 0.6 naar 0.7, van 0.7 naar 0.8, van 0.8 naar 0.9, van 0.9 naar 0.10, van 0.10 naar 0.11, van 0.11 naar 0.12, van 0.12 naar 0.13, van 0.13.0 naar 0.13.1, van 0.13.1 naar 0.13.2 en van 0.13.2 naar 0.14.0, en welke SDK en CLI daarbij horen.
 section: Start
 order: 2
 ---
 
 # Upgraden
 
-Mini Engine, de SDK en de CLI krijgen af en toe een nieuwe versie. Op deze pagina staat per stap wat je met een bestaand spel moet doen, wat er nieuw is als je het wilt gebruiken, en wat vanzelf goed gaat. Sla je een versie over, loop dan de stappen na elkaar door. Van 0.4 naar 0.13.2 zijn het er elf.
+Mini Engine, de SDK en de CLI krijgen af en toe een nieuwe versie. Op deze pagina staat per stap wat je met een bestaand spel moet doen, wat er nieuw is als je het wilt gebruiken, en wat vanzelf goed gaat. Sla je een versie over, loop dan de stappen na elkaar door. Van 0.4 naar 0.14.0 zijn het er twaalf.
 
 Een spel dat werkte, blijft werken. Manifests, kamers en sets van een oudere versie blijven geldig, en nieuwe velden zijn optioneel. De meeste stappen gaan over je gereedschap, je links en hoe je spel op een telefoon past.
 
@@ -49,8 +49,9 @@ Deze versies horen bij elkaar:
 | 0.12.0 | 0.9.0 | 0.11.0 |
 | 0.13.0 en 0.13.1 | 0.9.0 | 0.11.0 |
 | 0.13.2 | 0.9.1 | 0.11.1 |
+| 0.14.0 | 0.9.1 | 0.11.1 |
 
-De client in de SDK bleef van 0.5.0 tot en met 0.6.0 gelijk; die versies brachten types, startsjablonen en skills. SDK 0.7.0 geeft `ApiClient` drie methoden voor afbeeldingen erbij, en SDK 0.7.1 een om ruimte voor afbeeldingen aan te vragen. In SDK 0.7.2 sturen `getGames()` en `getGame(id)` de accountsessie mee, zodat ook [privéspellen](publiceren/overzicht.md#privespellen) meekomen. Mini Engine 0.6 en 0.7 serveren de client van SDK 0.5.2, die verder gelijk is; Mini Engine 0.8 serveert SDK 0.7.0, Mini Engine 0.9 SDK 0.7.2, Mini Engine 0.10 SDK 0.8.0, en Mini Engine 0.11, 0.12 en 0.13 SDK 0.9.0, ook op `/sdk/mini-engine.d.ts`. SDK 0.8.0 verwerkt de kleine frames van Mini Engine 0.10 zelf in `client.room` en geeft de websocketclient [timers](concepten/timers.md) en de klok van de server: `client.timers` en `client.clock`. Een spelpagina heeft de methoden van SDK 0.7 niet nodig: afbeeldingen uploadt een speler in de set-editor, en privéspellen toont de site zelf. `client.timers` en `client.clock` gebruikt een spelpagina wel; die krijgt ze van een server met 0.10. SDK 0.9.0 geeft de websocketclient [rust](concepten/rust.md) en [verzegelde enveloppen](concepten/enveloppen.md): `client.attention()` en `client.sealed`, die een spelpagina krijgt van een server met 0.11. `testGame` staat sinds SDK 0.9.0 niet meer in de SDK die de server serveert, maar in de test-entry van het pakket. SDK 0.9.1 brengt alleen types en sjablonen voor [`contents`](game-bouwen/package-en-manifest.md#contents); de client is byte voor byte die van 0.9.0, dus Mini Engine 0.13.2 serveert dezelfde `/sdk/mini-engine.js`. Haal de types voor je eigen kopie uit SDK 0.9.1, zoals hieronder.
+De client in de SDK bleef van 0.5.0 tot en met 0.6.0 gelijk; die versies brachten types, startsjablonen en skills. SDK 0.7.0 geeft `ApiClient` drie methoden voor afbeeldingen erbij, en SDK 0.7.1 een om ruimte voor afbeeldingen aan te vragen. In SDK 0.7.2 sturen `getGames()` en `getGame(id)` de accountsessie mee, zodat ook [privéspellen](publiceren/overzicht.md#privespellen) meekomen. Mini Engine 0.6 en 0.7 serveren de client van SDK 0.5.2, die verder gelijk is; Mini Engine 0.8 serveert SDK 0.7.0, Mini Engine 0.9 SDK 0.7.2, Mini Engine 0.10 SDK 0.8.0, en Mini Engine 0.11 tot en met 0.13.1 SDK 0.9.0, ook op `/sdk/mini-engine.d.ts`. SDK 0.8.0 verwerkt de kleine frames van Mini Engine 0.10 zelf in `client.room` en geeft de websocketclient [timers](concepten/timers.md) en de klok van de server: `client.timers` en `client.clock`. Een spelpagina heeft de methoden van SDK 0.7 niet nodig: afbeeldingen uploadt een speler in de set-editor, en privéspellen toont de site zelf. `client.timers` en `client.clock` gebruikt een spelpagina wel; die krijgt ze van een server met 0.10. SDK 0.9.0 geeft de websocketclient [rust](concepten/rust.md) en [verzegelde enveloppen](concepten/enveloppen.md): `client.attention()` en `client.sealed`, die een spelpagina krijgt van een server met 0.11. `testGame` staat sinds SDK 0.9.0 niet meer in de SDK die de server serveert, maar in de test-entry van het pakket. SDK 0.9.1 brengt alleen types en sjablonen voor [`contents`](game-bouwen/package-en-manifest.md#contents); de client is byte voor byte die van 0.9.0, dus Mini Engine 0.13.2 en 0.14.0 serveren dezelfde `/sdk/mini-engine.js`, met de types van 0.9.1 op `/sdk/mini-engine.d.ts`. Haal de types voor je eigen kopie uit SDK 0.9.1, zoals hieronder.
 
 Een nieuwere CLI en SDK werken met Mini Engine 0.5 en nieuwer. Wat een nieuwere versie van de server vraagt, staat er in deze documentatie steeds bij, zoals *sinds 0.5.1*. Zie ook [versies](sdk/overzicht.md#versies) bij de SDK.
 
@@ -656,3 +657,41 @@ CLI 0.11.1 controleert ook de [sleutelregel uit 0.13](#van-0-12-naar-0-13): een 
 2. `me doctor` meldt Mini Engine 0.13.2 op de server.
 3. Wil je laten zien wat er in je doos zit: je manifest heeft een `contents` met wat er echt in je spel zit, en `me dev` accepteert het. Geef `count` alleen als het aantal vast is.
 4. Heb je iets aangepast, dan heeft je spel een nieuwe `version` en is het geüpload met `--activate`.
+
+## Van 0.13.2 naar 0.14.0
+
+Mini Engine 0.14.0 brengt eigen lobby's en officiële spellen. Een [lobby](concepten/lobbys.md) is een vast adres voor één spel, met je eigen logo, je kleuren en een host-scherm voor de tv. Gasten doen mee met een QR-code, zonder account. Een [officieel spel](api/games.md#officiele-spellen) is gekozen door wie de site beheert, en de site noemt de maker dan niet. Er kwam geen nieuwe SDK en geen nieuwe CLI: bij 0.14.0 horen SDK 0.9.1 en CLI 0.11.1, en de server serveert dezelfde `/sdk/mini-engine.js` als 0.13.2. Het manifest verandert niet.
+
+### Wat je moet doen
+
+Voor een bestaand spel niets.
+
+Wil je je spel in een lobby laten starten met *Eén keer starten*, loop dan na [wat je spel nodig heeft](concepten/lobbys.md#wat-je-spel-nodig-heeft). Met *Twee keer starten* werkt elk spel met `tv` zonder wijziging.
+
+Toont je eigen app of pagina de maker van een spel uit `author`, houd er dan rekening mee dat dat veld bij een officieel spel ontbreekt. Toon dan niets, of *Officieel*.
+
+### Nieuw, als je wilt
+
+| Sinds | Wat | Lees verder |
+| --- | --- | --- |
+| 0.14 | Eigen lobby's: een vast adres `/l/<slug>` voor één spel met `tv`, met je logo, twee kleuren en een welkomsttekst. Je maakt ze in je account, onder **Lobby's**, als je eigen spellen hebt | [Een lobby maken](concepten/lobbys.md#een-lobby-maken) |
+| 0.14 | Het host-scherm op de tv, `/l/<slug>/host`, in drie indelingen. De tv logt in met een host-link of met een koppelcode van 8 letters | [Het host-scherm](concepten/lobbys.md#het-host-scherm) |
+| 0.14 | De QR-code als SVG en de printkaart, `/l/<slug>/print`. De QR-code bevat alleen het adres en blijft dus werken | [De QR-code en de printkaart](concepten/lobbys.md#de-qr-code-en-de-printkaart) |
+| 0.14 | De logomaker: een vorm, figuurtjes en hoogstens drie letters of cijfers, als PNG van 512 bij 512 pixels | [De logomaker](concepten/lobbys.md#de-logomaker) |
+| 0.14 | *Eén keer starten*: het spel begint meteen na Start in de lobby, als je spel zichzelf klaarzet | [Starten](concepten/lobbys.md#starten) |
+| 0.14 | `official` in `GET /api/v1/games`, `GET /api/v1/games/{id}` en het DevGame-object; bij een officieel spel ontbreekt `author` | [Officiële spellen](api/games.md#officiele-spellen) |
+
+### Geen actie nodig
+
+- De SDK, de CLI, het manifest en de kamers blijven gelijk. CLI 0.11.1 blijft de nieuwste.
+- Een gewone kamer werkt zoals in 0.13.2. Alleen meedoen met de code van een kamer van een lobby geeft `409 lobby_room`; `/home/join` stuurt zo'n code door naar de lobby. Een QR-code in je spel kan dus blijven staan.
+- `official` en `author` zet de server. Een manifest kan ze niet zetten: een `official` in je manifest wordt genegeerd. Officieel word je ook niet vanzelf; wie de site beheert, kiest.
+- Een officieel spel blijft van jou: uploaden, activeren, aan en uit zetten en verwijderen gaan zoals eerder. Een eigen spel geeft stempels, ook als het officieel is.
+- `/home/games` is één kast zonder kopjes, en het naamveld op *Dek de tafel* en *Doe mee* begint leeg. Links naar `/home/games` en `/home/new/<id>` blijven werken.
+
+### Checklist
+
+1. De CLI is 0.11.1 en `types/mini-engine.d.ts` komt uit SDK 0.9.1, zoals bij 0.13.2. Er is niets nieuws te installeren.
+2. `me doctor` meldt Mini Engine 0.14.0 op de server.
+3. Wil je je spel in een lobby met *Eén keer starten*: het voldoet aan [wat je spel nodig heeft](concepten/lobbys.md#wat-je-spel-nodig-heeft), en een kamer die je met `lifecycle` op `running` zet voordat de hostpagina laadt, heeft binnen 8 seconden een gevulde `public_state`.
+4. Leest je eigen app `author`, dan toont die iets zinnigs als het veld ontbreekt.

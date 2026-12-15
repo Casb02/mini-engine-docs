@@ -213,7 +213,7 @@ Sinds 0.13 tonen `/home` en `/home/games` elk spel als een doos, in een van de t
 | --- | --- |
 | Het deksel | `icon`, groot op een vlak in de kleur die het meest voorkomt langs de rand van je tegel, als die rand grotendeels dekkend is. Anders staat het icoon iets kleiner op het deksel. Zonder `icon` staat de eerste letter van de titel op het deksel |
 | De titel | `title` |
-| *door …* (sinds 0.6.1) | De weergavenaam van het account dat het spel uploadde. Een `author` in het manifest wordt genegeerd. Het ingebouwde spel heeft *Ingebouwd spel* |
+| *door …* (sinds 0.6.1) | De weergavenaam van het account dat het spel uploadde. Een `author` in het manifest wordt genegeerd. Bij een [officieel spel](../api/games.md#officiele-spellen) staat er sinds 0.14 een stempel *Officieel*, met een zegel op het deksel; het ingebouwde spel is altijd officieel |
 | Eén regel onder de titel | De eerste zin van `description`, afgekapt op drie regels |
 | Het aantal spelers, in een hoekje | `min_players` en `max_players`, zoals *2–8 spelers*; vanaf een maximum van 20 *Vanaf 2 spelers* |
 | *Met tv* | `has_display: true`, of `tv` in `host_modes` |

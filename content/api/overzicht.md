@@ -8,9 +8,9 @@ order: 1
 
 # HTTP API-overzicht
 
-Mini Engine heeft een JSON-API onder `/api/v1` en een websocket per kamer. `v1` is de routeversie; deze pagina's horen bij Mini Engine 0.13.2. Een spel praat er meestal via de [SDK](../sdk/overzicht.md) mee, en de [CLI](../publiceren/cli.md) gebruikt de routes voor ontwikkelaars. Deze sectie beschrijft wat er over de lijn gaat, voor wie zelf een client schrijft of wil weten wat de SDK doet.
+Mini Engine heeft een JSON-API onder `/api/v1` en een websocket per kamer. `v1` is de routeversie; deze pagina's horen bij Mini Engine 0.14.0. Een spel praat er meestal via de [SDK](../sdk/overzicht.md) mee, en de [CLI](../publiceren/cli.md) gebruikt de routes voor ontwikkelaars. Deze sectie beschrijft wat er over de lijn gaat, voor wie zelf een client schrijft of wil weten wat de SDK doet.
 
-[Download de API-referentie (pdf)]({{root}}downloads/MiniEngine-API-v0.13.pdf) voor een afdrukbare versie: editie 0.13, de openbare editie, met alles wat een client, een game of de CLI gebruikt. De pdf volgt Mini Engine 0.13.2, SDK 0.9.1 en CLI 0.11.1.
+[Download de API-referentie (pdf)]({{root}}downloads/MiniEngine-API-v0.13.pdf) voor een afdrukbare versie: editie 0.13, de openbare editie, met alles wat een client, een game of de CLI gebruikt. De pdf volgt Mini Engine 0.13.2, SDK 0.9.1 en CLI 0.11.1. Wat 0.14.0 erbij bracht, staat nog niet in de pdf; zie [Nieuw in 0.14.0](#versies).
 
 ## Basis
 
@@ -62,6 +62,7 @@ Elke fout heeft dezelfde vorm:
 | 403 | `forbidden` | Niet toegestaan voor jouw rol, of bij dit soort spel |
 | 403 | `origin_forbidden` | Browserverzoek van een niet-toegestane origin |
 | 403 | `game_blocked` | De beheerder blokkeerde dit spel; aanzetten of verwijderen kan niet |
+| 403 | `account_blocked` | Inloggen: de beheerder blokkeerde dit account (sinds 0.14) |
 | 403 | `not_eligible` | Achievement toekennen: de speler is een gast, de kamer is zonder account gemaakt, of het is je eigen account op een andere plek dan die van de meespelende maker |
 | 404 | `not_found` | Onbekende route |
 | 404 | `room_not_found` | De kamer bestaat niet of is verlopen |
@@ -95,6 +96,7 @@ Elke fout heeft dezelfde vorm:
 | 409 | `media_in_use` | Een van je sets gebruikt deze afbeelding nog (sinds 0.8) |
 | 409 | `release_changed` | Kamer maken met een eigen set: het spel kreeg net een nieuwe versie; probeer het opnieuw |
 | 409 | `timer_limit` | De kamer heeft al 16 timers en geen ervan is afgelopen en bevestigd (sinds 0.10) |
+| 409 | `lobby_room` | Meedoen: de kamer hoort bij een [eigen lobby](../concepten/lobbys.md); de fout heeft ook `url`, het pad naar de lobby (sinds 0.14) |
 | 413 | `state_too_large` | Gepubliceerde state groter dan 64 KiB |
 | 413 | `set_too_large` | De inhoud van een set is groter dan 64 KiB |
 | 413 | `media_too_large` | Een upload van een afbeelding is groter dan 10 MiB (sinds 0.8) |
@@ -180,14 +182,16 @@ connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; o
 
 Details per groep: [spellen](games.md), [kamers](kamers.md), [accounts](accounts.md), [ontwikkelaars](ontwikkelaars.md), [websocket](websocket.md) en [limieten](limieten.md).
 
+De [eigen lobby's](../concepten/lobbys.md) van 0.14 hebben eigen routes, onder `/api/v1/lobbies` en `/api/v1/accounts/lobbies`. Die zijn voor de lobbypagina's van de site zelf en staan hier niet.
+
 ## OpenAPI-specificatie
 
 De openbare routes staan ook in een [OpenAPI-specificatie]({{root}}openapi.json): met parameters, bodies, antwoorden, foutcodes, de sleutels per route en schema's voor onder meer het manifest, de snapshot en `DevGame`. Open hem in een tool als Swagger UI, Redoc of Postman, of genereer er een client mee.
 
-- Het adres blijft gelijk: `https://docs.miniengine.nl/openapi.json` volgt altijd de nieuwste versie van de server, nu Mini Engine 0.13.2.
+- Het adres blijft gelijk: `https://docs.miniengine.nl/openapi.json` volgt altijd de nieuwste versie van de server, nu Mini Engine 0.14.0.
 - Het is OpenAPI 3.2.0, als JSON.
 - De websocket staat er alleen als upgrade in; de berichten staan bij [websocket](websocket.md).
-- De pagina's van de site, het beheer en de routes van de [Discord-activiteit](../concepten/discord.md) staan er niet in.
+- De pagina's van de site, het beheer, de routes van de [Discord-activiteit](../concepten/discord.md) en die van de [eigen lobby's](../concepten/lobbys.md) staan er niet in.
 
 ## Versies
 
@@ -195,12 +199,21 @@ Deze documentatie hoort bij deze versies:
 
 | Onderdeel | Versie |
 | --- | --- |
-| Mini Engine | 0.13.2 (`GET /api/health` geeft de versie van de server) |
+| Mini Engine | 0.14.0 (`GET /api/health` geeft de versie van de server) |
 | Mini Engine SDK | 0.9.1; op `/sdk/mini-engine.js` van de server dezelfde client als 0.9.0 (zonder `testGame`) |
 | me-CLI | 0.11.1 |
 | API-referentie (pdf) | Editie 0.13, de openbare editie; volgt 0.13.2 |
 
 Wat je met een bestaand spel doet bij een nieuwe versie, staat bij [upgraden](../upgraden.md).
+
+Nieuw in 0.14.0:
+
+- [Officiële spellen](games.md#officiele-spellen): `"official": true` in `GET /api/v1/games` en `GET /api/v1/games/{id}` bij een spel dat wie de site beheert officieel maakte, en bij elk ingebouwd spel. Bij een officieel spel ontbreekt `author`. Bij elk ander spel ontbreekt `official`.
+- `official` in elk DevGame, altijd `true` of `false`, ook in `GET /api/v1/accounts/games`. Je zet het niet zelf: in `PUT /api/v1/dev/games/{id}` geeft het `422 invalid_json`. Wordt een officiële game privé, dan is hij niet meer officieel.
+- [Eigen lobby's](../concepten/lobbys.md): een vast adres `/l/{slug}` voor één spel met `tv`, met een host-scherm op `/l/{slug}/host` en een printkaart op `/l/{slug}/print`. Meedoen met de code van een kamer van een lobby geeft `409 lobby_room`, met `url` naar de lobby. Zie [meedoen](kamers.md#post-api-v1-rooms-code-join).
+- Inloggen in een account dat de beheerder blokkeerde, geeft `403 account_blocked`, en de dev-keys van zo'n account geven `401 unauthorized`.
+
+Alles uit 0.13.2 werkt nog: de SDK, het manifest en de kamers bleven gelijk, en clients die `official` niet kennen, slaan het over. Bij een officieel spel ontbreekt `author`: toon daar niets, of *Officieel*.
 
 Nieuw in 0.13.2:
 

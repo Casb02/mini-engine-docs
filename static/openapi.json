@@ -3,9 +3,9 @@
   "$self": "https://docs.miniengine.nl/openapi.json",
   "info": {
     "title": "Mini Engine HTTP API",
-    "version": "0.13.2",
+    "version": "0.14.0",
     "summary": "De openbare HTTP-API van Mini Engine, voor wie een client, een game of een tool bouwt.",
-    "description": "De openbare HTTP-API van Mini Engine 0.13.2: spellen en assets, kamers, accounts, eigen sets, afbeeldingen en de routes voor ontwikkelaars. Bij deze versie horen de SDK 0.9.1 en de me-CLI 0.11.1.\n\nUitleg in zinnen staat op [docs.miniengine.nl](https://docs.miniengine.nl/api/overzicht.html). De API-referentie als pdf staat op [docs.miniengine.nl/downloads/MiniEngine-API-v0.13.pdf](https://docs.miniengine.nl/downloads/MiniEngine-API-v0.13.pdf). Dit bestand staat altijd op [docs.miniengine.nl/openapi.json](https://docs.miniengine.nl/openapi.json) en volgt de nieuwste versie van de server.\n\n**Basis.** Verzoeken en antwoorden zijn JSON, met `Content-Type: application/json` bij een body. Onbekende velden in een body worden geweigerd. Een body is hoogstens 96 KiB; een afbeelding mag 10 MiB zijn en een upload van een game 16 MiB. Kamercodes zijn niet hoofdlettergevoelig. Tijden zijn Unix-seconden, behalve waar milliseconden staat.\n\n**Sleutels.** Elke sleutel gaat als `Authorization: Bearer <token>`. Er zijn accountsessies, dev-keys en kamersleutels (host, speler, scherm); gebruik ze nooit door elkaar en zet ze nooit in een queryparameter.\n\n**Fouten.** Elke fout heeft de vorm `{\"error\": {\"code\": \"…\", \"message\": \"…\"}}`. `code` is stabiel en bedoeld voor je code, `message` is Nederlandse uitleg voor mensen. Een body die geen geldige JSON is of niet de verwachte velden heeft, geeft `invalid_json` met status 400, 413, 415 of 422. Een onbekende route geeft `404 not_found`, een verkeerde methode `405 method_not_allowed`.\n\n**Origin.** Heeft een verzoek een `Origin`-header, dan moet die bij de `Host` van het verzoek horen, anders volgt `403 origin_forbidden`. Verzoeken zonder `Origin`, zoals van `curl`, gaan gewoon door.\n\n**Websocket.** Elke kamer heeft een websocket op `/api/v1/rooms/{code}/ws`. OpenAPI beschrijft alleen de upgrade; de berichten staan op de [websocketpagina](https://docs.miniengine.nl/api/websocket.html).\n\nNiet in dit bestand: de beheerroutes en de interne routes van de server, de pagina's van de website zelf, en de routes van de Discord-activiteit, die alleen op de host van die activiteit bestaan.",
+    "description": "De openbare HTTP-API van Mini Engine 0.14.0: spellen en assets, kamers, accounts, eigen sets, afbeeldingen en de routes voor ontwikkelaars. Bij deze versie horen de SDK 0.9.1 en de me-CLI 0.11.1.\n\nUitleg in zinnen staat op [docs.miniengine.nl](https://docs.miniengine.nl/api/overzicht.html). De API-referentie als pdf staat op [docs.miniengine.nl/downloads/MiniEngine-API-v0.13.pdf](https://docs.miniengine.nl/downloads/MiniEngine-API-v0.13.pdf). Dit bestand staat altijd op [docs.miniengine.nl/openapi.json](https://docs.miniengine.nl/openapi.json) en volgt de nieuwste versie van de server.\n\n**Basis.** Verzoeken en antwoorden zijn JSON, met `Content-Type: application/json` bij een body. Onbekende velden in een body worden geweigerd. Een body is hoogstens 96 KiB; een afbeelding mag 10 MiB zijn en een upload van een game 16 MiB. Kamercodes zijn niet hoofdlettergevoelig. Tijden zijn Unix-seconden, behalve waar milliseconden staat.\n\n**Sleutels.** Elke sleutel gaat als `Authorization: Bearer <token>`. Er zijn accountsessies, dev-keys en kamersleutels (host, speler, scherm); gebruik ze nooit door elkaar en zet ze nooit in een queryparameter.\n\n**Fouten.** Elke fout heeft de vorm `{\"error\": {\"code\": \"…\", \"message\": \"…\"}}`. `code` is stabiel en bedoeld voor je code, `message` is Nederlandse uitleg voor mensen. Een body die geen geldige JSON is of niet de verwachte velden heeft, geeft `invalid_json` met status 400, 413, 415 of 422. Een onbekende route geeft `404 not_found`, een verkeerde methode `405 method_not_allowed`.\n\n**Origin.** Heeft een verzoek een `Origin`-header, dan moet die bij de `Host` van het verzoek horen, anders volgt `403 origin_forbidden`. Verzoeken zonder `Origin`, zoals van `curl`, gaan gewoon door.\n\n**Websocket.** Elke kamer heeft een websocket op `/api/v1/rooms/{code}/ws`. OpenAPI beschrijft alleen de upgrade; de berichten staan op de [websocketpagina](https://docs.miniengine.nl/api/websocket.html).\n\nNiet in dit bestand: de beheerroutes en de interne routes van de server, de pagina's van de website zelf, de routes van de Discord-activiteit, die alleen op de host van die activiteit bestaan, en de routes van de eigen lobby's (sinds 0.14, onder `/api/v1/lobbies` en `/api/v1/accounts/lobbies`), die de lobbypagina's van de site gebruiken. Wat een lobby is, staat op [docs.miniengine.nl](https://docs.miniengine.nl/concepten/lobbys.html).",
     "license": {
       "name": "MIT",
       "identifier": "MIT"
@@ -821,8 +821,35 @@
             "$ref": "#/components/responses/RoomNotFound"
           },
           "409": {
-            "$ref": "#/components/responses/Conflict",
-            "description": "`room_started`, `room_full`, `name_taken` of `already_joined`."
+            "description": "`room_started`, `room_full`, `name_taken` of `already_joined`. Sinds 0.14 ook `lobby_room`: de kamer hoort bij een eigen lobby en gasten doen daar mee; de fout heeft dan ook `url`, het pad naar de lobby.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "nameTaken": {
+                    "summary": "De naam is bezet",
+                    "value": {
+                      "error": {
+                        "code": "name_taken",
+                        "message": "Deze naam is al in gebruik."
+                      }
+                    }
+                  },
+                  "lobbyRoom": {
+                    "summary": "Een kamer van een lobby (sinds 0.14)",
+                    "value": {
+                      "error": {
+                        "code": "lobby_room",
+                        "message": "Deze kamer hoort bij een lobby. Doe mee via miniengine.nl/l/kerst.",
+                        "url": "/l/kerst#HWKRTZ"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "422": {
             "$ref": "#/components/responses/InvalidJson"
@@ -1893,6 +1920,22 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized",
             "description": "`unauthorized` voor elke geweigerde login: een onbekende naam, een onbekend adres, een adres van meerdere accounts en een fout wachtwoord krijgen hetzelfde antwoord."
+          },
+          "403": {
+            "description": "Sinds 0.14: `account_blocked`, de beheerder blokkeerde dit account. Pas na het juiste wachtwoord; met een fout wachtwoord blijft het `401 unauthorized`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "account_blocked",
+                    "message": "Dit account is geblokkeerd. Neem contact op met de beheerder."
+                  }
+                }
+              }
+            }
           },
           "422": {
             "$ref": "#/components/responses/InvalidJson"
@@ -3695,6 +3738,13 @@
           "message": {
             "type": "string",
             "description": "Nederlandse uitleg voor mensen; kan veranderen."
+          },
+          "url": {
+            "type": "string",
+            "description": "Sinds 0.14, alleen bij `409 lobby_room`: het pad naar de eigen lobby van de kamer, met de code erachter, zoals `/l/kerst#HWKRTZ`. Ontbreekt als de lobby geblokkeerd is.",
+            "examples": [
+              "/l/kerst#HWKRTZ"
+            ]
           }
         }
       },
@@ -3715,7 +3765,7 @@
             "type": "string",
             "description": "De versie van Mini Engine op de server.",
             "examples": [
-              "0.13.2"
+              "0.14.0"
             ]
           },
           "quarantined_rooms": {
@@ -4029,7 +4079,12 @@
           },
           "author": {
             "type": "string",
-            "description": "Sinds 0.6.1, alleen bij een geüpload spel: de weergavenaam van wie het uploadde. De server zet het."
+            "description": "Sinds 0.6.1, alleen bij een geüpload spel: de weergavenaam van wie het uploadde. De server zet het. Sinds 0.14 ontbreekt het bij een officieel spel."
+          },
+          "official": {
+            "type": "boolean",
+            "const": true,
+            "description": "Sinds 0.14, alleen bij een officieel spel: een geüpload spel dat wie de site beheert officieel maakte, of een ingebouwd spel. `author` ontbreekt dan. De server zet het, nooit het manifest. Zie [officiële spellen](https://docs.miniengine.nl/api/games.html#officiele-spellen)."
           },
           "private": {
             "type": "boolean",
@@ -5911,6 +5966,7 @@
           "enabled",
           "blocked",
           "private",
+          "official",
           "invites",
           "active_version",
           "created_at",
@@ -5934,6 +5990,10 @@
           "private": {
             "type": "boolean",
             "description": "Sinds 0.9."
+          },
+          "official": {
+            "type": "boolean",
+            "description": "Sinds 0.14. Of wie de site beheert de game officieel maakte; de site noemt de maker dan niet. Een privégame is nooit officieel. Je zet het niet zelf."
           },
           "invites": {
             "type": "integer",

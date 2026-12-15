@@ -119,6 +119,7 @@ Elke fout van de server heeft een vaste `code` voor je code en een Nederlandse `
 | 401 | `auth_timeout` | De websocket meldde zich niet binnen vijf seconden aan |
 | 403 | `forbidden` | Niet toegestaan voor jouw rol, of bij dit soort spel. Bijvoorbeeld een actie vanaf de hostsleutel, `setState` door een speler, of een timer of envelop in een ingebouwd spel, en sinds 0.11 inleveren in een envelop die jou niet noemt |
 | 403 | `origin_forbidden` | Een browserverzoek van een andere origin |
+| 403 | `account_blocked` | Sinds 0.14. Inloggen in een account dat de beheerder blokkeerde |
 | 403 | `not_eligible` | Achievement toekennen: de speler is een gast, de kamer is zonder account gemaakt, of het is het account van de host op een andere plek dan die van de meespelende maker |
 | 404 | `not_found` | Onbekend adres |
 | 404 | `room_not_found` | De kamer bestaat niet of is verlopen |
@@ -135,6 +136,7 @@ Elke fout van de server heeft een vaste `code` voor je code en een Nederlandse `
 | 409 | `room_full` | De kamer zit vol |
 | 409 | `name_taken` | Die naam is al bezet in deze kamer |
 | 409 | `already_joined` | Dit account heeft al een plek in deze kamer |
+| 409 | `lobby_room` | Sinds 0.14. Meedoen in een kamer die bij een [eigen lobby](../concepten/lobbys.md) hoort; gasten doen mee via de lobby |
 | 409 | `players_not_ready` | Niet iedereen staat klaar |
 | 409 | `invalid_transition` | Overgang buiten `lobby → running → finished → lobby` |
 | 409 | `host_offline` | De host is niet verbonden; een speleractie kan nu niet aankomen |

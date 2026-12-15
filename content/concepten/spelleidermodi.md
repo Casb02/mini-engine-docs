@@ -63,6 +63,8 @@ In `tv` (sinds 0.5.2) is het apparaat dat de kamer maakt de tv: een laptop aan d
 
 `tv` kan alleen bij een eigen spel (`runtime: "host"`); de ingebouwde spellen hebben geen tv-pagina. In een `tv`-kamer kan de eigenaar van de tv op de eigen telefoon achievements verdienen: de tv is een apparaat, geen speler. Zie [achievements](achievements.md#eigen-spellen).
 
+Sinds 0.14 kan een spel met `tv` ook in een [eigen lobby](lobbys.md). Het host-scherm van de lobby is dan de tv, en laadt de hostpagina van je spel zodra het potje begint.
+
 ## Met een aparte spelleider
 
 In `moderator` heeft de maker geen spelersplek en geen eigen klaarstatus. Een quiz gebruikt deze modus voor een quizmaster die de antwoorden kent. Bij een eigen browserspel sturen alleen spelers acties; de host verwerkt ze en speelt zelf niet mee. Wat de spelleider doet, zoals een vraag kiezen of een antwoord goedkeuren, past de hostpagina zelf toe met `setState`.
